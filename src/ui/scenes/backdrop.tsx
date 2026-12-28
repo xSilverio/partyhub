@@ -127,15 +127,24 @@ function Obsidian({ inset }: ArtProps) {
   );
 }
 
-const ART = { christmas: Christmas, neon: Neon, halloween: Halloween, obsidian: Obsidian };
+export const ART = { christmas: Christmas, neon: Neon, halloween: Halloween, obsidian: Obsidian };
 
 /** 1600x900'lük SVG içine çizilir: zemin dekoru ve üstteki ışık zinciri. */
 export function Backdrop({ theme, inset = 0 }: { theme: ThemeId; inset?: number }) {
   const Art = ART[theme];
-  const { bulbs } = SKINS[theme];
   return (
     <g>
       <Art inset={inset} />
+      <Garland theme={theme} />
+    </g>
+  );
+}
+
+/** Üstteki ışık zinciri. */
+export function Garland({ theme }: { theme: ThemeId }) {
+  const { bulbs } = SKINS[theme];
+  return (
+    <g>
       <path d="M0 40 Q200 130 400 50 T800 50 T1200 50 T1600 50" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="5" />
       {Array.from({ length: 24 }, (_, i) => {
         const x = 34 + i * 67;
