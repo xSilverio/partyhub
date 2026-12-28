@@ -21,7 +21,8 @@ function reveal(ctx: Ctx, data: Data) {
   const rows = tally(ctx.state, data);
   const top = rows[0]?.voters.length ?? 0;
   const winners = rows.filter((r) => r.voters.length === top);
-  winners.forEach((w) => w.voters.forEach((v) => give(ctx, v, 'most_likely')));
+  // Herkes farklı kişiye oy verdiyse çoğunluk yoktur.
+  if (top > 1) winners.forEach((w) => w.voters.forEach((v) => give(ctx, v, 'most_likely')));
   if (!top) return;
   const names = winners.map((w) => nameOf(ctx.state, w.id)).join(', ');
   log(ctx, 'most_likely', `“${data.q.text}” → ${names} (${top} oy)`, top > 1);
