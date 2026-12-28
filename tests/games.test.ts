@@ -62,13 +62,7 @@ describe('oyunlar', () => {
     expect(p.state.players.b!.score).toBe(15);
   });
 
-  it('en çok kim: çoğunluğa oy veren puan alır; 3 kişiden az başlamaz', async () => {
-    const two = party(['a', 'b']);
-    await two.ready;
-    await two.send('a', 'start_game', 'most_likely');
-    expect(two.state.game).toBeNull();
-    expect(two.state.notice).toContain('3');
-
+  it('en çok kim: çoğunluğa oy veren puan alır', async () => {
     const p = party(['a', 'b', 'c']);
     await p.ready;
     await p.send('a', 'set_difficulty', 'bold');
@@ -100,5 +94,22 @@ describe('1v1', () => {
     await p.send('a', 'duel_challenge', 'b');
     await p.advance(61000);
     expect(p.state.duels).toEqual([]);
+  });
+});
+
+describe('oyuncu sayısı şartı yok', () => {
+  it.each(['know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire'])('%s tek ve iki kişiyle başlar, ilerler', async (game) => {
+    for (const names of [['a'], ['a', 'b']]) {
+      const p = party(names);
+      await p.ready;
+      await p.send('a', 'start_game', game);
+      expect(p.state.game?.id).toBe(game);
+      expect(p.state.notice).toBeNull();
+      for (let i = 0; i < 12 && p.state.game; i++) {
+        await p.send('a', 'next');
+        await p.advance(100000);
+        p.views();
+      }
+    }
   });
 });
