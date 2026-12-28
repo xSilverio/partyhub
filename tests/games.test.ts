@@ -65,7 +65,8 @@ describe('oyunlar', () => {
   it('en çok kim: çoğunluğa oy veren puan alır', async () => {
     const p = party(['a', 'b', 'c']);
     await p.ready;
-    await p.send('a', 'set_difficulty', 'bold');
+    await p.send('a', 'toggle_difficulty', 'bold');
+    await p.send('a', 'toggle_difficulty', 'soft');
     await p.send('a', 'start_game', 'most_likely');
     await p.send('a', 'act', 'c');
     await p.send('b', 'act', 'c');
