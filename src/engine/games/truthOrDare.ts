@@ -1,10 +1,14 @@
 import type { Question, TodKind } from '../../types';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
-import type { Ctx } from '../state';
+import type { Ctx, HostState } from '../state';
 
 interface Data {
-  phase: 'choose' | 'perform' | 'result';
+  /** 'partner': görev ikinci bir oyuncu istiyor, GM seçiyor. */
+  phase: 'choose' | 'partner' | 'perform' | 'result';
+  partnerId?: string | null;
+  /** Bu görevde yer almak istemeyenler. */
+  declined?: string[];
   activeId: string;
   /** Sıra, katılış anına göre döner. */
   activeJoined: number;
@@ -16,15 +20,30 @@ interface Data {
 function turnAfter(ctx: Ctx, joinedAt: number): Data {
   const players = activePlayers(ctx.state);
   const p = players.find((x) => x.joinedAt > joinedAt) ?? players[0]!;
-  return { phase: 'choose', activeId: p?.id ?? '', activeJoined: p?.joinedAt ?? 0, kind: null, q: null, done: false };
+  return { phase: 'choose', activeId: p?.id ?? '', activeJoined: p?.joinedAt ?? 0, kind: null, q: null, done: false, partnerId: null, declined: [] };
 }
+
+/** Göreve eklenebilecek oyuncular. */
+const candidates = (state: HostState, data: Data) => activePlayers(state).filter((p) => p.id !== data.activeId && !data.declined?.includes(p.id));
+
+/** Seçilecek kimse kalmadıysa görev tek başına sürer. */
+function askPartner(ctx: Ctx, data: Data) {
+  data.partnerId = null;
+  data.phase = data.q?.partner && candidates(ctx.state, data).length ? 'partner' : 'perform';
+}
+
+/** Eşin puanı: görevi yapanın yarısı. */
+const PARTNER_SHARE = 0.5;
 
 function finish(ctx: Ctx, data: Data, done: boolean) {
   data.phase = 'result';
   data.done = done;
-  if (done) give(ctx, data.activeId, 'truth_or_dare', data.q?.x);
+  if (done) {
+    give(ctx, data.activeId, 'truth_or_dare', data.q?.x);
+    if (data.partnerId) give(ctx, data.partnerId, 'truth_or_dare', (data.q?.x ?? 1) * PARTNER_SHARE);
+  }
   const what = data.kind === 'truth' ? 'Doğruluk' : 'Cesaret';
-  const name = nameOf(ctx.state, data.activeId);
+  const name = nameOf(ctx.state, data.activeId) + (data.partnerId ? ` & ${nameOf(ctx.state, data.partnerId)}` : '');
   log(ctx, 'truth_or_dare', `${name} ${done ? 'tamamladı' : 'pas geçti'} (${what}): “${data.q?.text}”`, done && data.kind === 'dare');
 }
 
@@ -33,11 +52,23 @@ export const truthOrDare: GameModule<Data> = {
     return turnAfter(ctx, -1);
   },
   async act(ctx, data, id, value) {
+    if (data.phase === 'partner') {
+      if (isGm(ctx.state, id) && candidates(ctx.state, data).some((p) => p.id === value)) {
+        data.partnerId = value;
+        data.phase = 'perform';
+      }
+      return;
+    }
+    if (data.phase === 'perform' && id === data.partnerId && value === 'decline') {
+      (data.declined ??= []).push(id);
+      askPartner(ctx, data);
+      return;
+    }
     if (id !== data.activeId) return;
     if (data.phase === 'choose' && (value === 'truth' || value === 'dare')) {
       data.kind = value;
       data.q = await ctx.draw('truth_or_dare', value);
-      data.phase = 'perform';
+      askPartner(ctx, data);
     } else if (data.phase === 'perform' && (value === 'done' || value === 'pass')) {
       finish(ctx, data, value === 'done');
     }
@@ -45,6 +76,11 @@ export const truthOrDare: GameModule<Data> = {
   async next(ctx, data, id) {
     const allowed = isGm(ctx.state, id) || (id === data.activeId && data.phase === 'result');
     if (!allowed) return true;
+    // Eş seçmeden geçmek görevi tek başına başlatır.
+    if (data.phase === 'partner') {
+      data.phase = 'perform';
+      return true;
+    }
     if (data.phase === 'perform') finish(ctx, data, false);
     Object.assign(data, turnAfter(ctx, data.activeJoined));
     ctx.state.game!.round++;
@@ -52,22 +88,42 @@ export const truthOrDare: GameModule<Data> = {
   },
   gone(ctx, data, id) {
     if (id === data.activeId) Object.assign(data, turnAfter(ctx, data.activeJoined));
+    else if (data.phase === 'perform' && id === data.partnerId) askPartner(ctx, data);
+    else if (data.phase === 'partner' && !candidates(ctx.state, data).some((p) => p.id !== id)) data.phase = 'perform';
   },
   pub(state, data) {
     const name = nameOf(state, data.activeId);
+    const who = data.partnerId ? `${name} & ${nameOf(state, data.partnerId)}` : name;
     return {
       phase: data.phase,
       activeId: data.activeId,
       title:
         data.phase === 'choose' ? `${name} seçiyor…`
-        : data.phase === 'perform' ? `${name} · ${data.kind === 'truth' ? '🗣️ Doğruluk' : '🔥 Cesaret'}`
-        : `${name} ${data.done ? 'tamamladı ✅' : 'pas geçti ⏭️'}`,
+        : data.phase === 'partner' ? `${name} · 🔥 Cesaret · GM eşini seçiyor…`
+        : data.phase === 'perform' ? `${who} · ${data.kind === 'truth' ? '🗣️ Doğruluk' : '🔥 Cesaret'}`
+        : `${who} ${data.done ? 'tamamladı ✅' : 'pas geçti ⏭️'}`,
       prompt: data.q?.text,
       source: data.q?.source,
       x: data.q?.x,
     };
   },
-  priv(_, data, id) {
+  priv(state, data, id) {
+    if (data.phase === 'partner') {
+      if (!isGm(state, id)) return {};
+      return {
+        action: {
+          command: 'act',
+          title: `${nameOf(state, data.activeId)} ile göreve kim katılsın?`,
+          options: candidates(state, data).map((p) => ({ value: p.id, label: p.name })),
+        },
+      };
+    }
+    if (data.phase === 'perform' && id === data.partnerId) {
+      return {
+        info: [`Bu görevde sen de varsın: tamamlanırsa ek puan alırsın.`],
+        action: { command: 'act', title: 'İstemiyorsan', options: [{ value: 'decline', label: 'Ben yokum', icon: '🙅' }] },
+      };
+    }
     if (id !== data.activeId || data.phase === 'result') return {};
     return {
       action:
