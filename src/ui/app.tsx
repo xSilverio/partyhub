@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { createTransport } from '../net';
+import { currentTheme } from '../theme';
+import { SceneBg } from './scenes/scene-bg';
 import type { PrivateView, PublicView } from '../engine/views';
 import { PartyPicker } from './party-picker';
 import { Phone } from './phone';
@@ -28,6 +30,7 @@ export function App() {
   if (route.path === '/phone') return <Phone transport={transport} room={route.room} slot={route.slot} />;
   return (
     <main class="join col">
+      <SceneBg theme={currentTheme()} fixed />
       <h1>Party Hub</h1>
       <a href="#/tv"><button class="primary">📺 Bu ekran TV</button></a>
       <a href="#/phone"><button>📱 Telefonla katıl</button></a>
