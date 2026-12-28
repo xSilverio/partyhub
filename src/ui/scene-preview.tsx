@@ -4,9 +4,13 @@ import { applyTheme, THEME_NAMES } from '../theme';
 import { GAME_NAMES, THEMES, type GameId, type ThemeId } from '../types';
 import { LobbyArt } from './scenes/backdrop';
 import { SCENES } from './scenes/intro';
+import { SceneBg, type BgGame } from './scenes/scene-bg';
 import { SCENE_MS } from './scenes/themed';
 
+const BACKGROUNDS: BgGame[] = ['ice_breaker', 'truth_or_dare', 'nhie', 'most_likely', 'vampire', 'know', 'duel', 'final'];
+
 export function ScenePreview() {
+  const [bg, setBg] = useState<BgGame>('ice_breaker');
   const [theme, setTheme] = useState<ThemeId>('christmas');
   const [shown, setShown] = useState<{ game: GameId; run: number } | null>(null);
   useEffect(() => applyTheme(theme), [theme]);
@@ -30,6 +34,15 @@ export function ScenePreview() {
         <div class="stage-inner lobby-text">
           <div class="lobby-panel"><h1>Party Hub</h1></div>
         </div>
+      </section>
+      <p class="muted">Oyun arka planları</p>
+      <div class="grid">
+        {BACKGROUNDS.map((g) => (
+          <button key={g} data-bg={g} class={g === bg ? 'on' : ''} onClick={() => setBg(g)}>{g === 'final' ? 'Final' : GAME_NAMES[g]}</button>
+        ))}
+      </div>
+      <section class="preview-phone">
+        <SceneBg theme={theme} game={bg} />
       </section>
       <p class="muted">Giriş sahneleri</p>
       {(Object.keys(SCENES) as GameId[]).map((game) => (
