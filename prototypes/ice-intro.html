@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Ice Breaker giriş sahnesi (2.5D örnek)</title>
+<title>Ice Breaker giriş sahnesi (anime tarzı örnek)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" />
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1430; }
@@ -16,7 +16,7 @@
 <body>
 <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1232"/><stop offset=".6" stop-color="#1d3a6e"/><stop offset="1" stop-color="#4a78a8"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a5c"/><stop offset=".3" stop-color="#2b4aa8"/><stop offset=".55" stop-color="#8a78d6"/><stop offset=".72" stop-color="#ffb7c9"/></linearGradient>
     <linearGradient id="snowFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb4d8"/><stop offset="1" stop-color="#5b82b4"/></linearGradient>
     <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf6ff"/><stop offset=".45" stop-color="#b9d5f0"/><stop offset="1" stop-color="#6f92c4"/></linearGradient>
     <radialGradient id="warm"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
@@ -55,8 +55,8 @@
   <rect width="1600" height="900" fill="url(#vignette)"/>
   <g id="title" opacity="0" text-anchor="middle" font-size="140">
     <text x="800" y="172" fill="#0b1740" opacity=".6">Ice Breaker</text>
-    <text x="800" y="162" fill="none" stroke="#a81c34" stroke-width="16" stroke-linejoin="round">Ice Breaker</text>
-    <text x="800" y="160" fill="none" stroke="#ffd166" stroke-width="5" stroke-linejoin="round">Ice Breaker</text>
+    <text x="800" y="162" fill="none" stroke="#232a66" stroke-width="22" stroke-linejoin="round">Ice Breaker</text>
+    <text x="800" y="160" fill="none" stroke="#ff6b9a" stroke-width="10" stroke-linejoin="round">Ice Breaker</text>
     <text x="800" y="160" fill="#fff8e4">Ice Breaker</text>
   </g>
 </svg>
@@ -76,24 +76,52 @@ const clamp = (x) => Math.min(Math.max(x, 0), 1);
 const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
 const pts = (a) => a.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+const INK = '#232a66'; // anime dış çizgi rengi
+const ink = (w = 6) => ({ stroke: INK, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+/** Köşeleri yuvarlatılmış çokgen yolu. */
+function soft(points, r) {
+  const toward = (a, b) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(r / len, .46);
+    return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+  };
+  return points.map((p, i) => {
+    const a = toward(p, points[(i + points.length - 1) % points.length]), b = toward(p, points[(i + 1) % points.length]);
+    return `${i ? 'L' : 'M'}${pts([a])}Q${pts([p])} ${pts([b])}`;
+  }).join('') + 'Z';
+}
+/** Animelerdeki dört uçlu ışıltı. */
+const twinkle = (r) => `M0 ${-r}Q${r * .14} ${-r * .14} ${r} 0Q${r * .14} ${r * .14} 0 ${r}Q${-r * .14} ${r * .14} ${-r} 0Q${-r * .14} ${-r * .14} 0 ${-r}Z`;
 
 // ---- Gökyüzü ve uzak katman ----
 const far = $('far');
-el(far, 'circle', { cx: 340, cy: 280, r: 190, fill: 'url(#cool)', opacity: .35 });
-el(far, 'circle', { cx: 340, cy: 280, r: 58, fill: '#f4f8ff' });
-el(far, 'circle', { cx: 364, cy: 266, r: 50, fill: '#d7e4fb', opacity: .6 });
-const stars = Array.from({ length: 70 }, () => el(far, 'circle', { cx: rnd(-50, 1650), cy: rnd(0, 420), r: rnd(1, 2.6), fill: '#fff' }));
+el(far, 'circle', { cx: 340, cy: 270, r: 190, fill: 'url(#warm)', opacity: .6 });
+el(far, 'path', { d: 'M360 205 A70 70 0 1 0 405 318 A56 56 0 0 1 360 205 Z', fill: '#fff6d8', ...ink(4) });
+const stars = Array.from({ length: 60 }, (_, i) => el(far, 'path', { d: twinkle(i % 9 ? rnd(3, 6) : rnd(12, 18)), transform: `translate(${rnd(-50, 1650)} ${rnd(0, 420)})`, fill: '#fff' }));
+function cloud(x, y, k, fill, shade) {
+  const g = el(far, 'g', { transform: `translate(${x} ${y}) scale(${k})` });
+  const puffs = [[-110, 10, 46], [-55, -18, 62], [20, -34, 78], [95, -8, 58], [145, 18, 36]];
+  for (const [cx, cy, r] of puffs) el(g, 'circle', { cx, cy: cy + 14, r, fill: shade });
+  for (const [cx, cy, r] of puffs) el(g, 'circle', { cx: cx - 4, cy, r: r - 4, fill });
+  el(g, 'rect', { x: -156, y: 14, width: 337, height: 44, rx: 22, fill: shade });
+}
+cloud(150, 545, 1.3, '#f6d4ee', '#b99adf');
+cloud(1420, 500, 1.6, '#f6d4ee', '#b99adf');
+cloud(760, 585, .9, '#ffdbe6', '#d3a0d0');
+cloud(1180, 300, .55, '#7f8fdc', '#5a68bd');
 
-function pine(g, x, base, h, body, cap) {
-  const w = h * .62;
-  for (let i = 0; i < 3; i++) {
-    const top = base - h + i * h * .24, bottom = base - h * .46 + i * h * .23, half = w * (.28 + i * .11);
-    el(g, 'path', { d: `M${x} ${top} L${x + half} ${bottom} Q${x} ${bottom - h * .05} ${x - half} ${bottom} Z`, fill: body });
-    el(g, 'path', { d: `M${x} ${top} L${x - half * .72} ${bottom - h * .08} Q${x - half * .3} ${bottom - h * .13} ${x - half * .08} ${bottom - h * .09} Z`, fill: cap });
+function pine(g, x, base, h, body, cap, shade, line) {
+  const tree = el(g, 'g', line ? ink(line) : {});
+  el(tree, 'rect', { x: x - h * .05, y: base - h * .18, width: h * .1, height: h * .2, rx: h * .04, fill: '#6b4a7a' });
+  for (let i = 2; i >= 0; i--) {
+    const top = base - h + i * h * .23, bottom = base - h * .5 + i * h * .19, half = h * (.2 + i * .075);
+    el(tree, 'path', { d: `M${x} ${top} C${x + half * .35} ${top + h * .1} ${x + half * .7} ${bottom - h * .1} ${x + half} ${bottom - h * .02} Q${x + half * .7} ${bottom + h * .06} ${x + half * .34} ${bottom} Q${x} ${bottom + h * .07} ${x - half * .34} ${bottom} Q${x - half * .7} ${bottom + h * .06} ${x - half} ${bottom - h * .02} C${x - half * .7} ${bottom - h * .1} ${x - half * .35} ${top + h * .1} ${x} ${top}Z`, fill: body });
+    el(tree, 'path', { d: `M${x} ${top} C${x + half * .2} ${top + h * .06} ${x + half * .4} ${top + h * .13} ${x + half * .48} ${top + h * .17} Q${x + half * .24} ${top + h * .13} ${x + half * .1} ${top + h * .18} Q${x - half * .14} ${top + h * .12} ${x - half * .48} ${top + h * .19} C${x - half * .34} ${top + h * .12} ${x - half * .18} ${top + h * .05} ${x} ${top}Z`, fill: cap, stroke: 'none' });
+    el(tree, 'path', { d: `M${x + half * .12} ${bottom + h * .015} Q${x + half * .5} ${bottom - h * .01} ${x + half * .86} ${bottom - h * .025}`, fill: 'none', stroke: shade, 'stroke-width': h * .028 });
   }
 }
-for (let x = -60; x < 1680; x += rnd(75, 120)) pine(far, x, 600, rnd(110, 190), '#2b4a7c', '#587fae');
-el(far, 'path', { d: 'M-100 590 Q260 520 640 580 T1700 560 V900 H-100 Z', fill: 'url(#snowFar)' });
+for (let x = -60; x < 1680; x += rnd(80, 125)) pine(far, x, 605, rnd(100, 170), '#6a74c4', '#e6dcff', '#535cab', 0);
+el(far, 'path', { d: 'M-100 590 Q260 510 640 580 T1700 555 V900 H-100 Z', fill: '#b9b6ee' });
+el(far, 'path', { d: 'M-100 612 Q260 548 640 604 T1700 585 V900 H-100 Z', fill: '#9a9ce0' });
 
 // ---- Ampuller ----
 const lights = $('lights'), bulbs = [];
@@ -113,23 +141,21 @@ for (const [x0, x1, y] of [[-80, 420, 30], [1180, 1680, 30]]) {
 
 // ---- Orta katman: büyük çamlar ----
 const mid = $('mid');
-for (const [x, base, h] of [[90, 700, 430], [250, 660, 300], [400, 640, 210], [1230, 640, 220], [1390, 665, 320], [1540, 710, 450]]) {
-  el(mid, 'ellipse', { cx: x + h * .1, cy: base, rx: h * .3, ry: h * .05, fill: 'url(#shadow)' });
-  pine(mid, x, base, h, '#12294c', '#a9cdea');
+for (const [x, base, h] of [[90, 710, 430], [265, 665, 290], [400, 642, 200], [1225, 645, 215], [1385, 668, 310], [1540, 715, 450]]) {
+  el(mid, 'ellipse', { cx: x + h * .08, cy: base, rx: h * .3, ry: h * .05, fill: 'url(#shadow)' });
+  pine(mid, x, base, h, '#2f6f8f', '#f4fbff', '#1f5272', 6);
 }
 
 // ---- Zemin ----
 const ground = $('ground');
-el(ground, 'path', { d: 'M-100 660 Q300 610 800 645 T1700 650 V960 H-100 Z', fill: 'url(#snow)' });
-el(ground, 'path', { d: 'M-100 660 Q300 610 800 645 T1700 650', fill: 'none', stroke: '#fff', 'stroke-width': 5, opacity: .8 });
-el(ground, 'ellipse', { cx: 700, cy: 735, rx: 520, ry: 150, fill: 'url(#warm)', opacity: .5 });
-for (let i = 0; i < 60; i++) {
-  const x = rnd(0, 1600), y = rnd(670, 890), s = rnd(2, 5);
-  el(ground, 'path', { d: `M${x} ${y - s * 2}L${x + s * .5} ${y}L${x} ${y + s * 2}L${x - s * .5} ${y}Z`, fill: '#fff', opacity: rnd(.4, .9) });
-}
+el(ground, 'path', { d: 'M-100 660 Q300 605 800 645 T1700 648 V960 H-100 Z', fill: '#f4f7ff', ...ink(6) });
+el(ground, 'path', { d: 'M-100 800 Q220 735 520 790 Q830 850 1100 782 Q1400 715 1700 790 V960 H-100 Z', fill: '#d3dcfb' });
+el(ground, 'path', { d: 'M-100 868 Q300 815 700 868 T1700 850 V960 H-100 Z', fill: '#b4bff0' });
+el(ground, 'ellipse', { cx: 700, cy: 720, rx: 500, ry: 120, fill: 'url(#warm)', opacity: .5 });
+for (let i = 0; i < 26; i++) el(ground, 'path', { d: twinkle(rnd(5, 11)), transform: `translate(${rnd(0, 1600)} ${rnd(680, 880)})`, fill: '#fff', stroke: '#a9b8f5', 'stroke-width': 1.5 });
 
 // ---- Buz bloğu ve parçaları ----
-const L = 655, R = 955, T = 430, B = 735, DX = 80, DY = -56, COLS = 4, ROWS = 4;
+const L = 655, R = 955, T = 430, B = 735, DX = 80, DY = -56, COLS = 3, ROWS = 3;
 const IMPACT = [835, 405];
 const HIT = 1.6, BREAK = 1.95, LENGTH = 5.5;
 // Çatlak çizgileri ile parça kenarları aynı noktalardan geçer.
@@ -142,13 +168,19 @@ const shadows = $('shadows');
 const blockShadow = el(shadows, 'ellipse', { cx: 858, cy: B + 4, rx: 250, ry: 42, fill: 'url(#shadow)' });
 
 const block = $('block');
-el(block, 'polygon', { points: pts([[R, T], [R + DX, T + DY], [R + DX, B + DY], [R, B]]), fill: 'url(#iceSide)' });
-el(block, 'polygon', { points: pts([[L, T], [L + DX, T + DY], [R + DX, T + DY], [R, T]]), fill: 'url(#iceTop)' });
-el(block, 'rect', { x: L, y: T, width: R - L, height: B - T, fill: 'url(#iceFront)' });
-el(block, 'path', { d: `M${L + 24} ${B - 40} V${T + 44} Q${L + 24} ${T + 22} ${L + 48} ${T + 22} H${L + 170}`, fill: 'none', stroke: '#fff', 'stroke-width': 14, 'stroke-linecap': 'round', opacity: .8 });
-el(block, 'path', { d: `M${L + 80} ${B - 26} L${R - 26} ${T + 110} M${L + 160} ${B - 20} L${R - 22} ${T + 190}`, stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', opacity: .2 });
-for (let i = 0; i < 16; i++) el(block, 'circle', { cx: rnd(L + 30, R - 30), cy: rnd(T + 70, B - 30), r: rnd(3, 9), fill: '#fff', opacity: .25, stroke: '#fff', 'stroke-width': 1.5 });
-el(block, 'path', { d: `M${L} ${B} V${T} H${R} V${B} Z M${L} ${T} L${L + DX} ${T + DY} H${R + DX} V${B + DY} L${R} ${B} M${R} ${T} L${R + DX} ${T + DY}`, fill: 'none', stroke: '#f2fdff', 'stroke-width': 4, 'stroke-linejoin': 'round' });
+const OUT = [[L, T], [L + DX, T + DY], [R + DX, T + DY], [R + DX, B + DY], [R, B], [L, B]];
+const body = soft(OUT, 58);
+el(block, 'path', { d: body, fill: '#57b4ea' });
+el(block, 'path', { d: soft([[L, T + 6], [L + DX, T + DY], [R + DX, T + DY], [R, T + 6]], 44), fill: '#e6fbff' });
+el(block, 'path', { d: soft([[L, T], [R, T], [R, B], [L, B]], 58), fill: '#9be4fb' });
+// düz tonlu gölge ve parlamalar
+el(block, 'path', { d: `M${L + 4} ${B - 96} Q${L + 90} ${B - 40} ${L + 170} ${B - 92} Q${L + 240} ${B - 130} ${R - 4} ${B - 108} V${B - 46} Q${R - 6} ${B - 4} ${R - 50} ${B - 4} H${L + 50} Q${L + 6} ${B - 6} ${L + 4} ${B - 46} Z`, fill: '#6fcbf3' });
+el(block, 'path', { d: `M${L + 34} ${T + 150} Q${L + 26} ${T + 34} ${L + 140} ${T + 30}`, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round' });
+el(block, 'circle', { cx: L + 34, cy: T + 188, r: 11, fill: '#fff' });
+el(block, 'path', { d: twinkle(34), transform: `translate(${R - 62} ${T + 70})`, fill: '#fff' });
+for (let i = 0; i < 9; i++) el(block, 'circle', { cx: rnd(L + 50, R - 40), cy: rnd(T + 110, B - 40), r: rnd(5, 12), fill: '#d9f7ff', opacity: .7, stroke: '#fff', 'stroke-width': 3 });
+el(block, 'path', { d: `M${L + 30} ${T + 6} Q${(L + R) / 2} ${T + 14} ${R - 30} ${T + 6} L${R + DX - 24} ${T + DY + 14} M${R - 8} ${T + 34} Q${R} ${(T + B) / 2} ${R - 8} ${B - 34}`, fill: 'none', stroke: '#fff', 'stroke-width': 7, 'stroke-linecap': 'round' });
+el(block, 'path', { d: body, fill: 'none', ...ink(9) });
 
 const edges = [];
 for (let r = 0; r <= ROWS; r++) for (let c = 0; c <= COLS; c++) {
@@ -162,8 +194,8 @@ const cracks = edges.map(([a, b]) => {
   if (d(b) < d(a)) [a, b] = [b, a];
   const m = [(a[0] + b[0]) / 2 + rnd(-10, 10), (a[1] + b[1]) / 2 + rnd(-10, 10)];
   const path = `M${pts([a])} L${pts([m])} L${pts([b])}`;
-  const under = el($('cracks'), 'path', { d: path, stroke: '#2a7fc0', 'stroke-width': 8, pathLength: 1 });
-  const over = el($('cracks'), 'path', { d: path, stroke: '#fff', 'stroke-width': 3.5, pathLength: 1 });
+  const under = el($('cracks'), 'path', { d: path, stroke: INK, 'stroke-width': 10, pathLength: 1 });
+  const over = el($('cracks'), 'path', { d: path, stroke: '#fff', 'stroke-width': 4, pathLength: 1 });
   return { from: d(a) / 420, lines: [under, over] };
 });
 
@@ -172,17 +204,15 @@ function makeShard(poly, i) {
   const local = poly.map((p) => [p[0] - cx, p[1] - cy]);
   const d = [rnd(22, 40), rnd(-30, -16)];
   const g = el($('shards'), 'g');
-  local.forEach((p, k) => {
-    const q = local[(k + 1) % local.length];
-    el(g, 'polygon', { points: pts([p, q, [q[0] + d[0], q[1] + d[1]], [p[0] + d[0], p[1] + d[1]]]), fill: (p[1] + q[1]) < 0 ? '#e9fbff' : '#2f78b4' });
-  });
-  el(g, 'polygon', { points: pts(local.map((p) => [p[0] + d[0], p[1] + d[1]])), fill: '#7cc9ea', opacity: .7 });
-  el(g, 'polygon', { points: pts(local), fill: ['#c8f1ff', '#99def6', '#78c8ea'][i % 3], stroke: '#f4feff', 'stroke-width': 3, 'stroke-linejoin': 'round' });
-  el(g, 'path', { d: `M${pts([local[0].map((v) => v * .65)])} L${pts([local[1].map((v) => v * .65)])}`, stroke: '#fff', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: .8 });
-  const floor = rnd(700, 850);
+  const shape = soft(local, 34);
+  el(g, 'path', { d: shape, transform: `translate(${d[0] * .6} ${d[1] * .6})`, fill: '#4ea9e2', ...ink(5) });
+  el(g, 'path', { d: shape, fill: ['#c9f3ff', '#9be4fb', '#b2ecfd'][i % 3], ...ink(5) });
+  el(g, 'path', { d: soft(local.map((p) => [p[0] * .5 + 8, p[1] * .5 + 10]), 16), fill: '#74cdf4', opacity: .7 });
+  el(g, 'path', { d: `M${pts([local[0].map((v) => v * .6)])} L${pts([local[1].map((v) => v * .6)])}`, stroke: '#fff', 'stroke-width': 9, 'stroke-linecap': 'round' });
+  const floor = 705 + (i * 67) % 160;
   const side = cx < 815 ? -1 : 1;
   return {
-    g, x: cx, y: cy, floor, vx: side * rnd(90, 330) + (cx - 815) * 1.6, vy: -rnd(160, 620) + (cy - T),
+    g, x: cx, y: cy, floor, vx: (cx - 815) * 2.6 + side * rnd(20, 260), vy: -rnd(160, 620) + (cy - T),
     spin: side * rnd(60, 280), scale: lerp(.72, 1.12, (floor - 700) / 150), turn: rnd(-25, 25),
     shadow: el(shadows, 'ellipse', { rx: 60, ry: 13, fill: 'url(#shadow)', opacity: 0 }),
   };
@@ -190,7 +220,7 @@ function makeShard(poly, i) {
 const shards = [];
 for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
   const q = [grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]];
-  if ((r + c) % 2) shards.push(makeShard(q, shards.length));
+  if ((r + c) % 2 || r === 1) shards.push(makeShard(q, shards.length));
   else shards.push(makeShard([q[0], q[1], q[2]], shards.length), makeShard([q[0], q[2], q[3]], shards.length));
 }
 // Öndekiler arkadakilerin üstüne çizilsin.
@@ -198,41 +228,55 @@ for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
 
 // ---- Tokmak ----
 const hammer = $('hammer'), LEN = 380;
-el(hammer, 'rect', { x: -27, y: -LEN, width: 54, height: LEN + 70, rx: 27, fill: 'url(#candy)' });
-el(hammer, 'rect', { x: -27, y: -LEN, width: 54, height: LEN + 70, rx: 27, fill: 'url(#pole)' });
+el(hammer, 'rect', { x: -28, y: -LEN, width: 56, height: LEN + 70, rx: 28, fill: 'url(#candy)', ...ink(7) });
+el(hammer, 'path', { d: `M12 ${-LEN + 90} V46`, stroke: INK, 'stroke-width': 10, opacity: .18, 'stroke-linecap': 'round' });
+el(hammer, 'circle', { cx: 0, cy: 72, r: 36, fill: '#ffd45c', ...ink(7) });
 const head = el(hammer, 'g', { transform: `translate(0 ${-LEN})` });
-el(head, 'path', { d: 'M-112 -76 L-86 -100 H138 L112 -76 Z', fill: '#ff9b8f' });
-el(head, 'path', { d: 'M112 -76 L138 -100 V52 L112 76 Z', fill: '#6d0a20' });
-el(head, 'rect', { x: -112, y: -76, width: 224, height: 152, rx: 12, fill: 'url(#red)' });
-for (const x of [-124, 82]) {
-  el(head, 'path', { d: `M${x} -88 L${x + 26} -112 H${x + 68} L${x + 42} -88 Z`, fill: '#fff0b0' });
-  el(head, 'path', { d: `M${x + 42} -88 L${x + 68} -112 V64 L${x + 42} 88 Z`, fill: '#8d5a10' });
-  el(head, 'rect', { x, y: -88, width: 42, height: 176, rx: 9, fill: 'url(#gold)' });
+el(head, 'path', { d: 'M-100 -74 Q0 -52 100 -74 V74 Q0 52 -100 74 Z', fill: '#ff5c74', ...ink(8) });
+el(head, 'path', { d: 'M-96 30 Q0 14 96 30 V70 Q0 50 -96 70 Z', fill: '#d9346a' });
+el(head, 'path', { d: 'M-72 -44 Q0 -30 60 -42', fill: 'none', stroke: '#fff', 'stroke-width': 15, 'stroke-linecap': 'round', opacity: .9 });
+for (const x of [-148, 82]) {
+  el(head, 'rect', { x, y: -102, width: 66, height: 204, rx: 33, fill: '#ffd45c', ...ink(8) });
+  el(head, 'rect', { x: x + 36, y: -82, width: 20, height: 164, rx: 10, fill: '#f0a63a' });
+  el(head, 'rect', { x: x + 12, y: -78, width: 14, height: 62, rx: 7, fill: '#fff' });
 }
-el(head, 'rect', { x: -70, y: -60, width: 140, height: 20, rx: 10, fill: '#fff', opacity: .35 });
-el(head, 'path', { d: 'M0 -26 L8 -8 L28 -6 L13 7 L18 27 L0 16 L-18 27 L-13 7 L-28 -6 L-8 -8 Z', fill: 'url(#gold)' });
+el(head, 'path', { d: soft([[0, -34], [10, -11], [34, -9], [16, 8], [22, 33], [0, 20], [-22, 33], [-16, 8], [-34, -9], [-10, -11]], 6), fill: '#fff1a8', ...ink(5) });
 
-// ---- Kıvılcımlar ----
-const sparks = Array.from({ length: 26 }, () => ({
-  e: el($('sparks'), 'path', { d: 'M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z', fill: '#fff', opacity: 0 }),
-  a: rnd(Math.PI * .95, Math.PI * 2.05), v: rnd(260, 800), s: rnd(.4, 1.3),
+// ---- Darbe efektleri: hız çizgileri, yıldız patlaması, ışıltılar ----
+const lines = el($('sparks'), 'g', { fill: '#fff' });
+for (let i = 0; i < 44; i++) {
+  const a = i / 44 * Math.PI * 2 + rnd(-.05, .05), w = rnd(.006, .022), r0 = rnd(330, 520), r1 = 1300;
+  const at = (ang, r) => [IMPACT[0] + Math.cos(ang) * r, IMPACT[1] + Math.sin(ang) * r];
+  el(lines, 'polygon', { points: pts([at(a, r0), at(a - w, r1), at(a + w, r1)]) });
+}
+const burst = el($('sparks'), 'g');
+for (const [k, fill] of [[1, '#ffd45c'], [.62, '#fff']]) {
+  el(burst, 'path', { d: soft(Array.from({ length: 22 }, (_, i) => {
+    const a = i / 22 * Math.PI * 2, r = (i % 2 ? 80 : i % 4 ? 170 : 225) * k;
+    return [Math.cos(a) * r * .85, Math.sin(a) * r * .6];
+  }), 10), fill, ...ink(6) });
+}
+const sparks = Array.from({ length: 22 }, (_, i) => ({
+  e: el($('sparks'), 'path', { d: twinkle(24), fill: ['#fff', '#fff1a8', '#bdf0ff'][i % 3], ...ink(3), opacity: 0 }),
+  a: rnd(Math.PI * .95, Math.PI * 2.05), v: rnd(260, 800), s: rnd(.5, 1.4),
 }));
 
 // ---- Ön katman: hediyeler ve kar yığınları ----
 const front = $('front');
-function gift(x, y, w, h, color, ribbon) {
-  el(front, 'ellipse', { cx: x + w * .65, cy: y + h, rx: w * .9, ry: 22, fill: 'url(#shadow)' });
-  el(front, 'path', { d: `M${x + w} ${y} l30 -22 v${h} l-30 22 Z`, fill: color, style: 'filter:brightness(.55)' });
-  el(front, 'path', { d: `M${x} ${y} l30 -22 h${w} l-30 22 Z`, fill: color, style: 'filter:brightness(1.3)' });
-  el(front, 'rect', { x, y, width: w, height: h, fill: color });
-  el(front, 'rect', { x: x + w * .42, y, width: w * .16, height: h, fill: ribbon });
-  el(front, 'path', { d: `M${x + w / 2} ${y - 8} c-50 -60 -90 -5 0 0 c90 -5 50 -60 0 0`, fill: 'none', stroke: ribbon, 'stroke-width': 13, 'stroke-linejoin': 'round' });
+function gift(x, y, w, h, color, shade, ribbon) {
+  el(front, 'ellipse', { cx: x + w * .55, cy: y + h, rx: w * .8, ry: 22, fill: 'url(#shadow)' });
+  el(front, 'rect', { x, y, width: w, height: h, rx: 22, fill: color, ...ink(7) });
+  el(front, 'rect', { x: x + w * .7, y: y + 8, width: w * .24, height: h - 16, rx: 14, fill: shade });
+  el(front, 'rect', { x: x + w * .4, y, width: w * .18, height: h, fill: ribbon, ...ink(5) });
+  el(front, 'rect', { x: x - 8, y: y - 14, width: w + 16, height: 34, rx: 15, fill: color, ...ink(7) });
+  for (const d of [-1, 1]) el(front, 'path', { d: `M${x + w / 2} ${y - 16} c${d * 34} -62 ${d * 92} -46 ${d * 62} -6 q${d * -20} 18 ${d * -62} 6 Z`, fill: ribbon, ...ink(6) });
+  el(front, 'circle', { cx: x + w / 2, cy: y - 14, r: 15, fill: ribbon, ...ink(5) });
 }
-gift(120, 750, 150, 130, '#b3203a', '#ffd166');
-gift(268, 812, 96, 80, '#1f7a55', '#fff1c4');
-gift(1350, 770, 140, 118, '#1f7a55', '#e8475a');
-el(front, 'path', { d: 'M-120 930 V850 Q80 800 250 872 T560 930 Z', fill: '#eef8ff' });
-el(front, 'path', { d: 'M1090 930 Q1250 850 1420 880 T1720 830 V930 Z', fill: '#eef8ff' });
+gift(120, 752, 150, 130, '#ff6b81', '#e04a72', '#ffe27a');
+gift(272, 815, 96, 80, '#4fd0a5', '#33ab8c', '#fff4cf');
+gift(1350, 772, 140, 118, '#4fd0a5', '#33ab8c', '#ff6b81');
+el(front, 'path', { d: 'M-120 940 V862 Q-40 800 60 836 Q130 796 230 862 Q330 836 420 884 Q500 880 560 940 Z', fill: '#fff', ...ink(7) });
+el(front, 'path', { d: 'M1080 940 Q1150 868 1260 882 Q1340 826 1450 876 Q1560 822 1720 850 V940 Z', fill: '#fff', ...ink(7) });
 
 // ---- Kar yağışı (üç derinlik) ----
 const flakes = Array.from({ length: 130 }, (_, i) => {
@@ -298,8 +342,16 @@ function draw(t) {
   }
 
   // Parıltı ve kıvılcımlar
-  $('flash').setAttribute('opacity', since > 0 ? Math.min(1, Math.exp(-since * 8) + (broken ? Math.exp(-(t - BREAK) * 7) * .8 : 0)) : 0);
+  $('flash').setAttribute('opacity', since > 0 ? Math.min(.7, Math.exp(-since * 9) + (broken ? Math.exp(-(t - BREAK) * 7) * .8 : 0)) : 0);
   $('glow').setAttribute('opacity', .55 + (since > 0 ? Math.exp(-since * 2) * .45 : 0));
+  const hit = since > 0 && since < .32;
+  lines.style.display = burst.style.display = hit ? '' : 'none';
+  if (hit) {
+    lines.setAttribute('opacity', (1 - since / .32) * .85);
+    lines.setAttribute('transform', `rotate(${Math.floor(since * 24) * 3} ${IMPACT[0]} ${IMPACT[1]})`); // kare kare titreşim
+    burst.setAttribute('transform', `translate(${IMPACT[0]} ${IMPACT[1] - 6}) scale(${.5 + smooth(0, .12, since) * .7})`);
+    burst.setAttribute('opacity', 1 - smooth(.18, .32, since));
+  }
   for (const s of sparks) {
     const age = t - HIT;
     const on = age > 0 && age < 1;
@@ -307,7 +359,7 @@ function draw(t) {
     if (on) s.e.setAttribute('transform', `translate(${IMPACT[0] + Math.cos(s.a) * s.v * age} ${IMPACT[1] + Math.sin(s.a) * s.v * age + 600 * age * age}) scale(${s.s}) rotate(${age * 300})`);
   }
 
-  stars.forEach((s, i) => s.setAttribute('opacity', .35 + .5 * Math.abs(Math.sin(t * 1.4 + i))));
+  stars.forEach((s, i) => s.setAttribute('opacity', .3 + .7 * Math.abs(Math.sin(t * 1.4 + i))));
   bulbs.forEach((b, i) => b.setAttribute('opacity', .1 + .16 * Math.abs(Math.sin(t * 2.4 + i * 1.7))));
   for (const f of flakes) {
     f.e.setAttribute('cx', f.x + Math.sin(t * .8 + f.p) * 18);
