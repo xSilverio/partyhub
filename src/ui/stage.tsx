@@ -5,6 +5,7 @@ import { Avatar } from './avatar';
 import { Countdown } from './countdown';
 import { FinalStage } from './final';
 import { HowTo } from './how';
+import { Penalties } from './penalties';
 
 export function Stage({ view }: { view: PublicView }) {
   const g = view.game;
@@ -85,6 +86,7 @@ export function Stage({ view }: { view: PublicView }) {
           ))}
         </div>
       )}
+      <Penalties list={view.penalties} />
       {g.alive && <p class="muted">Hayatta: {g.alive.map(name).join(', ')}</p>}
       {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
       {duel.map((d) => <p key={d.id}>⚔️ {name(d.a)} vs {name(d.b)}</p>)}

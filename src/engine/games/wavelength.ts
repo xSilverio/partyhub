@@ -2,6 +2,7 @@
 import { MULTIPLIERS } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
+import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 import { groupAnswers } from './match';
 import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, type Pick, type Teams } from './party';
@@ -38,6 +39,7 @@ function reveal(ctx: Ctx, data: Data) {
       for (const id of group) give(ctx, id, 'wavelength', MULTIPLIERS[data.q.level]);
     }
   }
+  penalize(ctx, data.groups.flat().filter((g) => g.length === 1).map((g) => g[0]!));
   const matched = data.groups.flat().filter((g) => g.length > 1);
   if (matched.length) log(ctx, 'wavelength', `“${data.q.text}” → ${matched.map((g) => `${data.answers[g[0]!]} (${g.map((id) => nameOf(ctx.state, id)).join(', ')})`).join('; ')}`);
 }
@@ -54,15 +56,22 @@ function lines(state: HostState, data: Data) {
   );
 }
 
+/** Dörtten az kişiyle iki takım tek kişilik taraf bırakır: herkes tek takım olur. */
+function teamsFor(ctx: Ctx, teams: Teams): Teams {
+  syncTeams(ctx.state, teams);
+  if (activePlayers(ctx.state).length < 4) return [[...teams[0], ...teams[1]], []];
+  return teams[0].length && teams[1].length ? teams : makeTeams(ctx);
+}
+
 function round(ctx: Ctx, data: Data) {
-  syncTeams(ctx.state, data.teams);
+  data.teams = teamsFor(ctx, data.teams);
   Object.assign(data, { q: pickLine(ctx, 'wave', data.used), phase: 'write', answers: {}, groups: [[], []], picked: null });
 }
 
 export const wavelength: GameModule<Data> = {
   async start(ctx) {
     const used: string[] = [];
-    return { teams: makeTeams(ctx), score: [0, 0], q: pickLine(ctx, 'wave', used), used, phase: 'write', answers: {}, groups: [[], []], picked: null };
+    return { teams: teamsFor(ctx, makeTeams(ctx)), score: [0, 0], q: pickLine(ctx, 'wave', used), used, phase: 'write', answers: {}, groups: [[], []], picked: null };
   },
   act(ctx, data, id, value) {
     if (data.phase === 'write') {

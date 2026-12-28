@@ -24,6 +24,8 @@ export interface Duel {
   b: string;
   status: 'pending' | 'picking' | 'done';
   picks: Record<string, string>;
+  /** Kaybedenin cezası. */
+  penalty?: string;
   winnerId: string | null;
   at: number;
 }
@@ -98,6 +100,7 @@ export type MusicControl = 'toggle' | 'next' | 'prev' | 'shuffle' | 'pause';
 
 import type { ReactionEvent } from '../reactions';
 import type { TimerId } from './times';
+import type { Penalty, PenaltyMode } from './penalty';
 import type { Award } from './undo';
 import type { ListName } from '../questions/library';
 
@@ -133,6 +136,9 @@ export interface HostState {
   pausedAt?: number | null;
   /** Son puan hamleleri (geri almak için). */
   awards?: Award[];
+  penaltyMode?: PenaltyMode;
+  /** Ekrandaki turun cezaları. */
+  penalties?: Penalty[];
   /** GM'in değiştirdiği süreler, saniye. */
   times?: Partial<Record<TimerId, number>>;
 }

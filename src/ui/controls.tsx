@@ -6,6 +6,7 @@ import { FINAL_STEPS } from '../engine/final';
 import { GAME_NAMES } from '../types';
 import { Avatar } from './avatar';
 import { Countdown } from './countdown';
+import { Penalties } from './penalties';
 
 export interface ControlProps {
   pub: PublicView;
@@ -135,6 +136,7 @@ export function Central({ pub, me, send }: ControlProps) {
         {me.game?.role && <RoleCard role={me.game.role} />}
         {g.prompt && <p class="prompt">{g.prompt}</p>}
         {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
+        <Penalties list={pub.penalties} mine={me.id} />
         {g.reveal && (
           <div class="card">
             <b>{g.reveal.title}</b>

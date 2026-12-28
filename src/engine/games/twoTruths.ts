@@ -3,6 +3,7 @@ import { shuffle } from '../../questions/rng';
 import { levelMultiplier } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 const MAX_LINE = 90;
@@ -61,6 +62,7 @@ function reveal(ctx: Ctx, data: Data) {
       bump(ctx, owner, 'mystery');
     }
   }
+  penalize(ctx, Object.keys(data.guesses).filter((id) => data.guesses[id] !== data.lie));
   log(ctx, 'twotruths', `${nameOf(ctx.state, owner)} yalanı: “${data.shown[data.lie]}” (${fooled} kişi kandı)`, fooled > 1);
 }
 
@@ -165,7 +167,7 @@ export const twoTruths: GameModule<Data> = {
     return {
       action: {
         command: 'act',
-        title: 'Hangisi yalan?',
+        title: 'Yalan olana dokun',
         options: data.shown.map((line, i) => ({ value: String(i), label: line })),
         selected: data.guesses[id] === undefined ? undefined : String(data.guesses[id]),
       },

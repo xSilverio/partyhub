@@ -1,6 +1,7 @@
 import type { Question } from '../../types';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 interface Data {
@@ -25,6 +26,7 @@ function reveal(ctx: Ctx, data: Data) {
   if (top > 1) winners.forEach((w) => w.voters.forEach((v) => give(ctx, v, 'most_likely', data.q.x)));
   rows.forEach((r) => bump(ctx, r.id, 'voted', r.voters.length));
   if (!top) return;
+  penalize(ctx, winners.map((w) => w.id));
   const names = winners.map((w) => nameOf(ctx.state, w.id)).join(', ');
   log(ctx, 'most_likely', `“${data.q.text}” → ${names} (${top} oy)`, top > 1);
 }

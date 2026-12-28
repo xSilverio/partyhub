@@ -2,6 +2,7 @@
 import { randomToken } from '../net/ids';
 import type { Extension } from './engine';
 import { bump, give, log, nameOf } from './helpers';
+import { penaltyText } from './penalty';
 import type { Ctx, Duel } from './state';
 
 const TIMEOUT_MS = 60000;
@@ -24,6 +25,7 @@ function resolve(ctx: Ctx, d: Duel) {
   if (d.winnerId) {
     give(ctx, d.winnerId, 'duel');
     bump(ctx, d.winnerId, 'dueled');
+    d.penalty = penaltyText(ctx) ?? undefined;
   }
   const names = `${nameOf(ctx.state, d.a)} vs ${nameOf(ctx.state, d.b)}`;
   log(ctx, 'duel', `1v1 ${names}: ${d.winnerId ? `${nameOf(ctx.state, d.winnerId)} kazandı` : 'berabere'}.`, !!d.winnerId);
@@ -92,7 +94,8 @@ export const duelExtension: Extension = {
         : { action: { command: 'duel_pick', title: `${other} ile 1v1: seçimini yap`, options: PICKS } };
     } else if (Date.now() - d.at < RESULT_MS) {
       const result = !d.winnerId ? 'Berabere!' : d.winnerId === id ? 'Kazandın! 🏆' : 'Kaybettin.';
-      view.duel = { info: [`${other} ile 1v1: ${result}`] };
+      const lost = d.winnerId && d.winnerId !== id && d.penalty;
+      view.duel = { info: [`${other} ile 1v1: ${result}`, ...(lost ? [`Cezan: ${d.penalty}`] : [])] };
     }
   },
 };

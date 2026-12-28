@@ -2,6 +2,7 @@
 import { shuffle } from '../../questions/rng';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
+import { penalize } from '../penalty';
 import { timeOf } from '../times';
 import type { Ctx, HostState } from '../state';
 
@@ -84,6 +85,7 @@ function checkWin(ctx: Ctx, d: VampireData): boolean {
   for (const [id, role] of Object.entries(d.roles)) {
     if ((role === 'vampire') === (winner === 'vampire')) give(ctx, id, 'vampire');
   }
+  penalize(ctx, Object.keys(d.roles).filter((id) => (d.roles[id] === 'vampire') !== (winner === 'vampire')));
   const vamps = Object.keys(d.roles).filter((id) => d.roles[id] === 'vampire').map((id) => nameOf(ctx.state, id));
   log(ctx, 'vampire', `${winner === 'vampire' ? 'Vampirler' : 'Köylüler'} kazandı! Vampirler: ${vamps.join(', ')}.`, true);
   return true;

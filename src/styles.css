@@ -228,3 +228,5 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .countdown.urgent { color: #ff4d5e; animation: urgent 1s steps(4) infinite; }
 @keyframes urgent { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .countdown.urgent, .react-rain figure { animation-name: none; } .react-rain { display: none; } }
+.creator .popup-actions.sticky { position: sticky; bottom: 0; z-index: 2; background: var(--bg2); padding: .5em 0; }
+.penalty { border: 3px solid var(--accent2); }

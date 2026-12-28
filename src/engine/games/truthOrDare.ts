@@ -2,6 +2,7 @@ import type { Question, TodKind } from '../../types';
 import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 interface Data {
@@ -39,6 +40,7 @@ const PARTNER_SHARE = 0.5;
 function finish(ctx: Ctx, data: Data, done: boolean) {
   data.phase = 'result';
   data.done = done;
+  if (!done) penalize(ctx, [data.activeId]);
   if (done) {
     give(ctx, data.activeId, 'truth_or_dare', data.q?.x);
     if (data.kind === 'dare') bump(ctx, data.activeId, 'dared');

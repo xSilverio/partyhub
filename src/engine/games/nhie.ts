@@ -2,6 +2,7 @@ import type { Question } from '../../types';
 import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { penalize } from '../penalty';
 import type { Ctx } from '../state';
 
 interface Data {
@@ -13,6 +14,7 @@ interface Data {
 function reveal(ctx: Ctx, data: Data) {
   data.phase = 'reveal';
   const yes = Object.keys(data.answers).filter((id) => data.answers[id] === 'yes');
+  penalize(ctx, yes);
   yes.forEach((id) => (give(ctx, id, 'nhie', data.q.x), bump(ctx, id, 'confessed')));
   const who = yes.map((id) => nameOf(ctx.state, id)).join(', ') || 'kimse';
   log(ctx, 'nhie', `“${data.q.text}” — Yapmış olan: ${who}.`, yes.length === 1);

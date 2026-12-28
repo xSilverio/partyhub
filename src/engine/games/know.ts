@@ -3,6 +3,7 @@ import type { KnowQuestion } from '../../questions/know';
 import { BASE_LIBRARY } from '../../questions/library';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 export const PER_PLAYER = 3;
@@ -95,6 +96,10 @@ function goTo(ctx: Ctx, data: Data, index: number) {
     return;
   }
   data.phase = 'result';
+  // Herkesi en az tanıyana ceza.
+  const knowers = average(pairs(ctx.state, data), 'by');
+  const worst = knowers.at(-1);
+  if (worst && worst.percent < knowers[0]!.percent) penalize(ctx, knowers.filter((k) => k.percent === worst.percent).map((k) => k.id));
   const [best] = resultLines(ctx.state, data);
   if (best) log(ctx, 'know', `${best.label}: ${best.names.join(', ')}`, true);
 }

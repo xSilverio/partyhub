@@ -5,6 +5,7 @@ import type { Ctx, HostState } from './state';
 import { isAvatar } from '../avatar';
 import { isPerk, perkLocked } from '../perks';
 import { REACTIONS, REACT_COOLDOWN_MS, REACT_KEEP, type Reaction } from '../reactions';
+import { isPenaltyMode } from './penalty';
 import { setTime } from './times';
 import { describeLast, undoLast } from './undo';
 import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
@@ -56,6 +57,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (!game) return;
     state.game = null;
     state.pausedAt = null;
+    state.penalties = [];
     log(ctx, 'game_end', `${GAME_NAMES[game.id]} bitti.`);
     state.summary = {
       seq: ++state.seq,
@@ -77,6 +79,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
   async function advance(ctx: Ctx, playerId: string) {
     const game = ctx.state.game!;
     delete game.autoAt;
+    ctx.state.penalties = [];
     if (!(await modules[game.id]!.next(ctx, game.data, playerId))) endGame(ctx);
   }
 
@@ -119,6 +122,15 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         state.reactions = [...(state.reactions ?? []), { n, r: value as Reaction, by: nameOf(state, id) }].slice(-REACT_KEEP);
         return;
       }
+      // Oluşturucu bitince tek seferde gelir: "karakter|avantaj".
+      case 'set_character': {
+        const p = state.players[id];
+        if (!p) return;
+        const [avatar = '', perk = ''] = value.split('|');
+        if (isAvatar(avatar)) p.avatar = avatar;
+        if (isPerk(perk) && !perkLocked(state, p)) p.perk = perk;
+        return;
+      }
       case 'set_avatar': {
         const p = state.players[id];
         if (p && isAvatar(value)) p.avatar = value;
@@ -157,6 +169,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         if (!isGm(state, id)) return;
         state.summary = null;
         state.pausedAt = null;
+        state.penalties = [];
         const game = { id: value as GameId, round: 1, data: null as unknown, gained: {} };
         state.game = game;
         game.data = await mod.start(ctx);
@@ -165,6 +178,12 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
       }
       case 'undo_points':
         if (isGm(state, id)) undoLast(ctx);
+        return;
+      case 'set_penalty':
+        if (isGm(state, id) && isPenaltyMode(value)) {
+          state.penaltyMode = value;
+          if (value === 'off') state.penalties = [];
+        }
         return;
       case 'set_time':
         if (isGm(state, id)) setTime(state, value);

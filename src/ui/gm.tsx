@@ -1,6 +1,7 @@
 // Sürüklenebilir sağ/sol kenar menüsü: herkese "Ana menü", GM'e ayrıca "GM" bölümü.
 // Yalnızca herkese açık durumu kullanır; gizli rol/seçim gösteremez.
 import { useRef, useState } from 'preact/hooks';
+import { PENALTY_MODES } from '../engine/penalty';
 import { TIMERS, type TimerId } from '../engine/times';
 import { THEME_NAMES } from '../theme';
 import { GAME_NAMES, THEMES, type GameId } from '../types';
@@ -103,6 +104,12 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           {me.undo && (
             <button onClick={() => confirm(`Şu puanlar geri alınsın mı?\n${me.undo}`) && send('undo_points')}>↩️ Son puanı geri al: {me.undo}</button>
           )}
+          <label class="row between nowrap">
+            <span class="grow">Cezalar</span>
+            <select value={pub.penaltyMode} onChange={(e) => send('set_penalty', e.currentTarget.value)}>
+              {Object.entries(PENALTY_MODES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
           <div class="muted">Süreler (sıradaki turdan itibaren)</div>
           {(Object.keys(TIMERS) as TimerId[]).map((t) => (
             <label class="row between nowrap" key={t}>
