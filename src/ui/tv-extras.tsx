@@ -8,7 +8,7 @@ export function TvExtras({ view, host }: { view: PublicView; host: Host }) {
   return (
     <>
       <LibraryCard host={host} />
-      <TvJukebox current={view.jukebox.current} host={host} />
+      <TvJukebox current={view.jukebox.current} playlist={view.jukebox.playlist} host={host} />
     </>
   );
 }

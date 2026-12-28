@@ -16,3 +16,9 @@ export function parseTrack(input: string): Pick<Track, 'source' | 'ref'> | null 
     return null;
   }
 }
+
+/** Spotify liste/albüm bağlantısı ya da URI'sinden çalınabilir bağlam adresi. */
+export function parseCollection(input: string): string | null {
+  const m = input.trim().match(/(?:open\.spotify\.com\/(?:intl-[\w-]+\/)?|^spotify:)(playlist|album)[/:]([A-Za-z0-9]{22})(?![A-Za-z0-9])/);
+  return m ? `spotify:${m[1]}:${m[2]}` : null;
+}

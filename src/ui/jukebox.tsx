@@ -51,6 +51,43 @@ function SpotifySearch({ me, send }: ControlProps) {
   );
 }
 
+/** GM: oynatma düğmeleri ve arka plan listesi. */
+function GmMusic({ pub, send }: ControlProps) {
+  const [link, setLink] = useState('');
+  const { spotify, playlist, now, current, error } = pub.jukebox;
+  if (!spotify) return current ? <button onClick={() => send('jb_next')}>Atla ⏭️</button> : null;
+  return (
+    <div class="card col">
+      <b>🎛️ GM müzik kontrolü</b>
+      <div class="row nowrap music-controls">
+        <button aria-label="Önceki şarkı" onClick={() => send('jb_control', 'prev')}>⏮️</button>
+        <button class="primary" aria-label={now?.playing ? 'Duraklat' : 'Çal'} onClick={() => send('jb_control', 'toggle')}>
+          {now?.playing ? '⏸️' : '▶️'}
+        </button>
+        <button aria-label="Sonraki şarkı" onClick={() => send('jb_control', 'next')}>⏭️</button>
+        <button aria-label="Karışık çalmayı aç ya da kapat" onClick={() => send('jb_control', 'shuffle')}>🔀</button>
+      </div>
+      {playlist && (
+        <div class="row between nowrap">
+          <span class="grow">📻 {playlist.name}</span>
+          <button onClick={() => send('jb_playlist', '')}>Listeyi bırak</button>
+        </div>
+      )}
+      <form
+        class="row nowrap"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (link.trim()) send('jb_playlist', link.trim()), setLink('');
+        }}
+      >
+        <input class="grow" placeholder="Spotify liste/albüm bağlantısı" value={link} onInput={(e) => setLink(e.currentTarget.value)} />
+        <button class="primary">Çal</button>
+      </form>
+      {error && <div>{error}</div>}
+    </div>
+  );
+}
+
 export function JukeboxDrawer(props: ControlProps) {
   const { pub, me, send } = props;
   const [url, setUrl] = useState('');
@@ -70,6 +107,7 @@ export function JukeboxDrawer(props: ControlProps) {
   return (
     <div class="col">
       <div>{current ? <>▶️ <b>{current.label}</b> · {current.by}</> : <span class="muted">Sırada istek yok.</span>}</div>
+      {me.isGm && <GmMusic {...props} />}
       {spotify ? (
         <>
           <SpotifySearch {...props} />
@@ -90,7 +128,6 @@ export function JukeboxDrawer(props: ControlProps) {
           {(me.isGm || t.by === me.name) && <button onClick={() => send('jb_remove', t.id)}>✕</button>}
         </div>
       ))}
-      {me.isGm && current && <button onClick={() => send('jb_next')}>Atla ⏭️</button>}
       {library.length > 0 && <div class="muted">TV'deki dosyalar</div>}
       {library.map((f) => <button key={f} onClick={() => send('jb_add', `local:${f}`)}>{f}</button>)}
     </div>

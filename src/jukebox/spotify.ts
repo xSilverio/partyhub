@@ -1,4 +1,4 @@
-import type { SongResult } from '../engine/state';
+import type { MusicControl, SongResult } from '../engine/state';
 
 // Spotify Authorization Code + PKCE (istemci sırrı yok). Oynatma için Premium ve açık bir Spotify cihazı gerekir.
 const TOKEN = 'ph.spotify';
@@ -91,6 +91,38 @@ async function api(method: string, path: string, body?: unknown): Promise<Respon
 export const play = (trackId: string) => api('PUT', '/me/player/play', { uris: [`spotify:track:${trackId}`] });
 export const pause = () => api('PUT', '/me/player/pause').catch(() => undefined);
 
+/** Listeyi/albümü çalar; `from` verilirse kaldığı parça ve saniyeden sürer. */
+export async function playContext(uri: string, from?: { uri: string; ms: number }) {
+  if (from) {
+    try {
+      return await api('PUT', '/me/player/play', { context_uri: uri, offset: { uri: from.uri }, position_ms: from.ms });
+    } catch {
+      // parça listede bulunamadıysa baştan
+    }
+  }
+  return api('PUT', '/me/player/play', { context_uri: uri });
+}
+
+/** Yalnızca ad; okunamayan listelerde (ör. Spotify'ın kendi listeleri) boş döner. */
+export async function collectionName(uri: string): Promise<string> {
+  const [, kind, id] = uri.split(':');
+  try {
+    const res = await api('GET', `/${kind}s/${id}${kind === 'playlist' ? '?fields=name' : ''}`);
+    return ((await res.json()) as { name?: string }).name ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export async function control(action: MusicControl): Promise<void> {
+  if (action === 'pause') return void (await pause());
+  if (action === 'next') return void (await api('POST', '/me/player/next'));
+  if (action === 'prev') return void (await api('POST', '/me/player/previous'));
+  const now = await playback();
+  if (action === 'shuffle') await api('PUT', `/me/player/shuffle?state=${!now?.shuffle}`);
+  else await api('PUT', now?.playing ? '/me/player/pause' : '/me/player/play');
+}
+
 interface ApiTrack {
   id: string;
   name: string;
@@ -116,10 +148,10 @@ export async function search(query: string): Promise<SongResult[]> {
   });
 }
 
-export async function playback(): Promise<{ id?: string; title: string; artist: string; playing: boolean; progress: number; duration: number } | null> {
+export async function playback(): Promise<{ id?: string; title: string; artist: string; playing: boolean; progress: number; duration: number; context?: string; shuffle: boolean } | null> {
   const res = await api('GET', '/me/player');
   if (res.status === 204) return null;
-  const j = (await res.json()) as { is_playing: boolean; progress_ms: number; item?: ApiTrack | null };
+  const j = (await res.json()) as { is_playing: boolean; progress_ms: number; item?: ApiTrack | null; context?: { uri?: string } | null; shuffle_state?: boolean };
   return {
     id: j.item?.id,
     title: j.item?.name ?? '',
@@ -127,5 +159,7 @@ export async function playback(): Promise<{ id?: string; title: string; artist: 
     playing: j.is_playing,
     progress: j.progress_ms ?? 0,
     duration: j.item?.duration_ms ?? 0,
+    context: j.context?.uri,
+    shuffle: !!j.shuffle_state,
   };
 }

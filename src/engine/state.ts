@@ -81,7 +81,20 @@ export interface JukeboxState {
   /** TV Spotify'a bağlı mı (arama açık mı). */
   spotify?: boolean;
   searches?: Record<string, SongSearch>;
+  /** Sırada istek yokken çalan Spotify listesi ya da albümü. */
+  playlist?: Playlist | null;
+  /** Son GM müzik komutunun hatası. */
+  error?: string;
 }
+
+export interface Playlist {
+  uri: string;
+  name: string;
+  /** Aynı liste yeniden eklenince baştan başlasın. */
+  nonce: string;
+}
+
+export type MusicControl = 'toggle' | 'next' | 'prev' | 'shuffle' | 'pause';
 
 export interface FinalState {
   step: number;
@@ -138,4 +151,5 @@ export interface Ctx {
   /** Timeline'daki öne çıkan satır indeksleri; AI yoksa null. */
   pickHighlights?(lines: string[]): Promise<number[] | null>;
   searchTracks?(query: string): Promise<SongResult[]>;
+  controlMusic?(action: MusicControl): Promise<void>;
 }

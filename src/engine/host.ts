@@ -2,7 +2,7 @@
 import { describeSyncError } from '../net/errors';
 import { roomCode, randomToken } from '../net/ids';
 import type { Transport } from '../net/transport';
-import { search as searchSpotify } from '../jukebox/spotify';
+import { control as controlSpotify, search as searchSpotify } from '../jukebox/spotify';
 import { aiKeyStore, geminiJson, parseQuestions } from '../questions/ai';
 import { libraryStore } from '../questions/library';
 import { questionProvider } from '../questions/provider';
@@ -65,6 +65,7 @@ export function startHost(
     },
     knowQuestions: () => library.get().know,
     searchTracks: searchSpotify,
+    controlMusic: controlSpotify,
     async pickHighlights(lines) {
       const key = aiKey.get();
       if (!key || !lines.length) return null;

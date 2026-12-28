@@ -1,7 +1,7 @@
 // TV tarafı oynatıcı: YouTube IFrame, yerel <audio>, Spotify Connect.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Host } from '../engine/host';
-import type { Track } from '../engine/state';
+import type { Playlist, Track } from '../engine/state';
 import * as spotify from './spotify';
 
 declare global {
@@ -58,21 +58,39 @@ function YouTube({ track, host }: { track: Track; host: Host }) {
 /** Önceki duraklatma bitmeden yeni parça başlatılmasın. */
 let pausing: Promise<unknown> = Promise.resolve();
 
+const STARTED = 'ph.playlist.started';
+
 /**
- * Tek Spotify döngüsü: sıradaki parçayı başlatır, bitişini izler ve
- * o an ne çalıyorsa (kuyruk dışı dahil) herkese yayınlar.
+ * Tek Spotify döngüsü: sıradaki isteği başlatır, bitişini izler, istek yokken arka plan listesini çalar
+ * ve o an ne çalıyorsa (kuyruk dışı dahil) herkese yayınlar.
  */
-function useSpotify(connected: boolean, current: Track | null, host: Host, onError: (m: string) => void) {
+function useSpotify(connected: boolean, current: Track | null, playlist: Playlist | null, host: Host, onError: (m: string) => void) {
   useEffect(() => {
     host.command('jb_spotify', connected ? '1' : '');
   }, [connected]);
 
+  // Listede kalınan yer; araya istek girince oradan sürer.
+  const memory = useRef<{ interrupted: boolean; at?: { uri: string; ms: number } }>({ interrupted: false });
   const queued = current?.source === 'spotify' ? current : null;
+  // İstek çalarken listenin değişmesi döngüyü yeniden kurmaz.
+  const background = current ? '' : (playlist?.nonce ?? '');
+
+  useEffect(() => {
+    if (!connected || !playlist) return;
+    let dead = false;
+    void spotify.collectionName(playlist.uri).then((name) => {
+      if (!dead && name) host.command('jb_playlist_name', `${playlist.nonce}|${name}`);
+    });
+    return () => void (dead = true);
+  }, [connected, playlist?.nonce]);
+
   useEffect(() => {
     if (!connected) return;
     let started = false;
     let dead = false;
     let timer: ReturnType<typeof setTimeout>;
+    const mem = memory.current;
+
     const watch = async () => {
       try {
         const s = await spotify.playback();
@@ -81,6 +99,8 @@ function useSpotify(connected: boolean, current: Track | null, host: Host, onErr
         if (queued) {
           if (s?.id === queued.ref && s.playing) started = true;
           else if (started && (!s || s.id !== queued.ref || s.progress === 0)) return host.command('jb_ended', queued.id);
+        } else if (!current && playlist && s?.id && s.context === playlist.uri) {
+          mem.at = { uri: `spotify:track:${s.id}`, ms: s.progress };
         }
         onError('');
       } catch (e) {
@@ -88,26 +108,47 @@ function useSpotify(connected: boolean, current: Track | null, host: Host, onErr
       }
       if (!dead) timer = setTimeout(watch, 3000);
     };
-    if (queued) {
-      pausing.then(() => spotify.play(queued.ref)).then(() => (dead ? undefined : watch()), (e: Error) => onError(e.message));
-    } else {
-      void watch();
-    }
+
+    const begin = async () => {
+      await pausing;
+      if (dead) return;
+      if (queued) return void (await spotify.play(queued.ref));
+      // YouTube ya da dosya çalarken Spotify susar.
+      if (current) return void (await spotify.pause());
+      if (!playlist) return;
+      if (localStorage.getItem(STARTED) !== playlist.nonce) {
+        mem.at = undefined;
+        await spotify.playContext(playlist.uri);
+        localStorage.setItem(STARTED, playlist.nonce);
+      } else if (mem.interrupted) await spotify.playContext(playlist.uri, mem.at);
+    };
+
+    void begin().then(
+      () => {
+        if (!current) mem.interrupted = false;
+        else mem.interrupted = true;
+        if (!dead) void watch();
+      },
+      (e: Error) => {
+        onError(e.message);
+        if (!dead && !queued) void watch();
+      },
+    );
     return () => {
       dead = true;
       clearTimeout(timer);
       if (queued) pausing = spotify.pause();
     };
-  }, [connected, queued?.id]);
+  }, [connected, current?.id, background]);
 }
 
-export function TvJukebox({ current, host }: { current: Track | null; host: Host }) {
+export function TvJukebox({ current, playlist, host }: { current: Track | null; playlist: Playlist | null; host: Host }) {
   const files = useRef(new Map<string, string>());
   const [error, setError] = useState('');
   const [client, setClient] = useState(spotify.clientId);
   const [connected, setConnected] = useState(spotify.isConnected);
   const localUrl = current?.source === 'local' ? files.current.get(current.ref) : undefined;
-  useSpotify(connected, current, host, setError);
+  useSpotify(connected, current, playlist, host, setError);
 
   // Yenilemeden sonra dosyalar kaybolur; o parçayı atla.
   useEffect(() => {
@@ -125,6 +166,7 @@ export function TvJukebox({ current, host }: { current: Track | null; host: Host
     <div class="card col">
       <b>🎵 {current ? current.label : 'Jukebox boş'}</b>
       {current && <div class="muted">İsteyen: {current.by}</div>}
+      {playlist && <div class="muted">📻 Arka plan: {playlist.name}</div>}
       {current?.source === 'youtube' && <YouTube key={current.id} track={current} host={host} />}
       {localUrl && <audio key={current!.id} src={localUrl} autoplay controls onEnded={() => host.command('jb_ended', current!.id)} />}
       {error && <div>{error}</div>}

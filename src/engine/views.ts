@@ -1,7 +1,7 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent } from '../types';
 import type { PerkId } from '../perks';
-import type { HostState, NowPlaying, SongSearch, Summary, Track } from './state';
+import type { HostState, NowPlaying, Playlist, SongSearch, Summary, Track } from './state';
 
 export interface Reveal {
   title: string;
@@ -77,7 +77,7 @@ export interface PublicView {
   /** Aktif Ice Breaker ikilileri; sorular burada yer almaz. */
   ices: { id: string; a: string; b: string; pending?: boolean }[];
   summary: Summary | null;
-  jukebox: { queue: Track[]; current: Track | null; library: string[]; now: NowPlaying | null; spotify: boolean };
+  jukebox: { queue: Track[]; current: Track | null; library: string[]; now: NowPlaying | null; spotify: boolean; playlist: Playlist | null; error: string };
   final: PublicFinal | null;
   notice: string | null;
 }
@@ -122,6 +122,8 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
       library: s.jukebox.library,
       now: s.jukebox.now ?? null,
       spotify: !!s.jukebox.spotify,
+      playlist: s.jukebox.playlist ?? null,
+      error: s.jukebox.error ?? '',
     },
     final: null,
     notice: s.notice,

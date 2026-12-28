@@ -1,9 +1,9 @@
 // Jukebox kuyruğu: telefonlar ister, TV çalar.
 import type { Extension } from '../engine/engine';
 import { HOST_ID, isGm, log, nameOf } from '../engine/helpers';
-import type { HostState, NowPlaying, Track } from '../engine/state';
+import type { HostState, MusicControl, NowPlaying, Track } from '../engine/state';
 import { randomToken } from '../net/ids';
-import { parseTrack } from './tracks';
+import { parseCollection, parseTrack } from './tracks';
 
 export const QUEUE_MAX = 30;
 
@@ -67,6 +67,42 @@ export const jukeboxExtension: Extension = {
           log(ctx, 'jukebox', `${nameOf(state, id)} Jukebox'a “${label}” ekledi.`),
         );
         delete jb.searches![id];
+        return true;
+      }
+      case 'jb_playlist': {
+        if (!isGm(state, id)) return true;
+        jb.error = '';
+        if (!value) {
+          jb.playlist = null;
+          await ctx.controlMusic?.('pause').catch(() => undefined);
+          return true;
+        }
+        const uri = parseCollection(value);
+        if (!uri) jb.error = 'Spotify liste ya da albüm bağlantısı girin (open.spotify.com/playlist/…).';
+        else if (!jb.spotify) jb.error = "TV Spotify'a bağlı değil.";
+        else {
+          jb.playlist = { uri, name: uri.includes(':album:') ? 'Spotify albümü' : 'Spotify listesi', nonce: randomToken(4) };
+          log(ctx, 'jukebox', `${nameOf(state, id)} arka plan listesini değiştirdi.`);
+        }
+        return true;
+      }
+      case 'jb_playlist_name': {
+        const [nonce = '', ...rest] = value.split('|');
+        const name = rest.join('|').slice(0, 80);
+        if (id === HOST_ID && jb.playlist?.nonce === nonce && name) jb.playlist.name = name;
+        return true;
+      }
+      case 'jb_control': {
+        if (!isGm(state, id) || !['toggle', 'next', 'prev', 'shuffle'].includes(value)) return true;
+        jb.error = '';
+        // Sıradaki istek varken "sonraki" kuyruğu ilerletir.
+        if (value === 'next' && jb.current) return advance(state), true;
+        try {
+          if (!ctx.controlMusic || !jb.spotify) throw new Error("TV Spotify'a bağlı değil.");
+          await ctx.controlMusic(value as MusicControl);
+        } catch (e) {
+          jb.error = (e as Error).message;
+        }
         return true;
       }
       case 'jb_spotify':
