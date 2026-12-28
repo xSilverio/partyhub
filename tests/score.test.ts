@@ -6,20 +6,20 @@ const player = (): Player => ({ id: 'a', name: 'A', status: 'active', joinedAt: 
 
 describe('skor', () => {
   it('taban * zorluk çarpanı', () => {
-    expect(points('nhie', 'soft')).toBe(10);
-    expect(points('truth_or_dare', 'medium')).toBe(23);
-    expect(points('duel', 'extreme')).toBe(30);
+    expect(points('nhie', 1)).toBe(10);
+    expect(points('truth_or_dare', 1.5)).toBe(23);
+    expect(points('duel', 3)).toBe(30);
   });
   it('ice breaker puansız', () => {
     const p = player();
-    expect(award(p, 'ice_breaker', 'extreme')).toBe(0);
+    expect(award(p, 'ice_breaker', 3)).toBe(0);
     expect(p.score).toBe(0);
     expect(p.breakdown).toEqual({});
   });
   it('kırılım tutar', () => {
     const p = player();
-    award(p, 'nhie', 'bold');
-    award(p, 'duel', 'soft');
+    award(p, 'nhie', 2);
+    award(p, 'duel', 1);
     expect(p.score).toBe(30);
     expect(p.breakdown).toEqual({ nhie: 20, duel: 10 });
   });
