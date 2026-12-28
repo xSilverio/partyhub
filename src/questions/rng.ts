@@ -9,12 +9,12 @@ export function shuffle<T>(list: readonly T[], rng: Rng = Math.random): T[] {
   return a;
 }
 
-/** Kullanılmamışlardan rastgele seçer; hepsi tükendiyse havuz baştan açılır. */
-export function pickFresh(pool: readonly string[], used: Set<string>, rng: Rng = Math.random): string | null {
+/** Metni kullanılmamış olanlardan rastgele seçer; hepsi tükendiyse havuz baştan açılır. */
+export function pickFresh<T extends { text: string }>(pool: readonly T[], used: Set<string>, rng: Rng = Math.random): T | null {
   if (pool.length === 0) return null;
-  let fresh = pool.filter((x) => !used.has(x));
+  let fresh = pool.filter((q) => !used.has(q.text));
   if (fresh.length === 0) {
-    pool.forEach((x) => used.delete(x));
+    pool.forEach((q) => used.delete(q.text));
     fresh = [...pool];
   }
   return fresh[Math.floor(rng() * fresh.length)]!;
