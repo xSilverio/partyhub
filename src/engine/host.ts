@@ -2,6 +2,7 @@
 import { describeSyncError } from '../net/errors';
 import { roomCode, randomToken } from '../net/ids';
 import type { Transport } from '../net/transport';
+import { search as searchSpotify } from '../jukebox/spotify';
 import { aiKeyStore, geminiJson, parseStrings } from '../questions/ai';
 import { questionProvider } from '../questions/provider';
 import { stockStore } from '../questions/stock';
@@ -47,6 +48,7 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
     now: Date.now(),
     rng: Math.random,
     draw: (game: QuestionGame, kind?: TodKind) => provider.next(game, saved!.state.difficulty, kind),
+    searchTracks: searchSpotify,
     async pickHighlights(lines) {
       const key = aiKey.get();
       if (!key || !lines.length) return null;
