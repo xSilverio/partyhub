@@ -10,7 +10,7 @@ export function Stage({ view }: { view: PublicView }) {
 
   if (view.final) return <FinalStage final={view.final} />;
   // Ice Breaker'da TV yalnızca kimlerin oynadığını gösterir.
-  const ices = view.ices.map((s) => <div class="ice-pair" key={s.id}>🧊 {name(s.a)} & {name(s.b)}</div>);
+  const ices = view.ices.filter((s) => !s.pending).map((s) => <div class="ice-pair" key={s.id}>🧊 {name(s.a)} & {name(s.b)}</div>);
   if (!g) {
     return (
       <div class="stage-inner lobby-text">
