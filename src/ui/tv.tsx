@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { startHost, type Host } from '../engine/host';
 import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
+import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { Stage } from './stage';
@@ -88,7 +89,7 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
                 setHasKey(!!h.aiKey.get());
               }}
             />
-            <button onClick={() => confirm('Parti sıfırlansın mı?') && (h.reset(), location.reload())}>Partiyi sıfırla</button>
+            <button onClick={() => confirm('Parti sıfırlansın mı?') && (h.reset(), spotifyLogout(), location.reload())}>Partiyi sıfırla</button>
           </div>
         </details>
         <TvExtras view={view} host={h} />
