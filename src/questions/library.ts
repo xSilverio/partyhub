@@ -3,6 +3,7 @@
 // Dosya biçimi: oyun -> seviye -> { "puan çarpanı": [sorular] }
 //   "nhie": { "soft": { "0.8": ["Ben hiç ..."], "1.2": ["..."] } }
 // truth_or_dare'de seviyenin altında ayrıca "truth" ve "dare" vardır.
+// "@" ile başlayan görev başka bir oyuncuyu içerir: GM o kişiyi seçer.
 // "know" satırları: "soru|seçenek 1|seçenek 2|seçenek 3|seçenek 4"
 import base from '../../data/questions.base.json';
 import type { KV } from '../net/local';
@@ -13,6 +14,7 @@ import type { KnowQuestion } from './know';
 export interface Entry {
   text: string;
   x: number;
+  partner?: boolean;
 }
 
 export interface Library {
@@ -32,7 +34,10 @@ function entries(value: unknown, level: Difficulty, where: string): Entry[] {
   const fail = () => new Error(`${where}: soru listesi hatalı.`);
   const entry = (text: unknown, x: unknown): Entry => {
     if (typeof text !== 'string' || !text.trim() || !Number.isFinite(x)) throw fail();
-    return { text: text.trim(), x: snap(x as number) };
+    const partner = text.trim().startsWith('@');
+    const clean = text.trim().replace(/^@\s*/, '');
+    if (!clean) throw fail();
+    return { text: clean, x: snap(x as number), ...(partner ? { partner } : {}) };
   };
   if (value === undefined) return [];
   if (Array.isArray(value)) return value.map((i) => (typeof i === 'string' ? entry(i, MULTIPLIERS[level]) : entry(node(i)?.text, node(i)?.x ?? MULTIPLIERS[level])));
@@ -88,7 +93,7 @@ export function parseLibrary(text: string): Library {
 export function serializeLibrary({ pools, know }: Library): string {
   const group = (list: Entry[]) => {
     const out: Record<string, string[]> = {};
-    for (const { text, x } of list) (out[x] ??= []).push(text);
+    for (const { text, x, partner } of list) (out[x] ??= []).push(partner ? `@${text}` : text);
     return out;
   };
   const file: Node = { schemaVersion: '2.0.0' };
