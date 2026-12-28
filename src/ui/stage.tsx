@@ -3,6 +3,7 @@ import type { PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
 import { Countdown } from './countdown';
 import { FinalStage } from './final';
+import { LobbyArt } from './scenes/backdrop';
 
 export function Stage({ view }: { view: PublicView }) {
   const g = view.game;
@@ -11,7 +12,10 @@ export function Stage({ view }: { view: PublicView }) {
   if (view.final) return <FinalStage final={view.final} />;
   if (!g) {
     return (
-      <div class="stage-inner">
+      <>
+      <LobbyArt theme={view.theme} />
+      <div class="stage-inner lobby-text">
+        <div class="lobby-panel">
         {view.summary ? (
           <>
             <h1>{GAME_NAMES[view.summary.game]} özeti</h1>
@@ -28,7 +32,9 @@ export function Stage({ view }: { view: PublicView }) {
           </>
         )}
         {view.notice && <p class="card">{view.notice}</p>}
+        </div>
       </div>
+      </>
     );
   }
 
