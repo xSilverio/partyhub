@@ -92,7 +92,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
       </header>
       <nav class="band">
         {DIFFICULTIES.map((d) => (
-          <button key={d} disabled={!me.isGm} class={pub.difficulty === d ? 'active' : ''} onClick={() => send('set_difficulty', d)}>
+          <button key={d} disabled={!me.isGm} class={pub.difficulties.includes(d) ? 'active' : ''} aria-pressed={pub.difficulties.includes(d)} onClick={() => send('toggle_difficulty', d)}>
             {DIFFICULTY_NAMES[d]}
           </button>
         ))}
