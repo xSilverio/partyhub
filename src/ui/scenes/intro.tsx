@@ -35,6 +35,15 @@ export function GameIntro({ view }: { view: PublicView }) {
     setPlaying(game && SCENES[game] && introEnabled() ? { game, theme: view.theme } : null);
   }, [game]);
 
+  // Yeni bir Ice Breaker ikilisi: yalnızca grup oyunu yokken duyurulur.
+  const seen = useRef(view.ices.map((s) => s.id));
+  const ids = view.ices.map((s) => s.id);
+  useEffect(() => {
+    const fresh = ids.some((id) => !seen.current.includes(id));
+    seen.current = ids;
+    if (fresh && !game && introEnabled()) setPlaying({ game: 'ice_breaker', theme: view.theme });
+  }, [ids.join()]);
+
   useEffect(() => {
     if (!playing) return;
     const t = setTimeout(() => setPlaying(null), SCENE_MS);
