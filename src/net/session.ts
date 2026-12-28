@@ -1,5 +1,6 @@
 // sessionToken localStorage'da kalır; sayfa yenilense/kapansa da aynı oyuncu olarak dönülür.
-// Yalnızca 'left' veya 'kicked' durumunda sıfırlanır.
+// Yalnızca 'left' veya 'kicked' durumunda sıfırlanır. Token'lar oda başına saklanır:
+// yanlış/başka bir oda kodu denemek eski odadaki kimliği kaybettirmez.
 import type { PlayerStatus } from '../types';
 import { randomToken } from './ids';
 import type { KV } from './local';
@@ -12,26 +13,38 @@ export interface Session {
 }
 
 export function sessionStore(kv: KV = localStorage, slot = '') {
-  const KEY = `ph.session${slot ? '.' + slot : ''}`;
-  const load = (): Session | null => {
+  const suffix = slot ? '.' + slot : '';
+  const KEY = `ph.session${suffix}`;
+  const TOKENS = `ph.tokens${suffix}`;
+  const read = <T>(key: string, fallback: T): T => {
     try {
-      return JSON.parse(kv.getItem(KEY) ?? 'null') as Session | null;
+      return (JSON.parse(kv.getItem(key) ?? 'null') as T | null) ?? fallback;
     } catch {
-      return null;
+      return fallback;
     }
   };
+  const load = () => read<Session | null>(KEY, null);
+  const tokens = () => read<Record<string, string>>(TOKENS, {});
   return {
     load,
     /** Aynı odaya dönülüyorsa token korunur. */
     join(code: string, name: string): Session {
-      const prev = load();
-      const session = { sessionToken: prev?.code === code ? prev.sessionToken : randomToken(), code, name };
+      const all = tokens();
+      all[code] ??= randomToken();
+      const session = { sessionToken: all[code], code, name };
+      kv.setItem(TOKENS, JSON.stringify(all));
       kv.setItem(KEY, JSON.stringify(session));
       return session;
     },
     /** status 'active' veya bilinmiyorsa dokunmaz. */
     settle(status: PlayerStatus | undefined): boolean {
       if (status !== 'left' && status !== 'kicked') return false;
+      const session = load();
+      if (session) {
+        const all = tokens();
+        delete all[session.code];
+        kv.setItem(TOKENS, JSON.stringify(all));
+      }
       kv.removeItem(KEY);
       return true;
     },
