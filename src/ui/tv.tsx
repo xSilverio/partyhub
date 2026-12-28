@@ -14,7 +14,7 @@ import { TvExtras } from './tv-extras';
 
 type Device = 'computer' | 'tablet';
 
-export function Tv({ transport, slot }: { transport: Transport<PublicView, PrivateView>; slot: string }) {
+export function Tv({ transport, slot, code }: { transport: Transport<PublicView, PrivateView>; slot: string; code: string }) {
   const host = useRef<Host | null>(null);
   const [view, setView] = useState<PublicView | null>(null);
   const [device, setDevice] = useState<Device>(() => (localStorage.getItem('ph.device') as Device) ?? 'computer');
@@ -24,10 +24,18 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
 
   useEffect(() => {
     let last = '';
-    const h = startHost(transport, (v) => {
-      const s = JSON.stringify(v);
-      if (s !== last) (last = s), setView(v);
-    }, setError);
+    // Spotify dönüşü aynı partiye gelsin.
+    sessionStorage.setItem('ph.lastParty', code);
+    const h = startHost(
+      transport,
+      code,
+      (v) => {
+        const s = JSON.stringify(v);
+        if (s !== last) (last = s), setView(v);
+      },
+      setError,
+      (next) => location.replace(`#/tv?oda=${next}${slot ? `&p=${slot}` : ''}`),
+    );
     host.current = h;
     setHasKey(!!h.aiKey.get());
     return () => h.stop();
@@ -60,6 +68,7 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
           ))}
         </div>
         {error && <div class="card">⚠️ {error}</div>}
+        <a class="link" href={`#/tv${slot ? `?p=${slot}` : ''}`}><button>📋 Partiler / yeni parti</button></a>
         <div class="card center">
           <div class="muted">Oda kodu</div>
           <div class="code">{view.code}</div>
@@ -97,7 +106,15 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
                 setHasKey(!!h.aiKey.get());
               }}
             />
-            <button onClick={() => confirm('Parti sıfırlansın mı?') && (h.reset(), spotifyLogout(), location.reload())}>Partiyi sıfırla</button>
+            <button
+              onClick={() => {
+                if (!confirm('Bu parti silinsin mi?')) return;
+                if (h.reset()) spotifyLogout();
+                location.hash = `#/tv${slot ? `?p=${slot}` : ''}`;
+              }}
+            >
+              Partiyi sıfırla
+            </button>
           </div>
         </details>
         <TvExtras view={view} host={h} />
