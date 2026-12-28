@@ -11,8 +11,6 @@
 .snow i { position: absolute; top: -3%; border-radius: 50%; background: #fff; opacity: .85; animation: fall linear infinite; }
 @keyframes fall { to { transform: translate(5vw, 108vh); } }
 
-.frozen { font: 900 68px system-ui, sans-serif; fill: #0b4a73; letter-spacing: 4px; opacity: .75; }
-
 /* Tokmak: uçarak gelir, gerilir, vurur, çekilir. Dönme ekseni sapın ucu. */
 .hammer { transform-box: view-box; transform-origin: 1350px 560px; animation: hammer 4.2s both; }
 @keyframes hammer {
@@ -43,12 +41,9 @@
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: flash .4s ease-out 1.6s; }
 @keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
 
-.scene-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 8vh 12vw; text-align: center; color: #fff; pointer-events: none; }
-.scene-kicker { font-size: 3vw; font-weight: 800; color: #ffd166; letter-spacing: .1em; opacity: 0; animation: rise .5s ease-out 2.1s forwards; }
-.scene-prompt { font-size: 4.6vw; font-weight: 900; line-height: 1.2; margin-top: .4em; text-shadow: 0 4px 24px #001428;
-  opacity: 0; animation: pop-big .65s cubic-bezier(.2,1.5,.4,1) 2.3s forwards; }
-@keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+.scene-title { font: 900 120px system-ui, sans-serif; letter-spacing: 8px; fill: #ffd166;
+  stroke: #7a1027; stroke-width: 14px; stroke-linejoin: round; paint-order: stroke;
+  transform-box: fill-box; transform-origin: center; animation: pop-big .65s cubic-bezier(.2,1.5,.4,1) .25s both; }
 @keyframes pop-big { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
 
 /* Önizlemede dar pencerede de TV oranı (16:9) korunsun. */
