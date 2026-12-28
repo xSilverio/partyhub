@@ -6,8 +6,6 @@ import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type P
 
 export interface GameModule<D = any> {
   minPlayers: number;
-  /** Ice Breaker gibi oyunları herhangi bir telefon başlatabilir. */
-  anyoneStarts?: boolean;
   start(ctx: Ctx): Promise<D>;
   act(ctx: Ctx, data: D, playerId: string, value: string): void | Promise<void>;
   /** 'next' komutu; false dönerse oyun biter. Yetki kontrolü modüldedir. */
@@ -47,7 +45,6 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (!game) return;
     state.game = null;
     log(ctx, 'game_end', `${GAME_NAMES[game.id]} bitti.`);
-    if (game.id === 'ice_breaker') return;
     state.summary = {
       seq: ++state.seq,
       game: game.id,
@@ -78,6 +75,8 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     }
     if (id !== HOST_ID && state.players[id]?.status !== 'active') return;
     state.notice = null;
+    // Eski sürümde kaydedilmiş, artık modülü olmayan oyun (ör. grup Ice Breaker) kapatılır.
+    if (state.game && !modules[state.game.id]) state.game = null;
 
     switch (cmd.type) {
       case 'leave':
@@ -94,7 +93,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
       case 'start_game': {
         const mod = Object.hasOwn(modules, value) ? modules[value as GameId] : undefined;
         if (!mod || state.game || state.final) return;
-        if (!mod.anyoneStarts && !isGm(state, id)) return;
+        if (!isGm(state, id)) return;
         if (activePlayers(state).length < mod.minPlayers) {
           state.notice = `${GAME_NAMES[value as GameId]} için en az ${mod.minPlayers} oyuncu gerekli.`;
           return;
