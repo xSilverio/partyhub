@@ -15,6 +15,8 @@ export interface Question {
   source: 'stock' | 'ai' | 'json';
 }
 
+export const MAX_PLAYERS = 16;
+
 export type PlayerStatus = 'active' | 'left' | 'kicked';
 
 export interface Player {
