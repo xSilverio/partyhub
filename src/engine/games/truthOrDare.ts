@@ -1,11 +1,12 @@
 import type { Question, TodKind } from '../../types';
+import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 interface Data {
-  /** 'partner': görev ikinci bir oyuncu istiyor, GM seçiyor. */
-  phase: 'choose' | 'partner' | 'perform' | 'result';
+  /** 'score': soruyu oyuncular belirliyor, GM çarpanı girecek. 'partner': GM ikinci oyuncuyu seçiyor. */
+  phase: 'choose' | 'score' | 'partner' | 'perform' | 'result';
   partnerId?: string | null;
   /** Bu görevde yer almak istemeyenler. */
   declined?: string[];
@@ -52,6 +53,11 @@ export const truthOrDare: GameModule<Data> = {
     return turnAfter(ctx, -1);
   },
   async act(ctx, data, id, value) {
+    if (data.phase === 'score') {
+      const x = parseScore(value);
+      if (isGm(ctx.state, id) && x !== null) Object.assign(data, { q: scored(data.q!, x), phase: 'perform' });
+      return;
+    }
     if (data.phase === 'partner') {
       if (isGm(ctx.state, id) && candidates(ctx.state, data).some((p) => p.id === value)) {
         data.partnerId = value;
@@ -67,8 +73,9 @@ export const truthOrDare: GameModule<Data> = {
     if (id !== data.activeId) return;
     if (data.phase === 'choose' && (value === 'truth' || value === 'dare')) {
       data.kind = value;
-      data.q = await ctx.draw('truth_or_dare', value);
-      askPartner(ctx, data);
+      data.q = await drawOrAsk(ctx, 'truth_or_dare', value);
+      if (data.q.custom) data.phase = 'score';
+      else askPartner(ctx, data);
     } else if (data.phase === 'perform' && (value === 'done' || value === 'pass')) {
       finish(ctx, data, value === 'done');
     }
@@ -99,15 +106,17 @@ export const truthOrDare: GameModule<Data> = {
       activeId: data.activeId,
       title:
         data.phase === 'choose' ? `${name} seçiyor…`
+        : data.phase === 'score' ? `${name} · ${data.kind === 'truth' ? '🗣️ Doğruluk' : '🔥 Cesaret'} · oyuncular belirliyor`
         : data.phase === 'partner' ? `${name} · 🔥 Cesaret · GM eşini seçiyor…`
         : data.phase === 'perform' ? `${who} · ${data.kind === 'truth' ? '🗣️ Doğruluk' : '🔥 Cesaret'}`
         : `${who} ${data.done ? 'tamamladı ✅' : 'pas geçti ⏭️'}`,
       prompt: data.q?.text,
       source: data.q?.source,
-      x: data.q?.x,
+      x: data.q?.x || undefined,
     };
   },
   priv(state, data, id) {
+    if (data.phase === 'score') return isGm(state, id) ? { action: scoreAction() } : {};
     if (data.phase === 'partner') {
       if (!isGm(state, id)) return {};
       return {
@@ -129,7 +138,7 @@ export const truthOrDare: GameModule<Data> = {
       action:
         data.phase === 'choose'
           ? { command: 'act', title: 'Sıra sende!', options: [{ value: 'truth', label: 'Doğruluk', icon: '🗣️' }, { value: 'dare', label: 'Cesaret', icon: '🔥' }] }
-          : { command: 'act', title: 'Bitince işaretle', options: [{ value: 'done', label: 'Yaptım', icon: '✅' }, { value: 'pass', label: 'Pas', icon: '⏭️' }] },
+          : { command: 'act', title: 'Bitince işaretle', options: [{ value: 'done', label: 'Yaptım', icon: '✅' }, { value: 'pass', label: data.q?.custom ? 'Yapmadım' : 'Pas', icon: '⏭️' }] },
     };
   },
 };
