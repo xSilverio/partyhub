@@ -1,4 +1,4 @@
-import { award } from '../score';
+import { award, levelMultiplier } from '../score';
 import type { Player, ScoreKey } from '../types';
 import type { Ctx, HostState } from './state';
 
@@ -16,11 +16,11 @@ export function log(ctx: Ctx, type: string, text: string, highlight = false): vo
   ctx.state.timeline.push({ at: ctx.now, type, text, ...(highlight ? { highlight } : {}) });
 }
 
-/** Zorluk çarpanlı puan verir ve oyun oturumu toplamına işler. */
-export function give(ctx: Ctx, id: string, key: ScoreKey): void {
+/** Çarpanlı puan verir ve oyun oturumu toplamına işler. `multiplier` sorunun kendi çarpanıdır. */
+export function give(ctx: Ctx, id: string, key: ScoreKey, multiplier = levelMultiplier(ctx.state.difficulties)): void {
   const player = ctx.state.players[id];
   if (!player || player.status !== 'active') return;
-  const p = award(player, key, ctx.state.difficulty);
+  const p = award(player, key, multiplier);
   const game = ctx.state.game;
   if (p && game && game.id === key) game.gained[id] = (game.gained[id] ?? 0) + p;
 }
