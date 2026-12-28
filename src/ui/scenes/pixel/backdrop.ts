@@ -194,7 +194,7 @@ function props(theme: ThemeId, p: Palette, t: number) {
 }
 
 /** Sağ üstten ve sol üstten sarkan süs dizileri. */
-function garland(theme: ThemeId, p: Palette, t: number) {
+export function garland(theme: ThemeId, p: Palette, t: number) {
   for (const [x0, x1] of [[-12, 70], [250, 332]] as const) {
     const at = (k: number): Pt => [lerp(x0, x1, k) + Math.sin(k * Math.PI) * wind(t, x0) * 5, 4 + Math.sin(k * Math.PI) * (24 + Math.sin(t * 3 + x0) * 2.5)];
     for (let i = 0; i < 16; i++) line(at(i / 16), at((i + 1) / 16), theme === 'halloween' || theme === 'obsidian' ? '#05040c' : '#1a1c4a');
@@ -252,10 +252,10 @@ export function backdrop(theme: ThemeId, t: number) {
 }
 
 /** Sahnenin önünde: dekorlar, süsler ve uçuşan parçacıklar. */
-export function foreground(theme: ThemeId, t: number) {
+export function foreground(theme: ThemeId, t: number, hang = true) {
   const p = PALETTES[theme];
   props(theme, p, t);
-  garland(theme, p, t);
+  if (hang) garland(theme, p, t);
   if (theme === 'christmas') outlined(() => {
     for (const [x, y, r] of [[2, 190, 20], [30, 192, 17], [70, 196, 19], [248, 196, 18], [292, 193, 18], [322, 188, 20]] as const) disc(x, y, r, '#fff');
   });

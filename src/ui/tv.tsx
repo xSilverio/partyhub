@@ -8,8 +8,7 @@ import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { NowBar } from './now-bar';
-import { LobbyArt } from './scenes/backdrop';
-import { SceneBg } from './scenes/scene-bg';
+import { PixelBg } from './scenes/PixelBg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
 import { setSfxEnabled, sfxEnabled } from './scenes/sfx';
 import { Stage } from './stage';
@@ -56,7 +55,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   if (!view) {
     return (
       <main class="join">
-        <SceneBg theme={currentTheme()} fixed />
+        <PixelBg theme={currentTheme()} fixed />
         <p>Oda kuruluyor…</p>
         {error && <p class="card">{error}</p>}
       </main>
@@ -67,9 +66,9 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
 
   return (
     <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`}>
-      <LobbyArt theme={view.theme} inset={0} />
+      <PixelBg theme={view.theme} class="lobby-art" />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
-        {(view.game || view.final) && <SceneBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}
+        {(view.game || view.final) && <PixelBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}
         <div class="stage-scroll">
           <Stage view={view} />
         </div>

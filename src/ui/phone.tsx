@@ -9,7 +9,7 @@ import { ActionPanel, Central, DuelMenu } from './controls';
 import { SideMenu } from './gm';
 import { JukeboxDrawer } from './jukebox';
 import { NowBar } from './now-bar';
-import { SceneBg } from './scenes/scene-bg';
+import { PixelBg } from './scenes/PixelBg';
 
 export function Phone(props: { transport: Transport<PublicView, PrivateView>; room: string; slot: string }) {
   const client = usePhoneClient(props.transport, props.slot);
@@ -58,7 +58,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
     const full = !!session && !me && (pub?.players.length ?? 0) >= MAX_PLAYERS;
     return (
       <main class="join col">
-        <SceneBg theme={pub?.theme ?? currentTheme()} fixed />
+        <PixelBg theme={pub?.theme ?? currentTheme()} fixed />
         <h1>Party Hub</h1>
         {client.message && <div class="card">{client.message}</div>}
         {full && <div class="card">Parti dolu ({MAX_PLAYERS} oyuncu).</div>}
@@ -94,7 +94,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   const bg = pub.final ? 'final' : (pub.game?.id ?? (me.ice ? 'ice_breaker' : me.duel ? 'duel' : undefined));
   return (
     <div class={`phone ${pub.jukebox.now ? 'playing' : ''}`}>
-      <SceneBg theme={pub.theme} game={bg} fixed />
+      <PixelBg theme={pub.theme} game={bg} fixed />
       <header class="topbar">
         <button onClick={() => setPopup('leave')}>Ayrıl</button>
         <b>{me.name}</b>

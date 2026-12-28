@@ -2,10 +2,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { applyTheme, THEME_NAMES } from '../theme';
 import { GAME_NAMES, THEMES, type ScoreKey, type ThemeId } from '../types';
-import { LobbyArt } from './scenes/backdrop';
 import { SCENES } from './scenes/pixel';
 import { PixelStage } from './scenes/PixelStage';
-import { SceneBg, type BgGame } from './scenes/scene-bg';
+import { PixelBg, type BgGame } from './scenes/PixelBg';
 
 const BACKGROUNDS: BgGame[] = ['ice_breaker', 'truth_or_dare', 'nhie', 'most_likely', 'vampire', 'know', 'duel', 'final'];
 
@@ -24,7 +23,7 @@ export function ScenePreview() {
       </div>
       <p class="muted">Lobi arka planı</p>
       <section class="stage preview-lobby">
-        <LobbyArt theme={theme} />
+        <PixelBg theme={theme} class="lobby-art" />
         <div class="stage-inner lobby-text">
           <div class="lobby-panel"><h1>Party Hub</h1></div>
         </div>
@@ -36,7 +35,7 @@ export function ScenePreview() {
         ))}
       </div>
       <section class="preview-phone">
-        <SceneBg theme={theme} game={bg} />
+        <PixelBg theme={theme} game={bg} />
       </section>
       <p class="muted">Giriş sahneleri</p>
       {(Object.keys(SCENES) as ScoreKey[]).map((game) => (

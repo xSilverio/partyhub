@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import { partyStore } from '../engine/parties';
 import { currentTheme } from '../theme';
-import { SceneBg } from './scenes/scene-bg';
+import { PixelBg } from './scenes/PixelBg';
 
 export function PartyPicker({ slot }: { slot: string }) {
   const [store] = useState(() => partyStore());
@@ -12,7 +12,7 @@ export function PartyPicker({ slot }: { slot: string }) {
 
   return (
     <main class="join col">
-      <SceneBg theme={currentTheme()} fixed />
+      <PixelBg theme={currentTheme()} fixed />
       <a class="back" href="#/"><button>← Geri</button></a>
       <h1>Partiler</h1>
       {parties.map((p) => {

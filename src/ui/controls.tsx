@@ -1,4 +1,5 @@
 // Telefon orta alanı ve 1v1 penceresi.
+import { EmojiIcon } from './scenes/PixelIcon';
 import { useState } from 'preact/hooks';
 import type { PrivateGame, PrivateView, PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
@@ -25,7 +26,7 @@ export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlPr
                 class={`choice ${a.selected === o.value ? 'on' : ''}`}
                 onClick={() => send(a.command, o.value)}
               >
-                {o.icon && <span class="icon">{o.icon}</span>}
+                {o.icon && <span class="icon"><EmojiIcon emoji={o.icon} /></span>}
                 {o.label}
               </button>
             ))}
