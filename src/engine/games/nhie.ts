@@ -1,11 +1,12 @@
 import type { Question } from '../../types';
+import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx } from '../state';
 
 interface Data {
   q: Question;
-  phase: 'answer' | 'reveal';
+  phase: 'score' | 'answer' | 'reveal';
   answers: Record<string, 'yes' | 'no'>;
 }
 
@@ -17,13 +18,21 @@ function reveal(ctx: Ctx, data: Data) {
   log(ctx, 'nhie', `“${data.q.text}” — Yapmış olan: ${who}.`, yes.length === 1);
 }
 
+/** Oyuncu sorusunda önce GM çarpanı girer. */
+const round = (q: Question): Data => ({ q, phase: q.custom ? 'score' : 'answer', answers: {} });
+
 const allAnswered = (ctx: Ctx, data: Data) => activePlayers(ctx.state).every((p) => data.answers[p.id]);
 
 export const nhie: GameModule<Data> = {
   async start(ctx) {
-    return { q: await ctx.draw('nhie'), phase: 'answer', answers: {} };
+    return round(await drawOrAsk(ctx, 'nhie'));
   },
   act(ctx, data, id, value) {
+    if (data.phase === 'score') {
+      const x = parseScore(value);
+      if (isGm(ctx.state, id) && x !== null) Object.assign(data, { q: scored(data.q, x), phase: 'answer' });
+      return;
+    }
     if (data.phase !== 'answer' || (value !== 'yes' && value !== 'no')) return;
     data.answers[id] = value;
     if (allAnswered(ctx, data)) reveal(ctx, data);
@@ -32,7 +41,8 @@ export const nhie: GameModule<Data> = {
     if (!isGm(ctx.state, id)) return true;
     if (data.phase === 'answer') reveal(ctx, data);
     else {
-      Object.assign(data, { q: await ctx.draw('nhie'), phase: 'answer', answers: {} });
+      // Oyuncu sorusu atlanırsa yerine havuzdan soru gelir.
+      Object.assign(data, round(data.phase === 'score' ? await ctx.draw('nhie') : await drawOrAsk(ctx, 'nhie')));
       ctx.state.game!.round++;
     }
     return true;
@@ -48,15 +58,16 @@ export const nhie: GameModule<Data> = {
       phase: data.phase,
       prompt: data.q.text,
       source: data.q.source,
-      x: data.q.x,
-      progress: { done: players.filter((p) => data.answers[p.id]).length, total: players.length },
+      x: data.q.x || undefined,
+      progress: data.phase === 'score' ? undefined : { done: players.filter((p) => data.answers[p.id]).length, total: players.length },
       reveal:
         data.phase === 'reveal'
           ? { title: 'İtiraflar', lines: [{ label: '🙋 Yaptım', names: names('yes'), win: true }, { label: '🙅 Yapmadım', names: names('no') }] }
           : undefined,
     };
   },
-  priv(_, data, id) {
+  priv(state, data, id) {
+    if (data.phase === 'score') return isGm(state, id) ? { action: scoreAction() } : {};
     if (data.phase !== 'answer') return {};
     return {
       action: {
