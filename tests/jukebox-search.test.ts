@@ -13,7 +13,7 @@ function setup() {
     state,
     now: 1000,
     rng: () => 0,
-    draw: async () => ({ text: 'x', source: 'json' }),
+    draw: async () => ({ text: 'x', source: 'json', x: 1 }),
     searchTracks: async (q) => [{ ref: REF, title: q, artist: 'Sanatçı' }],
   };
   const send = (playerId: string, type: string, value = '') =>
