@@ -14,7 +14,7 @@ export function ScenePreview() {
       <p class="muted">Ice Breaker · Yılbaşı ({ICE_DURATION_MS / 1000} sn)</p>
       <button class="primary" onClick={() => setRun(run + 1)}>Tekrar oynat ▶</button>
       {run > 0 && (
-        <div key={run} onClick={() => setRun(0)}>
+        <div key={run} class="scene-preview" onClick={() => setRun(0)}>
           <IceChristmas prompt="Bu yıl başına gelen en güzel şey neydi?" />
         </div>
       )}
