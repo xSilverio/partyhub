@@ -188,8 +188,17 @@ export const vampire: GameModule<VampireData> = {
     if (!d.alive.includes(id) || d.phase === 'end') return;
     kill(d, id);
     delete d.picks[id];
+    if (d.phase === 'night' || d.phase === 'vote') {
+      for (const [voter, target] of Object.entries(d.picks)) if (target === id) delete d.picks[voter];
+    }
     if (d.candidate === id) d.candidate = null;
-    if (!checkWin(ctx, d) && d.phase === 'verdict' && !d.candidate) enter(ctx, d, 'night');
+    if (checkWin(ctx, d)) return;
+    if (d.phase === 'vote' && d.alive.every((x) => d.picks[x])) advance(ctx, d);
+    else if (d.phase === 'verdict' && !d.candidate) {
+      d.news = 'Aday partiden ayrıldı.';
+      ctx.state.game!.round++;
+      enter(ctx, d, 'night');
+    }
   },
   pub(state: HostState, d) {
     const name = (id: string) => nameOf(state, id);
