@@ -135,6 +135,9 @@ export function schedule(ctx: BaseAudioContext, dest: AudioNode, cues: readonly 
   for (const [at, name] of cues) VOICES[name]({ ctx, dest, noise }, start + at);
 }
 
+/** Sesler gözden geçirilene kadar kapalı: ayar gizlenir, hiçbir şey çalmaz. */
+export const SFX_READY = false;
+
 const KEY = 'ph.sfx';
 export const sfxEnabled = () => localStorage.getItem(KEY) !== 'off';
 export const setSfxEnabled = (on: boolean) => localStorage.setItem(KEY, on ? 'on' : 'off');
@@ -145,7 +148,7 @@ if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => 
 
 /** Sahne seslerini çalar; dönen işlev hepsini susturur. */
 export function playCues(cues: readonly Cue[]): () => void {
-  if (!sfxEnabled() || typeof AudioContext === 'undefined') return () => {};
+  if (!SFX_READY || !sfxEnabled() || typeof AudioContext === 'undefined') return () => {};
   audio ??= new AudioContext();
   const ctx = audio;
   void ctx.resume().catch(() => {});
