@@ -3,7 +3,6 @@ import type { PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
 import { Countdown } from './countdown';
 import { FinalStage } from './final';
-import { LobbyArt } from './scenes/backdrop';
 
 export function Stage({ view }: { view: PublicView }) {
   const g = view.game;
@@ -14,8 +13,6 @@ export function Stage({ view }: { view: PublicView }) {
   const ices = view.ices.map((s) => <div class="ice-pair" key={s.id}>🧊 {name(s.a)} & {name(s.b)}</div>);
   if (!g) {
     return (
-      <>
-      <LobbyArt theme={view.theme} />
       <div class="stage-inner lobby-text">
         <div class="lobby-panel">
         {view.summary ? (
@@ -42,7 +39,6 @@ export function Stage({ view }: { view: PublicView }) {
         )}
         </div>
       </div>
-      </>
     );
   }
 
