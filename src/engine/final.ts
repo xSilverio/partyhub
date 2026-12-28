@@ -50,6 +50,7 @@ export const finalExtension: Extension = {
       const ai = !!highlights?.length;
       state.final = { step: 0, highlights: ai ? highlights! : fallbackHighlights(events), ai };
       state.summary = null;
+      state.ices = [];
       state.duels = state.duels.filter((d) => d.status === 'done');
     } else if (cmd.type === 'final_next' && state.final) {
       state.final.step = Math.min(FINAL_STEPS - 1, state.final.step + 1);
