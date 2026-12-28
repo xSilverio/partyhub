@@ -1,1 +1,257 @@
-﻿{"schemaVersion":"1.0.0","locale":"tr-TR","difficulties":["soft","medium","bold","extreme"],"games":{"nhie":{"basePoints":10,"items":{"soft":[],"medium":[],"bold":[],"extreme":[]}},"truth_or_dare":{"basePoints":15,"items":{"soft":[],"medium":[],"bold":[],"extreme":[]}},"most_likely":{"basePoints":10,"items":{"soft":[],"medium":[],"bold":[],"extreme":[]}},"ice_breaker":{"basePoints":0,"scoringDisabled":true,"items":{"soft":[],"medium":[],"bold":[],"extreme":[]}}}}
+{
+ "schemaVersion": "1.0.0",
+ "locale": "tr-TR",
+ "difficulties": [
+  "soft",
+  "medium",
+  "bold",
+  "extreme"
+ ],
+ "games": {
+  "nhie": {
+   "basePoints": 10,
+   "items": {
+    "soft": [
+     "Ben hiç toplu taşımada uyuyup durağımı kaçırmadım.",
+     "Ben hiç yanlış kişiye mesaj atmadım.",
+     "Ben hiç bir şarkının sözlerini tamamen uydurarak söylemedim.",
+     "Ben hiç aynaya karşı ödül konuşması yapmadım.",
+     "Ben hiç yere düşen yemeği alıp yemedim.",
+     "Ben hiç birinin adını unutup unutmamış gibi yapmadım.",
+     "Ben hiç bir diziyi bir gecede bitirmedim.",
+     "Ben hiç kapıyı itmem gerekirken çekmedim.",
+     "Ben hiç yemek yaparken mutfakta duman alarmı öttürmedim.",
+     "Ben hiç bana el sallandığını sanıp boşa el sallamadım."
+    ],
+    "medium": [
+     "Ben hiç hasta numarası yapıp bir plandan kaçmadım.",
+     "Ben hiç bir hediyeyi başkasına tekrar hediye etmedim.",
+     "Ben hiç eski sevgilimin profilini gizlice incelemedim.",
+     "Ben hiç \"yoldayım\" deyip henüz evden çıkmamış olmadım.",
+     "Ben hiç bir grup sohbetini sessize alıp aylarca bakmadım.",
+     "Ben hiç kopya çekmedim.",
+     "Ben hiç kendi adımı internette aratmadım.",
+     "Ben hiç birine yanlışlıkla \"anne\" veya \"hocam\" demedim.",
+     "Ben hiç sırf kibarlıktan sevmediğim bir yemeği övmedim.",
+     "Ben hiç bir arkadaşımın sırrını ağzımdan kaçırmadım."
+    ],
+    "bold": [
+     "Ben hiç masadakilerden biri hakkında arkasından konuşmadım.",
+     "Ben hiç gece yarısı pişman olacağım bir mesaj atmadım.",
+     "Ben hiç bir ilk buluşmadan bahane uydurup erken kalkmadım.",
+     "Ben hiç birine sırf ilgi görmek için umut vermedim.",
+     "Ben hiç bir arkadaşımın eski sevgilisinden hoşlanmadım.",
+     "Ben hiç sahte bir hesapla birini takip etmedim.",
+     "Ben hiç bir yalanımı sürdürmek için ikinci yalanı söylemedim.",
+     "Ben hiç iş yerinde veya okulda ağlamak için tuvalete kaçmadım.",
+     "Ben hiç birini kıskandırmak için paylaşım yapmadım.",
+     "Ben hiç birinin telefonuna izinsiz bakmadım."
+    ],
+    "extreme": [
+     "Ben hiç aynı anda iki kişiyle flörtleşmedim.",
+     "Ben hiç ortamdakilerden birine gizlice ilgi duymadım.",
+     "Ben hiç bir ilişkiyi mesajla bitirmedim.",
+     "Ben hiç birine hissetmediğim halde \"seni seviyorum\" demedim.",
+     "Ben hiç eski sevgilime geri dönüp pişman olmadım.",
+     "Ben hiç çok yakın bir arkadaşıma büyük bir yalan söylemedim.",
+     "Ben hiç birini hiçbir açıklama yapmadan hayatımdan silmedim.",
+     "Ben hiç bir partide hatırlamak istemediğim bir şey yapmadım.",
+     "Ben hiç bir sırrı koz olarak aklımda tutmadım.",
+     "Ben hiç bir arkadaşımın sevgilisini beğendiğimi saklamadım."
+    ]
+   }
+  },
+  "truth_or_dare": {
+   "basePoints": 15,
+   "items": {
+    "soft": {
+     "truth": [
+      "Çocukken inandığın en saçma şey neydi?",
+      "Telefonunda en son aradığın şey ne?",
+      "En utanç verici takma adın neydi?",
+      "Kimsenin bilmediği garip bir yeteneğin var mı?",
+      "Bir günlüğüne kimin yerinde olmak isterdin?",
+      "En son neye gülerek ağladın?",
+      "Gizlice sevdiğin ama söylemeye utandığın şarkı hangisi?",
+      "En gereksiz alışverişin neydi?"
+     ],
+     "dare": [
+      "30 saniye boyunca robot gibi konuş.",
+      "Odadaki bir eşyayı canlı yayında satıyormuş gibi tanıt.",
+      "Sıradaki kişinin taklidini yap.",
+      "10 saniye boyunca en komik dansını yap.",
+      "Alfabeyi sondan başa 10 harf say.",
+      "Bir hayvan taklidi yap, grup tahmin etsin.",
+      "Haber spikeri gibi bugünkü partiyi anlat.",
+      "Tek ayak üstünde bir şarkının nakaratını söyle."
+     ]
+    },
+    "medium": {
+     "truth": [
+      "En son söylediğin yalan neydi?",
+      "Bu gruptakilerden kimin hayatını merak ediyorsun?",
+      "En büyük korkun ne?",
+      "Okulda veya işte başına gelen en utanç verici an neydi?",
+      "Telefonunda kimsenin görmesini istemediğin ne tür bir şey var?",
+      "İlk hoşlandığın kişiyi anlat.",
+      "En son kimi kıskandın ve neden?",
+      "Yakalandığın en saçma bahane neydi?"
+     ],
+     "dare": [
+      "Galerindeki en son fotoğrafı gruba göster ve hikâyesini anlat (istemezsen pas).",
+      "Sağındaki kişiye abartılı bir iltifat şiiri söyle.",
+      "Rehberinden gruptaki birinin seçtiği kişiye bir emoji gönder.",
+      "Bir dakika boyunca \"evet\" ve \"hayır\" demeden soruları yanıtla.",
+      "Gruptan birinin yürüyüşünü taklit et.",
+      "Sıradaki turda sadece şarkı söyleyerek konuş.",
+      "Bir reklam filmi canlandır: ürün senin çorabın.",
+      "Gruba 20 saniyelik ciddi bir motivasyon konuşması yap."
+     ]
+    },
+    "bold": {
+     "truth": [
+      "Bu odada en zor anlaştığın kişilik özelliği hangisi ve kimde?",
+      "Hiç pişman olduğun bir mesajlaşmayı anlat.",
+      "En son kimin profilini gizlice inceledin?",
+      "İlişkide yaptığın en kıskanç hareket neydi?",
+      "Bir arkadaşına söylemediğin dürüst düşüncen ne?",
+      "Hiç birini bilerek kıskandırdın mı? Nasıl?",
+      "En kötü buluşmanı anlat.",
+      "Ailenin hâlâ bilmediği bir şey söyle."
+     ],
+     "dare": [
+      "En son attığın mesajı dramatik bir sesle oku (istemezsen pas).",
+      "Grubun seçtiği bir kişiyle 30 saniye göz teması kur, gülme.",
+      "Sosyal medya arama geçmişindeki ilk ismi söyle.",
+      "Telefonundaki en kötü selfieni göster.",
+      "Grubun seçtiği bir cümleyi ağlayarak söyle.",
+      "Birine romantik bir dizi sahnesi gibi ilan-ı aşk canlandır.",
+      "Gruptaki herkese tek kelimelik dürüst bir sıfat ver.",
+      "En utanç verici dansını 20 saniye yap."
+     ]
+    },
+    "extreme": {
+     "truth": [
+      "Bu gruptan biriyle ilgili hiç söylemediğin bir şeyi itiraf et.",
+      "Hayatında en çok pişman olduğun ayrılık hangisi?",
+      "Hiç aynı anda iki kişiye ilgi duydun mu? Anlat.",
+      "Bir arkadaşlığı bitiren en büyük hatan neydi?",
+      "Gruptakilerden kiminle asla ev arkadaşı olmazdın, neden?",
+      "Hâlâ aklından çıkmayan bir eski var mı?",
+      "Söylediğin en büyük yalan neydi?",
+      "Telefonunu şimdi inceleseler en çok neyden utanırdın?"
+     ],
+     "dare": [
+      "Grubun seçtiği kişiye ekran süreni ve en çok kullandığın uygulamayı göster.",
+      "Eski bir fotoğrafını göster ve o dönemki aşk hayatını anlat.",
+      "Gruptakilerin seni eleştirmesine 30 saniye boyunca cevap vermeden dayan.",
+      "Son üç emojini göster ve her birinin kime gittiğini açıkla (istemezsen pas).",
+      "Gruptan birine içten bir özür veya teşekkür konuşması yap.",
+      "Grubun belirlediği bir role 2 dakika boyunca bürün.",
+      "En yakın olduğun kişiye sesli mesajla şarkı söyle (istemezsen pas).",
+      "Seni en çok kimin sinirlendirdiğini taklit ederek göster."
+     ]
+    }
+   }
+  },
+  "most_likely": {
+   "basePoints": 10,
+   "items": {
+    "soft": [
+     "En çok kim alarmı beş kez erteler?",
+     "En çok kim yemek siparişinde karar veremez?",
+     "En çok kim bir adada tek başına hayatta kalır?",
+     "En çok kim evcil hayvanıyla uzun uzun konuşur?",
+     "En çok kim telefonunu buzdolabında unutur?",
+     "En çok kim bir yarışma programını kazanır?",
+     "En çok kim film izlerken uyuyakalır?",
+     "En çok kim karaokede mikrofonu bırakmaz?",
+     "En çok kim yol tarifini yanlış verir?",
+     "En çok kim bir gün ünlü olur?"
+    ],
+    "medium": [
+     "En çok kim buluşmaya en geç gelir?",
+     "En çok kim parasını gereksiz şeylere harcar?",
+     "En çok kim bir tartışmayı haksız olsa da sürdürür?",
+     "En çok kim mesajları görüp cevap vermez?",
+     "En çok kim ufak bir şeyi drama çevirir?",
+     "En çok kim spor salonuna yazılıp hiç gitmez?",
+     "En çok kim bir gecede her şeyi bırakıp köye yerleşir?",
+     "En çok kim sürpriz partiyi ağzından kaçırır?",
+     "En çok kim hesabı öderken ortadan kaybolur?",
+     "En çok kim bir zombi istilasında ilk yakalanır?"
+    ],
+    "bold": [
+     "En çok kim eski sevgilisine yeniden yazar?",
+     "En çok kim yakalanmadan yalan söyler?",
+     "En çok kim bir ilişkide en kıskanç olandır?",
+     "En çok kim bir sırrı en hızlı yayar?",
+     "En çok kim tanımadığı biriyle hemen flörtleşir?",
+     "En çok kim bir gecede bütün maaşını bitirir?",
+     "En çok kim arkadaşının planını son anda satar?",
+     "En çok kim sosyal medyada başkalarını gizlice takip eder?",
+     "En çok kim kavgada ilk küser ve en son barışır?",
+     "En çok kim ağlayarak istediğini yaptırır?"
+    ],
+    "extreme": [
+     "En çok kim iki kişiyi aynı anda idare eder?",
+     "En çok kim para için arkadaşını satar?",
+     "En çok kim ortamdaki birine gizlice âşıktır?",
+     "En çok kim düğünden bir gün önce vazgeçer?",
+     "En çok kim arkasından en çok konuşandır?",
+     "En çok kim en karanlık sırrı saklıyordur?",
+     "En çok kim bir ilişkide ilk aldatan taraf olur?",
+     "En çok kim intikam planını yıllarca bekletir?",
+     "En çok kim bir gece için hayatının hatasını yapar?",
+     "En çok kim yalan makinesinde ilk patlar?"
+    ]
+   }
+  },
+  "ice_breaker": {
+   "basePoints": 0,
+   "scoringDisabled": true,
+   "items": {
+    "soft": [
+     "Kendini tek bir yemekle anlat.",
+     "Bu yıl başına gelen en güzel şey neydi?",
+     "Hayalindeki tatil nasıl bir yer?",
+     "Süper güç seçsen hangisi olurdu?",
+     "En sevdiğin çocukluk çizgi filmi hangisi?",
+     "Hafta sonu için mükemmel planın ne?",
+     "En son izleyip herkese önerdiğin şey ne?",
+     "Bir ünlüyle yemek yesen kimi seçerdin?"
+    ],
+    "medium": [
+     "İnsanların senin hakkında ilk yanlış tahmini ne olur?",
+     "Hayatını film yapsalar adı ne olurdu?",
+     "En son yeni öğrendiğin beceri ne?",
+     "Kimseye anlatmadığın küçük bir takıntın var mı?",
+     "Başka bir meslek seçseydin ne olurdu?",
+     "En unutulmaz yolculuk anın neydi?",
+     "Bir şeyi sonsuza kadar yasaklayabilsen ne olurdu?",
+     "Seni en hızlı ne neşelendirir?"
+    ],
+    "bold": [
+     "Fikrini tamamen değiştirdiğin bir konu neydi?",
+     "En çok gurur duyduğun risk hangisi?",
+     "Arkadaşlıkta asla affetmeyeceğin şey ne?",
+     "Başkalarının sevip senin sevmediğin şey ne?",
+     "Hayatında en çok cesaret isteyen an neydi?",
+     "Bir yıl önceki kendine ne söylerdin?",
+     "İlk izlenimin yanıltıcı çıktığı biri oldu mu?",
+     "Seni en çok ne rahatsız eder?"
+    ],
+    "extreme": [
+     "Hayatında dönüm noktası olan an neydi?",
+     "Hâlâ gerçekleştirmeye korktuğun hayalin ne?",
+     "İnsanlardan en çok neyi saklarsın?",
+     "En son ne zaman gerçekten kırıldın?",
+     "Hayatından tek bir kararı geri alsan hangisi olurdu?",
+     "Sana söylenen ve hiç unutmadığın cümle ne?",
+     "Kendinle ilgili değiştirmek istediğin ne?",
+     "Bu gruba güvenip söyleyebileceğin bir korkun var mı?"
+    ]
+   }
+  }
+ }
+}
