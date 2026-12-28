@@ -19,7 +19,11 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
   }, []);
 
   useEffect(() => {
+    // Önceki odanın verisi yeni oturuma taşınmaz.
+    setPub(null);
+    setMe(null);
     if (!session) return;
+    let dead = false;
     const { code, sessionToken, name } = session;
     let lastJoin = 0;
     let lastPub = '';
@@ -27,6 +31,8 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     const stopBeat = startHeartbeat(transport as Transport, code, sessionToken);
     const stopPoll = poll(async () => {
       const [p, mine] = await Promise.all([transport.getPublic(code), transport.getPrivate(code, sessionToken)]);
+      // Durdurulmuş döngüden geç gelen yanıt yeni oturumu bozmasın.
+      if (dead) return;
       if (store.settle(mine?.status)) {
         drop(mine!.status === 'kicked' ? 'GM seni partiden çıkardı.' : 'Partiden ayrıldın.');
         return;
@@ -48,6 +54,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
       if (ms !== lastMe) setMe(mine), (lastMe = ms);
     }, 900);
     return () => {
+      dead = true;
       stopBeat();
       stopPoll();
     };
@@ -75,8 +82,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
       drop('Partiden ayrıldın.');
     },
     cancel() {
-      // Henüz partiye girilmediyse (yanlış kod) oturum bırakılır.
-      store.settle('left');
+      // Yalnızca bağlanma ekranından çıkar; oturum silinmez (sadece left/kicked sıfırlar).
       drop('');
     },
   };
