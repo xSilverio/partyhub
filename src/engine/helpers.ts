@@ -1,0 +1,26 @@
+import { award } from '../score';
+import type { Player, ScoreKey } from '../types';
+import type { Ctx, HostState } from './state';
+
+/** TV'deki host arayüzünden gelen komutların kimliği (GM yetkili). */
+export const HOST_ID = 'host';
+
+export const activePlayers = (s: HostState): Player[] =>
+  Object.values(s.players).filter((p) => p.status === 'active').sort((a, b) => a.joinedAt - b.joinedAt);
+
+export const isGm = (s: HostState, id: string) => id === HOST_ID || id === s.gmId;
+
+export const nameOf = (s: HostState, id: string) => s.players[id]?.name ?? '?';
+
+export function log(ctx: Ctx, type: string, text: string, highlight = false): void {
+  ctx.state.timeline.push({ at: ctx.now, type, text, ...(highlight ? { highlight } : {}) });
+}
+
+/** Zorluk çarpanlı puan verir ve oyun oturumu toplamına işler. */
+export function give(ctx: Ctx, id: string, key: ScoreKey): void {
+  const player = ctx.state.players[id];
+  if (!player || player.status !== 'active') return;
+  const p = award(player, key, ctx.state.difficulty);
+  const game = ctx.state.game;
+  if (p && game && game.id === key) game.gained[id] = (game.gained[id] ?? 0) + p;
+}
