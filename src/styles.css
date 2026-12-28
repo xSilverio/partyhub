@@ -108,3 +108,13 @@ audio, .card input[type='file'] { width: 100%; }
 .row.nowrap { flex-wrap: nowrap; }
 .grow { flex: 1; }
 button.song { display: flex; justify-content: space-between; align-items: center; gap: .6em; text-align: left; }
+
+/* Lobi: tema dekoru sahnenin arkasında. */
+.stage { position: relative; }
+.lobby-text { position: relative; z-index: 1; }
+.lobby-panel { display: inline-block; min-width: 50%; max-width: 100%; padding: .6em 1.6em; border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent); }
+.lobby-panel h1 { font-family: 'Berkshire Swash', cursive; }
+[data-theme='neon'] .lobby-panel h1 { font-family: 'Tilt Neon', sans-serif; text-shadow: 0 0 18px var(--accent); }
+[data-theme='halloween'] .lobby-panel h1 { font-family: 'Eater', fantasy; }
+[data-theme='obsidian'] .lobby-panel h1 { font-family: 'Cinzel', serif; }
