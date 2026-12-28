@@ -200,3 +200,14 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 /* TV'de oyun yazıları hareketli manzaranın önünde okunaklı kalsın. */
 .tv .stage:not(.idle) .stage-inner { background: color-mix(in srgb, var(--bg) 78%, transparent); padding: 1em; width: calc(100% - 2 * var(--px));
   box-shadow: var(--frame); }
+
+/* TV'de sonuçlar yan yana dizilir ve sayfa tek parça kayar (bkz. auto-scroll.ts). */
+.tv .reveal { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: .6em; max-width: none; font-size: .9em; }
+.tv .reveal h2 { grid-column: 1 / -1; margin: 0; }
+.tv .reveal .card { margin: 0; padding: .6em; }
+.tv .timeline { max-height: none; overflow: visible; }
+/* Oyuncu listesi iki sütun; karekod kısa ekranda küçülür. */
+.tv .qr { width: min(100%, 11em, 26vh); }
+.tv .players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .4em; flex: none; }
+.tv .players > .muted { grid-column: 1 / -1; }
+.tv .players .player-line { min-width: 0; overflow-wrap: anywhere; }

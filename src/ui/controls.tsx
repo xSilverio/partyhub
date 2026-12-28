@@ -81,7 +81,7 @@ export function Central({ pub, me, send }: ControlProps) {
     return (
       <>
         <div class="stack">
-          <p class="muted">Hoş geldin {me.name}. Oyun bekleniyor…</p>
+          {!pub.final && <p class="muted">Hoş geldin {me.name}. Oyun bekleniyor…</p>}
           {!pub.final && !me.ice && !me.iceInvite && <p class="muted">Menüden birini seçip Ice Breaker ya da 1v1 isteği gönderebilirsin.</p>}
           {pub.final && <div class="card">Parti bitti! Toplam puanın: <b>{me.score}</b></div>}
         </div>

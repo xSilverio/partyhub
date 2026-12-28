@@ -7,6 +7,7 @@ import type { PrivateView, PublicView } from '../engine/views';
 import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
+import { useAutoScroll } from './auto-scroll';
 import { Avatar } from './avatar';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
@@ -24,6 +25,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   const [qr, setQr] = useState('');
   const [hasKey, setHasKey] = useState(false);
   const [error, setError] = useState('');
+  const scroller = useAutoScroll<HTMLDivElement>();
 
   useEffect(() => {
     let last = '';
@@ -70,7 +72,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
       <PixelBg theme={view.theme} class="lobby-art" />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
         {(view.game || view.final) && <PixelBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}
-        <div class="stage-scroll">
+        <div class="stage-scroll" ref={scroller}>
           <Stage view={view} />
         </div>
       </section>
@@ -91,7 +93,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
           <a class="muted link" href={joinUrl} target="_blank">Katılım bağlantısı</a>
           {transport.kind === 'local' && <p class="muted">Yerel mod: telefonlar yalnızca bu tarayıcıdaki sekmeler.</p>}
         </div>
-        <div class="card">
+        <div class="card players">
           <div class="muted">Oyuncular · {view.difficulties.map((d) => DIFFICULTY_NAMES[d]).join(' + ')}</div>
           {view.players.map((p) => (
             <div class="player-line" key={p.id}>{p.online ? '🟢' : '⚪'} <Avatar code={p.avatar} size={0.5} /> {p.name}{p.id === view.gmId ? ' 👑' : ''}</div>
