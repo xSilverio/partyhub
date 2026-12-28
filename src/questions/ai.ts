@@ -43,12 +43,14 @@ export async function geminiJson(apiKey: string, prompt: string, timeoutMs = 800
 }
 
 /** Gemini yanıtı: [{text, x}]. Çarpanı eksik olan öğe `fallback` alır. */
-export function parseQuestions(value: unknown, fallback: number): { text: string; x: number }[] {
+export function parseQuestions(value: unknown, fallback: number): { text: string; x: number; partner?: boolean }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     const raw = typeof item === 'string' ? { text: item } : (item as { text?: unknown; x?: unknown } | null);
-    const text = typeof raw?.text === 'string' ? raw.text.trim() : '';
+    const given = typeof raw?.text === 'string' ? raw.text.trim() : '';
+    const partner = given.startsWith('@');
+    const text = given.replace(/^@\s*/, '');
     if (text.length <= 3 || text.length >= 240) return [];
-    return [{ text, x: snap(Number((raw as { x?: unknown }).x ?? fallback) || fallback) }];
+    return [{ text, x: snap(Number((raw as { x?: unknown }).x ?? fallback) || fallback), ...(partner ? { partner } : {}) }];
   });
 }
