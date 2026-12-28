@@ -15,7 +15,7 @@ export function party(names: string[]) {
     state,
     now,
     rng: () => 0,
-    draw: async (game, kind) => ({ text: `${game}:${kind ?? ''}:${n++}`, source: 'json', x: ctxX() }),
+    draw: async (game, kind) => ({ text: `${game}:${kind ?? ''}:${n++}`, source: 'json', x: ctxX(), partner: kind === 'dare' && self.partnerDares }),
   });
   const send = (playerId: string, type: string, value?: string) =>
     engine.apply(ctx(), { id: `${n++}`, playerId, type, payload: { value, name: value }, at: now });
@@ -25,7 +25,9 @@ export function party(names: string[]) {
       await send(name, 'join', name);
     }
   })();
-  return {
+  const self = {
+    /** Cesaret görevleri ikinci oyuncu istesin. */
+    partnerDares: false,
     state,
     engine,
     send,
@@ -36,4 +38,5 @@ export function party(names: string[]) {
       await engine.tick(ctx());
     },
   };
+  return self;
 }
