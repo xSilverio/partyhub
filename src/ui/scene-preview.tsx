@@ -1,25 +1,19 @@
 // Sahne önizlemesi: #/sahne — oyun kurmadan animasyonu ve lobiyi izlemek için.
 import { useEffect, useState } from 'preact/hooks';
 import { applyTheme, THEME_NAMES } from '../theme';
-import { GAME_NAMES, THEMES, type GameId, type ThemeId } from '../types';
+import { GAME_NAMES, THEMES, type ScoreKey, type ThemeId } from '../types';
 import { LobbyArt } from './scenes/backdrop';
-import { SCENES } from './scenes/intro';
+import { SCENES } from './scenes/pixel';
+import { PixelStage } from './scenes/PixelStage';
 import { SceneBg, type BgGame } from './scenes/scene-bg';
-import { SCENE_MS } from './scenes/themed';
 
 const BACKGROUNDS: BgGame[] = ['ice_breaker', 'truth_or_dare', 'nhie', 'most_likely', 'vampire', 'know', 'duel', 'final'];
 
 export function ScenePreview() {
   const [bg, setBg] = useState<BgGame>('ice_breaker');
   const [theme, setTheme] = useState<ThemeId>('christmas');
-  const [shown, setShown] = useState<{ game: GameId; run: number } | null>(null);
+  const [shown, setShown] = useState<{ game: ScoreKey; run: number } | null>(null);
   useEffect(() => applyTheme(theme), [theme]);
-  useEffect(() => {
-    if (!shown) return;
-    const t = setTimeout(() => setShown(null), SCENE_MS);
-    return () => clearTimeout(t);
-  }, [shown]);
-  const Scene = shown && SCENES[shown.game];
   return (
     <main class="join col">
       <h1>Sahne önizleme</h1>
@@ -45,16 +39,12 @@ export function ScenePreview() {
         <SceneBg theme={theme} game={bg} />
       </section>
       <p class="muted">Giriş sahneleri</p>
-      {(Object.keys(SCENES) as GameId[]).map((game) => (
+      {(Object.keys(SCENES) as ScoreKey[]).map((game) => (
         <button key={game} class="primary" data-game={game} onClick={() => setShown({ game, run: (shown?.run ?? 0) + 1 })}>
           {GAME_NAMES[game]} ▶
         </button>
       ))}
-      {Scene && (
-        <div key={shown.run} class="scene-preview" onClick={() => setShown(null)}>
-          <Scene theme={theme} />
-        </div>
-      )}
+      {shown && <PixelStage key={shown.run} game={shown.game} theme={theme} onDone={() => setShown(null)} />}
     </main>
   );
 }

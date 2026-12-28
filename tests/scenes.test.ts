@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { makeShards, type Point } from '../src/ui/scenes/shards';
+import { titleFor } from '../src/ui/scenes/pixel/common';
+import { SCENES } from '../src/ui/scenes/pixel';
+import { GAME_NAMES, type ScoreKey } from '../src/types';
 
-describe('buz parçaları', () => {
-  it('her kenar için iç ve dış parça; dışa doğru fırlar', () => {
-    const square: Point[] = [[0, 0], [100, 0], [100, 100], [0, 100]];
-    const { shards, cracks } = makeShards(square, [50, 50]);
-    expect(shards).toHaveLength(8);
-    expect(cracks).toHaveLength(4);
-    const right = shards[2]!; // sağ kenarın iç parçası
-    expect(right.dx).toBeGreaterThan(0);
+describe('pixel art sahneleri', () => {
+  it('her oyunun bir sahnesi ve başlığı var', () => {
+    expect(Object.keys(SCENES).sort()).toEqual(Object.keys(GAME_NAMES).sort());
+    for (const key of Object.keys(GAME_NAMES) as ScoreKey[]) {
+      expect(titleFor(key).join(' ').length).toBeGreaterThan(0);
+      expect(SCENES[key].duration).toBeGreaterThan(3);
+    }
   });
 });
