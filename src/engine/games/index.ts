@@ -1,4 +1,6 @@
+import { jukeboxExtension } from '../../jukebox/extension';
 import { duelExtension } from '../duel';
+import { finalExtension } from '../final';
 import type { Extension, GameModule } from '../engine';
 import type { GameId } from '../../types';
 import { iceBreaker } from './iceBreaker';
@@ -14,4 +16,4 @@ export const MODULES: Partial<Record<GameId, GameModule>> = {
   most_likely: mostLikely,
   vampire,
 };
-export const EXTENSIONS: Extension[] = [duelExtension];
+export const EXTENSIONS: Extension[] = [duelExtension, finalExtension, jukeboxExtension];
