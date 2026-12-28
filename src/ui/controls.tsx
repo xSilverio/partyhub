@@ -54,15 +54,28 @@ function RoleCard({ role }: { role: NonNullable<PrivateGame['role']> }) {
   );
 }
 
+/** İkili Ice Breaker: soru yalnızca bu iki telefonda. */
+function IceCard({ me, send }: Pick<ControlProps, 'me' | 'send'>) {
+  const ice = me.ice;
+  if (!ice) return null;
+  return (
+    <div class="card col">
+      <b>🧊 {ice.partner} ile Ice Breaker · {ice.round}. soru</b>
+      <p class="prompt">{ice.question}</p>
+      <button class="primary" onClick={() => send('ice_next', String(ice.round))}>Sonraki soru ▶</button>
+      <button onClick={() => send('ice_end')}>Bitir</button>
+    </div>
+  );
+}
+
 export function Central({ pub, me, send }: ControlProps) {
   const g = pub.game;
   if (!g) {
     return (
       <>
         <p class="muted">Hoş geldin {me.name}. Oyun bekleniyor…</p>
-        {pub.players.length > 0 && !pub.final && (
-          <button onClick={() => send('start_game', 'ice_breaker')}>🧊 Ice Breaker başlat</button>
-        )}
+        {!pub.final && !me.ice && <p class="muted">Menüden birini seçip Ice Breaker ya da 1v1 açabilirsin.</p>}
+        <IceCard me={me} send={send} />
         {pub.final && <div class="card">Parti bitti! Toplam puanın: <b>{me.score}</b></div>}
       </>
     );
@@ -81,10 +94,10 @@ export function Central({ pub, me, send }: ControlProps) {
           {g.reveal.lines.map((l) => <div key={l.label}>{l.label}: {l.names.join(', ') || '—'}</div>)}
         </div>
       )}
-      {g.id === 'ice_breaker' && <button class="primary" onClick={() => send('next')}>Sonraki soru ▶</button>}
       {g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id && (
         <button class="primary" onClick={() => send('next')}>Sırayı ver ▶</button>
       )}
+      <IceCard me={me} send={send} />
     </>
   );
 }
