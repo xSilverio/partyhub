@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { createTransport } from '../net';
 import type { PrivateView, PublicView } from '../engine/views';
+import { PartyPicker } from './party-picker';
 import { Phone } from './phone';
 import { ScenePreview } from './scene-preview';
 import { Tv } from './tv';
@@ -8,7 +9,7 @@ import { Tv } from './tv';
 function parseHash() {
   const [path = '', query = ''] = location.hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
-  return { path, room: (q.get('room') ?? '').toUpperCase(), slot: q.get('p') ?? '' };
+  return { path, room: (q.get('room') ?? '').toUpperCase(), slot: q.get('p') ?? '', party: (q.get('oda') ?? '').toUpperCase() };
 }
 
 export function App() {
@@ -21,7 +22,9 @@ export function App() {
   }, []);
 
   if (route.path === '/sahne') return <ScenePreview />;
-  if (route.path === '/tv') return <Tv transport={transport} slot={route.slot} />;
+  if (route.path === '/tv') {
+    return route.party ? <Tv key={route.party} code={route.party} transport={transport} slot={route.slot} /> : <PartyPicker slot={route.slot} />;
+  }
   if (route.path === '/phone') return <Phone transport={transport} room={route.room} slot={route.slot} />;
   return (
     <main class="join col">
