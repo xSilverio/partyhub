@@ -10,7 +10,10 @@ import { vampireScene } from './vampire';
 
 export type { PixelScene } from './types';
 
-export const SCENES: Record<ScoreKey, PixelScene> = {
+/** Giriş sahnesi olan oyunlar. */
+export type SceneKey = Exclude<ScoreKey, 'lookalike'>;
+
+export const SCENES: Record<SceneKey, PixelScene> = {
   ice_breaker: iceScene,
   truth_or_dare: bottleScene,
   nhie: nhieScene,

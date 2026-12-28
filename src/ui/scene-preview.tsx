@@ -1,7 +1,8 @@
 // Sahne önizlemesi: #/sahne — oyun kurmadan animasyonu ve lobiyi izlemek için.
 import { useEffect, useState } from 'preact/hooks';
 import { applyTheme, THEME_NAMES } from '../theme';
-import { GAME_NAMES, THEMES, type ScoreKey, type ThemeId } from '../types';
+import type { SceneKey } from './scenes/pixel';
+import { GAME_NAMES, THEMES, type ThemeId } from '../types';
 import { SCENES } from './scenes/pixel';
 import { PixelStage } from './scenes/PixelStage';
 import { PixelBg, type BgGame } from './scenes/PixelBg';
@@ -11,7 +12,7 @@ const BACKGROUNDS: BgGame[] = ['ice_breaker', 'truth_or_dare', 'nhie', 'most_lik
 export function ScenePreview() {
   const [bg, setBg] = useState<BgGame>('ice_breaker');
   const [theme, setTheme] = useState<ThemeId>('christmas');
-  const [shown, setShown] = useState<{ game: ScoreKey; run: number } | null>(null);
+  const [shown, setShown] = useState<{ game: SceneKey; run: number } | null>(null);
   useEffect(() => applyTheme(theme), [theme]);
   return (
     <main class="join col">
@@ -38,7 +39,7 @@ export function ScenePreview() {
         <PixelBg theme={theme} game={bg} />
       </section>
       <p class="muted">Giriş sahneleri</p>
-      {(Object.keys(SCENES) as ScoreKey[]).map((game) => (
+      {(Object.keys(SCENES) as SceneKey[]).map((game) => (
         <button key={game} class="primary" data-game={game} onClick={() => setShown({ game, run: (shown?.run ?? 0) + 1 })}>
           {GAME_NAMES[game]} ▶
         </button>

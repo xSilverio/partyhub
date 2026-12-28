@@ -6,7 +6,7 @@ import type { ScoreKey, TimelineEvent } from '../types';
 import type { PublicFinal } from './views';
 
 export const FINAL_STEPS = 4;
-const GROUP: ScoreKey[] = ['know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire'];
+const GROUP: ScoreKey[] = ['know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'lookalike'];
 const TIMELINE_MAX = 300;
 
 /** AI yoksa: oyun sırasında işaretlenmiş anlar. */

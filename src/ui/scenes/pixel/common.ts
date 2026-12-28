@@ -12,6 +12,7 @@ const TITLES: Record<ScoreKey, string[]> = {
   vampire: ['VAMPİR KÖYLÜ'],
   know: ['BENİ TANIYOR', 'MUSUN?'],
   duel: ['1V1'],
+  lookalike: ['KİM KENDİNE', 'BENZİYOR?'],
 };
 // Adlar değişirse başlıklar da elle güncellenmeli.
 export const titleFor = (game: ScoreKey) => TITLES[game] ?? [GAME_NAMES[game].toLocaleUpperCase('tr')];

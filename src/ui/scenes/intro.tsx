@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PublicView } from '../../engine/views';
 import type { ScoreKey, ThemeId } from '../../types';
+import type { SceneKey } from './pixel';
 import { PixelStage } from './PixelStage';
 import { preloadSounds } from './sfx';
 
@@ -15,8 +16,9 @@ export function GameIntro({ view }: { view: PublicView }) {
   // İlk görünümde oyun zaten sürüyorsa (TV yenilendi) sahne tekrar oynamaz.
   const previous = useRef(game);
   useEffect(preloadSounds, []);
-  const [playing, setPlaying] = useState<{ game: ScoreKey; theme: ThemeId; run: number } | null>(null);
-  const play = (next: ScoreKey) => introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
+  const [playing, setPlaying] = useState<{ game: SceneKey; theme: ThemeId; run: number } | null>(null);
+  // Her oyunun giriş sahnesi yok.
+  const play = (next: ScoreKey) => next !== 'lookalike' && introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
 
   useEffect(() => {
     if (game === previous.current) return;

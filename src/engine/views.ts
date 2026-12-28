@@ -1,5 +1,6 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent } from '../types';
+import type { PerkId } from '../perks';
 import type { HostState, NowPlaying, SongSearch, Summary, Track } from './state';
 
 export interface Reveal {
@@ -29,7 +30,7 @@ export interface PublicGame {
 export interface Action {
   command: 'act' | 'duel_respond' | 'duel_pick' | 'ice_respond';
   title: string;
-  options: { value: string; label: string; icon?: string }[];
+  options: { value: string; label: string; icon?: string; avatar?: string }[];
   selected?: string;
 }
 
@@ -62,7 +63,7 @@ export interface PublicView {
   theme: ThemeId;
   difficulties: Difficulty[];
   gmId: string | null;
-  players: { id: string; name: string; online: boolean }[];
+  players: { id: string; name: string; online: boolean; avatar?: string }[];
   game: PublicGame | null;
   duels: PublicDuel[];
   /** Aktif Ice Breaker ikilileri; sorular burada yer almaz. */
@@ -79,6 +80,10 @@ export interface PrivateView {
   status: PlayerStatus;
   isGm: boolean;
   score: number;
+  avatar?: string;
+  perk?: PerkId;
+  /** Parti başladıktan sonra avantaj değiştirilemez. */
+  perkLocked?: boolean;
   breakdown: Partial<Record<ScoreKey, number>>;
   game?: PrivateGame;
   duel?: PrivateGame;
@@ -98,7 +103,7 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     players: Object.values(s.players)
       .filter((p) => p.status === 'active')
       .sort((a, b) => a.joinedAt - b.joinedAt)
-      .map((p) => ({ id: p.id, name: p.name, online: (presence[p.id] ?? Infinity) < offlineAfter })),
+      .map((p) => ({ id: p.id, name: p.name, online: (presence[p.id] ?? Infinity) < offlineAfter, avatar: p.avatar })),
     game: null,
     duels: [],
     ices: [],

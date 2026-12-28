@@ -41,7 +41,7 @@ function finish(ctx: Ctx, data: Data, done: boolean) {
   data.done = done;
   if (done) {
     give(ctx, data.activeId, 'truth_or_dare', data.q?.x);
-    if (data.partnerId) give(ctx, data.partnerId, 'truth_or_dare', (data.q?.x ?? 1) * PARTNER_SHARE);
+    if (data.partnerId) give(ctx, data.partnerId, 'truth_or_dare', (data.q?.x ?? 1) * PARTNER_SHARE, true);
   }
   const what = data.kind === 'truth' ? 'Doğruluk' : 'Cesaret';
   const name = nameOf(ctx.state, data.activeId) + (data.partnerId ? ` & ${nameOf(ctx.state, data.partnerId)}` : '');

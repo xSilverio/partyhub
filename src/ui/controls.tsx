@@ -3,6 +3,7 @@ import { EmojiIcon } from './scenes/PixelIcon';
 import { useState } from 'preact/hooks';
 import type { PrivateGame, PrivateView, PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
+import { Avatar } from './avatar';
 import { Countdown } from './countdown';
 
 export interface ControlProps {
@@ -26,6 +27,7 @@ export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlPr
                 class={`choice ${a.selected === o.value ? 'on' : ''}`}
                 onClick={() => send(a.command, o.value)}
               >
+                <Avatar code={o.avatar} />
                 {o.icon && <span class="icon"><EmojiIcon emoji={o.icon} /></span>}
                 {o.label}
               </button>

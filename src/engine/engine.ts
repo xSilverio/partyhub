@@ -2,6 +2,8 @@ import { DIFFICULTIES, GAME_NAMES, THEMES, MAX_PLAYERS, type Command, type Diffi
 import { OFFLINE_AFTER_MS } from '../net/transport';
 import { activePlayers, HOST_ID, isGm, log, nameOf } from './helpers';
 import type { Ctx, HostState } from './state';
+import { isAvatar } from '../avatar';
+import { isPerk, perkLocked } from '../perks';
 import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
 
 export interface GameModule<D = any> {
@@ -78,6 +80,16 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (state.game && !modules[state.game.id]) state.game = null;
 
     switch (cmd.type) {
+      case 'set_avatar': {
+        const p = state.players[id];
+        if (p && isAvatar(value)) p.avatar = value;
+        return;
+      }
+      case 'set_perk': {
+        const p = state.players[id];
+        if (p && isPerk(value) && !perkLocked(state, p)) p.perk = value;
+        return;
+      }
       case 'leave':
         return removePlayer(ctx, id, 'left');
       case 'kick':
@@ -149,6 +161,9 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         status: p.status,
         isGm: p.id === state.gmId,
         score: p.score,
+        avatar: p.avatar,
+        perk: p.perk,
+        perkLocked: perkLocked(state, p),
         breakdown: p.breakdown,
       };
       if (p.status === 'active') {

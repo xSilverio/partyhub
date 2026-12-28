@@ -1,5 +1,5 @@
 // Sahne sesleri: her oyunun girişi için hazır tek parça kayıt (CC0 kayıtlar ve sentezle tasarlandı).
-import type { ScoreKey } from '../../types';
+import type { SceneKey as ScoreKey } from './pixel';
 import duel from './audio/duel.wav';
 import iceBreaker from './audio/ice_breaker.wav';
 import know from './audio/know.wav';

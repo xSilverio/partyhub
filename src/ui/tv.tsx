@@ -7,6 +7,7 @@ import type { PrivateView, PublicView } from '../engine/views';
 import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
+import { Avatar } from './avatar';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
@@ -93,7 +94,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
         <div class="card">
           <div class="muted">Oyuncular · {view.difficulties.map((d) => DIFFICULTY_NAMES[d]).join(' + ')}</div>
           {view.players.map((p) => (
-            <div key={p.id}>{p.online ? '🟢' : '⚪'} {p.name}{p.id === view.gmId ? ' 👑' : ''}</div>
+            <div class="player-line" key={p.id}>{p.online ? '🟢' : '⚪'} <Avatar code={p.avatar} size={0.5} /> {p.name}{p.id === view.gmId ? ' 👑' : ''}</div>
           ))}
           {!view.players.length && <div class="muted">Henüz kimse yok.</div>}
         </div>

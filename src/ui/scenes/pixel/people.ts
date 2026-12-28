@@ -6,7 +6,7 @@ import { begin, column, decal, dot, finish, limb, mat, matId, oval, paint, stran
 const W = 128, H = 176, CX = 64, FEET = 166;
 
 export type Mood = 'idle' | 'happy' | 'shock' | 'point';
-type Hair = 'long' | 'curly' | 'cap' | 'short' | 'bun' | 'elder';
+export type Hair = 'long' | 'curly' | 'cap' | 'short' | 'bun' | 'elder' | 'bob' | 'ponytail' | 'buzz' | 'bald';
 type Outfit = 'cardigan' | 'hoodie' | 'jacket' | 'overalls' | 'apron' | 'vest';
 
 export interface Look {
@@ -40,6 +40,8 @@ function build(who: Look, mood: Mood, look: number, step: boolean): HTMLCanvasEl
   const points = mood === 'point' && look !== 0;
 
   // arkaya dökülen saç
+  if (who.hair === 'bob') column(CX, headY - 8, headY + 24, (k) => rx + 5 - k * k * 3, hair);
+  if (who.hair === 'ponytail') { limb(headX + rx - 2, headY - 14, 8, headX + rx + 13, headY + 6, 9, hair); limb(headX + rx + 13, headY + 6, 9, headX + rx + 7, headY + 32, 2, hair); }
   if (who.hair === 'long') {
     column(CX, headY - 6, shoulderY + 30, (k) => rx + 6 - 4 * k * k + Math.sin(k * 9) * 1.5, hair);
     for (let i = -3; i <= 3; i++) strand(hair, CX + i * 7, headY, CX + i * 6, shoulderY + 28, i % 2 ? -1 : 1, i);
@@ -152,6 +154,18 @@ function build(who: Look, mood: Mood, look: number, step: boolean): HTMLCanvasEl
     for (let i = -4; i <= 4; i++) strand(hair, headX, top - 2, headX + i * 6, headY - 6, i % 2 ? -1 : 1, i);
     limb(headX - 9, top + 1, 2.5, headX + 9, top + 1, 2.5, accent);
     for (const s of [-1, 1]) limb(headX + s * (rx - 1), headY - 4, 2.5, headX + s * (rx + 1), headY + 15, 1, hair);
+  } else if (who.hair === 'bob') {
+    cap((u) => (Math.abs(u) > 0.78 ? 18 : -ry * 0.34 + Math.sin(u * 9) * 1.5), 4);
+    for (let i = -4; i <= 4; i++) strand(hair, headX + i * 2, top - 2, headX + i * 7, headY - 5, i % 2 ? -1 : 1, i);
+  } else if (who.hair === 'ponytail') {
+    cap((u) => (Math.abs(u) > 0.84 ? 6 : -ry * 0.6 + Math.max(0, -u) * 9));
+    for (let i = 0; i < 8; i++) strand(hair, headX + rx - 4, top + 4, headX - rx + i * 5, headY - 9, i % 2 ? -1 : 1, -2);
+    limb(headX + rx - 4, headY - 17, 3, headX + rx + 3, headY - 10, 3, accent);
+  } else if (who.hair === 'buzz') {
+    cap((u) => (Math.abs(u) > 0.86 ? 0 : -ry * 0.58), 1, 1);
+    for (let y = top - 2; y < headY - ry * 0.55; y += 3) for (let x = headX - rx; x <= headX + rx; x += 3) strand(hair, x + (y % 2), y, x + (y % 2), y, -2);
+  } else if (who.hair === 'bald') {
+    dot(headX - 9, top + 5, 8, 2, skin, 4);
   } else if (who.hair === 'cap') {
     for (const s of [-1, 1]) limb(headX + s * (rx - 1), headY - 8, 4, headX + s * (rx - 1), headY + 4, 2, hair);
     for (let i = -1; i <= 1; i++) limb(headX + i * 8 - 3, headY - ry * 0.52, 4, headX + i * 8 + 4, headY - ry * 0.34, 1, hair);
@@ -228,16 +242,28 @@ function build(who: Look, mood: Mood, look: number, step: boolean): HTMLCanvasEl
 }
 
 const made = new Map<string, HTMLCanvasElement>();
+const keys = new WeakMap<Look, string>();
+
+/** Karakterin hazır çizimi (64×88 piksel; ayaklar (32, 83)). */
+export function portrait(who: Look, mood: Mood = 'idle', look = 0, step = false): HTMLCanvasElement {
+  let id = keys.get(who);
+  if (!id) keys.set(who, (id = JSON.stringify(who)));
+  const key = `${id}|${mood}|${look}|${step}`;
+  let sprite = made.get(key);
+  if (!sprite) {
+    // oluşturucuda her deneme ayrı bir çizimdir; bellek sınırsız büyümesin
+    if (made.size > 200) made.clear();
+    made.set(key, (sprite = build(who, mood, Math.sign(look), step)));
+  }
+  return sprite;
+}
 
 /**
  * Karakteri ayakları (x, y) noktasında olacak şekilde çizer.
  * `look`: bakış yönü (-1, 0, 1); `step`: yürüme karesi; `mood: point` kolunu `look` yönüne uzatır.
  */
 export function person(x: number, y: number, who: Look, mood: Mood = 'idle', look = 0, step = false) {
-  const key = `${CAST.indexOf(who)}|${mood}|${look}|${step}`;
-  let sprite = made.get(key);
-  if (!sprite) made.set(key, (sprite = build(who, mood, Math.sign(look), step)));
-  g.drawImage(sprite, Math.round(x) - CX / 2, Math.round(y) - FEET / 2);
+  g.drawImage(portrait(who, mood, look, step), Math.round(x) - CX / 2, Math.round(y) - FEET / 2);
 }
 
 export const CAST: Look[] = [

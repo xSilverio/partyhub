@@ -1,13 +1,14 @@
 // Pixel art sahnesini tam ekran oynatır; sahne sonunda saydamlaşan tuvalin altında oyun ekranı görünür.
 import { useEffect, useRef } from 'preact/hooks';
-import type { ScoreKey, ThemeId } from '../../types';
+import type { ThemeId } from '../../types';
+import type { SceneKey } from './pixel';
 import { SCENES } from './pixel';
 import { H, W, into } from './pixel/kit';
 import { playSound } from './sfx';
 import './scenes.css';
 
 interface Props {
-  game: ScoreKey;
+  game: SceneKey;
   theme: ThemeId;
   onDone(): void;
 }

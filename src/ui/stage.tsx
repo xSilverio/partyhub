@@ -1,6 +1,7 @@
 // TV ana sahne içeriği.
 import type { PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
+import { Avatar } from './avatar';
 import { Countdown } from './countdown';
 import { FinalStage } from './final';
 
@@ -28,6 +29,11 @@ export function Stage({ view }: { view: PublicView }) {
           <>
             <h1>Party Hub</h1>
             <p class="muted">{view.players.length} oyuncu hazır. GM bir oyun seçsin.</p>
+            <div class="roster">
+              {view.players.filter((p) => p.avatar).map((p) => (
+                <figure key={p.id}><Avatar code={p.avatar} size={view.players.length > 8 ? 1 : 2} /><figcaption>{p.name}</figcaption></figure>
+              ))}
+            </div>
           </>
         )}
         {view.notice && <p class="card">{view.notice}</p>}
@@ -53,6 +59,16 @@ export function Stage({ view }: { view: PublicView }) {
       {g.choices && (
         <div class="grid">
           {g.choices.map((c) => <div class="card" key={c}>{c}</div>)}
+        </div>
+      )}
+      {g.id === 'lookalike' && (
+        <div class="roster">
+          {view.players.filter((p) => p.avatar).map((p) => {
+            const win = g.reveal?.lines.some((l) => l.win && l.label.startsWith(`${p.name} ·`));
+            return (
+              <figure key={p.id} class={win ? 'win' : ''}><Avatar code={p.avatar} size={view.players.length > 8 ? 1.5 : 2.5} mood={win ? 'happy' : 'idle'} /><figcaption>{p.name}</figcaption></figure>
+            );
+          })}
         </div>
       )}
       {g.progress && !g.reveal && <p class="muted">{g.progress.done}/{g.progress.total} cevapladı</p>}

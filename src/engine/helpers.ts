@@ -1,4 +1,5 @@
-import { award, levelMultiplier } from '../score';
+import { perkBonus } from '../perks';
+import { award, levelMultiplier, points } from '../score';
 import type { Player, ScoreKey } from '../types';
 import type { Ctx, HostState } from './state';
 
@@ -17,10 +18,17 @@ export function log(ctx: Ctx, type: string, text: string, highlight = false): vo
 }
 
 /** Çarpanlı puan verir ve oyun oturumu toplamına işler. `multiplier` sorunun kendi çarpanıdır. */
-export function give(ctx: Ctx, id: string, key: ScoreKey, multiplier = levelMultiplier(ctx.state.difficulties)): void {
+export function give(ctx: Ctx, id: string, key: ScoreKey, multiplier = levelMultiplier(ctx.state.difficulties), asPartner = false): void {
   const player = ctx.state.players[id];
   if (!player || player.status !== 'active') return;
-  const p = award(player, key, multiplier);
+  // avantaj puanı, verilmeden önceki duruma bakar (son sırada mı, bu oyunda ilk puan mı)
+  const bonus = perkBonus(ctx, player, key, points(key, multiplier), asPartner);
+  let p = award(player, key, multiplier);
+  if (p && bonus) {
+    player.score += bonus;
+    player.breakdown[key]! += bonus;
+    p += bonus;
+  }
   const game = ctx.state.game;
   if (p && game && game.id === key) game.gained[id] = (game.gained[id] ?? 0) + p;
 }
