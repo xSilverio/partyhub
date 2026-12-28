@@ -1,5 +1,5 @@
 {
- "schemaVersion": "1.0.0",
+ "schemaVersion": "1.1.0",
  "locale": "tr-TR",
  "difficulties": [
   "soft",
@@ -57,7 +57,9 @@
      "Ben hiç birini hiçbir açıklama yapmadan hayatımdan silmedim.",
      "Ben hiç bir partide hatırlamak istemediğim bir şey yapmadım.",
      "Ben hiç bir sırrı koz olarak aklımda tutmadım.",
-     "Ben hiç bir arkadaşımın sevgilisini beğendiğimi saklamadım."
+     "Ben hiç bir arkadaşımın sevgilisini beğendiğimi saklamadım.",
+     "Ben hiç birine flörtöz, imalı bir fotoğraf göndermedim.",
+     "Ben hiç sevgilimle yakınlaşırken birine yakalanmadım."
     ]
    }
   },
@@ -139,7 +141,8 @@
       "Gruptakilerden kiminle asla ev arkadaşı olmazdın, neden?",
       "Hâlâ aklından çıkmayan bir eski var mı?",
       "Söylediğin en büyük yalan neydi?",
-      "Telefonunu şimdi inceleseler en çok neyden utanırdın?"
+      "Telefonunu şimdi inceleseler en çok neyden utanırdın?",
+      "Birinde seni fiziksel olarak en çok ne tahrik eder? (istemezsen pas)"
      ],
      "dare": [
       "Grubun seçtiği kişiye ekran süreni ve en çok kullandığın uygulamayı göster.",
@@ -203,7 +206,8 @@
      "En çok kim bir ilişkide ilk aldatan taraf olur?",
      "En çok kim intikam planını yıllarca bekletir?",
      "En çok kim bir gece için hayatının hatasını yapar?",
-     "Yalan makinesine bağlansak en çok kim zorlanır?"
+     "Yalan makinesine bağlansak en çok kim zorlanır?",
+     "En çok kim cinsel hayatıyla ilgili detay vermekten hiç çekinmez?"
     ]
    }
   },
@@ -253,5 +257,457 @@
     ]
    }
   }
- }
+ },
+ "know": [
+  {
+   "q": "Piyangodan büyük ikramiye çıksa ilk ne yapar?",
+   "options": [
+    "İşi/okulu bırakır",
+    "Dünya turuna çıkar",
+    "Ev alır",
+    "Kimseye söylemez"
+   ]
+  },
+  {
+   "q": "Zombi istilasında rolü ne olur?",
+   "options": [
+    "Ekibin lideri",
+    "İlk ısırılan",
+    "Erzak stokçusu",
+    "Zombilerle anlaşan"
+   ]
+  },
+  {
+   "q": "Gece 3’te uyanıksa büyük ihtimalle ne yapıyordur?",
+   "options": [
+    "Video izliyor",
+    "Atıştırıyor",
+    "Hayatı sorguluyor",
+    "Eski mesajları okuyor"
+   ]
+  },
+  {
+   "q": "Asansörde kalsa ilk tepkisi ne olur?",
+   "options": [
+    "Panikler",
+    "Uyur",
+    "Selfie çeker",
+    "Herkesi sakinleştirir"
+   ]
+  },
+  {
+   "q": "Issız adaya tek bir şey götürse?",
+   "options": [
+    "Telefon",
+    "Bıçak",
+    "Yastık",
+    "Sevdiği biri"
+   ]
+  },
+  {
+   "q": "Karaokede hangi moddadır?",
+   "options": [
+    "Mikrofonu bırakmaz",
+    "Sadece nakarata katılır",
+    "Alkışlayıp izler",
+    "Tuvalete kaçar"
+   ]
+  },
+  {
+   "q": "Süper gücü ne olsun ister?",
+   "options": [
+    "Uçmak",
+    "Görünmezlik",
+    "Zihin okumak",
+    "Zamanı durdurmak"
+   ]
+  },
+  {
+   "q": "Hayalindeki tatil hangisi?",
+   "options": [
+    "Deniz ve şezlong",
+    "Dağda kamp",
+    "Büyük şehir turu",
+    "Evde dizi maratonu"
+   ]
+  },
+  {
+   "q": "Mesajlara nasıl cevap verir?",
+   "options": [
+    "Saniyesinde",
+    "Saatler sonra",
+    "Cevapladığını sanar",
+    "Sesli mesaj atar"
+   ]
+  },
+  {
+   "q": "Buluşmaya ne zaman gelir?",
+   "options": [
+    "Erkenden",
+    "Tam vaktinde",
+    "“Yoldayım” der, evdedir",
+    "Hiç gelmeyebilir"
+   ]
+  },
+  {
+   "q": "Buzdolabını açınca ilk neye uzanır?",
+   "options": [
+    "Peynir",
+    "Tatlı",
+    "Dünden kalan yemek",
+    "Bakıp kapatır"
+   ]
+  },
+  {
+   "q": "Bir günlüğüne ünlü olsa ne olurdu?",
+   "options": [
+    "Şarkıcı",
+    "Oyuncu",
+    "Futbolcu",
+    "Fenomen"
+   ]
+  },
+  {
+   "q": "Korku filminde ne yapar?",
+   "options": [
+    "Gözünü kapatır",
+    "Karakterlere bağırır",
+    "Güler",
+    "Filmi yarıda bırakır"
+   ]
+  },
+  {
+   "q": "En çok neye para harcar?",
+   "options": [
+    "Yemek",
+    "Kıyafet",
+    "Teknoloji",
+    "Gezmek"
+   ]
+  },
+  {
+   "q": "Sabah alarmı çalınca ne olur?",
+   "options": [
+    "Hemen kalkar",
+    "5 kez erteler",
+    "Alarmı duymaz",
+    "Alarmdan önce uyanmıştır"
+   ]
+  },
+  {
+   "q": "Sinirlenince ne yapar?",
+   "options": [
+    "Susar",
+    "Lafını esirgemez",
+    "Yemek yer",
+    "Temizlik yapar"
+   ]
+  },
+  {
+   "q": "Hangi evcil hayvan ona en çok benzer?",
+   "options": [
+    "Kedi",
+    "Köpek",
+    "Papağan",
+    "Kaplumbağa"
+   ]
+  },
+  {
+   "q": "Bir restoranda nasıl sipariş verir?",
+   "options": [
+    "Hep aynısını",
+    "En son karar veren",
+    "Yanındakinin aynısını",
+    "Yeni bir şey dener"
+   ]
+  },
+  {
+   "q": "Yolda eski sevgilisini görse?",
+   "options": [
+    "Selam verir",
+    "Yolunu değiştirir",
+    "Telefona gömülür",
+    "Daha mutlu görünmeye çalışır"
+   ]
+  },
+  {
+   "q": "Hangi konuda saatlerce konuşabilir?",
+   "options": [
+    "Diziler ve filmler",
+    "Yemek",
+    "İlişkiler",
+    "Komplo teorileri"
+   ]
+  },
+  {
+   "q": "Ev partisinde nerede bulunur?",
+   "options": [
+    "Dans pistinde",
+    "Mutfakta",
+    "Müziğin başında",
+    "Köşede kediyle"
+   ]
+  },
+  {
+   "q": "Bir günü telefonsuz geçirse?",
+   "options": [
+    "Rahatlar",
+    "Delirir",
+    "Uyur",
+    "Fark etmez"
+   ]
+  },
+  {
+   "q": "Hangi işte en kötü olurdu?",
+   "options": [
+    "Sabah programı sunucusu",
+    "Muhasebeci",
+    "Cankurtaran",
+    "Aşçı"
+   ]
+  },
+  {
+   "q": "Para vermeseler de ne yapardı?",
+   "options": [
+    "Gezmek",
+    "Oyun oynamak",
+    "Yemek yapmak",
+    "Uyumak"
+   ]
+  },
+  {
+   "q": "Yanlış mesajı yanlış kişiye atsa?",
+   "options": [
+    "“Hacklendim” der",
+    "Hemen siler",
+    "Üstüne yatar",
+    "Ülkeyi terk eder"
+   ]
+  },
+  {
+   "q": "Hediye beğenmezse ne yapar?",
+   "options": [
+    "Belli eder",
+    "Çok beğenmiş gibi yapar",
+    "Başkasına hediye eder",
+    "Değiştirmeye gider"
+   ]
+  },
+  {
+   "q": "Yemek yaparken hali nasıl?",
+   "options": [
+    "Şef gibi",
+    "Tarifsiz yapamaz",
+    "Makarna uzmanı",
+    "Sipariş verir"
+   ]
+  },
+  {
+   "q": "Tartışmada ne yapar?",
+   "options": [
+    "Haklı çıkana kadar bırakmaz",
+    "Hemen özür diler",
+    "Konuyu şakaya vurur",
+    "Sessizce uzaklaşır"
+   ]
+  },
+  {
+   "q": "Bir zaman makinesi bulsa?",
+   "options": [
+    "Geçmişi düzeltir",
+    "Geleceğe bakar",
+    "Sayısal numaralarını alır",
+    "Dokunmaya korkar"
+   ]
+  },
+  {
+   "q": "Telefonunda en çok ne vardır?",
+   "options": [
+    "Selfie",
+    "Ekran görüntüsü",
+    "Yemek fotoğrafı",
+    "Okunmamış bildirim"
+   ]
+  },
+  {
+   "q": "Hafta sonu planı iptal olunca?",
+   "options": [
+    "Sevinir",
+    "Üzülür",
+    "Yeni plan kurar",
+    "Zaten unutmuştu"
+   ]
+  },
+  {
+   "q": "Lunaparkta ilk nereye gider?",
+   "options": [
+    "Hız treni",
+    "Çarpışan araba",
+    "Atış standı",
+    "Pamuk şekerci"
+   ]
+  },
+  {
+   "q": "Yol tarifi sorulunca ne yapar?",
+   "options": [
+    "Güvenle yanlış tarif eder",
+    "Haritayı açar",
+    "“Buralı değilim” der",
+    "Götürüp bırakır"
+   ]
+  },
+  {
+   "q": "Hangi mevsim insanı?",
+   "options": [
+    "Yaz",
+    "Kış",
+    "İlkbahar",
+    "Sonbahar"
+   ]
+  },
+  {
+   "q": "Grup sohbetinde kimdir?",
+   "options": [
+    "Her şeye yazan",
+    "Sadece okuyan",
+    "Sticker atan",
+    "Grubu sessize alan"
+   ]
+  },
+  {
+   "q": "Bir sırrı ne kadar tutar?",
+   "options": [
+    "Sonsuza kadar",
+    "Bir gün",
+    "Bir kişiye söyler",
+    "“Sır” olduğunu unutur"
+   ]
+  },
+  {
+   "q": "Hasta olunca nasıldır?",
+   "options": [
+    "Dünyanın sonu gelmiş gibi",
+    "Hiç belli etmez",
+    "İlgi bekler",
+    "İnternetten teşhis koyar"
+   ]
+  },
+  {
+   "q": "Alışverişte nasıl biridir?",
+   "options": [
+    "Listeye sadık",
+    "Ne görse alır",
+    "Saatlerce bakıp almaz",
+    "İndirim avcısı"
+   ]
+  },
+  {
+   "q": "En dayanamadığı şey hangisi?",
+   "options": [
+    "Geç kalınması",
+    "Ağız şapırdatma",
+    "Yavaş internet",
+    "Sorusuna cevap alamamak"
+   ]
+  },
+  {
+   "q": "Bir yarışma programında ne olur?",
+   "options": [
+    "Birinci",
+    "İlk elenen",
+    "Jüriyle kavga eden",
+    "Seyircinin sevgilisi"
+   ]
+  },
+  {
+   "q": "Dans ederken nasıldır?",
+   "options": [
+    "Pistin yıldızı",
+    "Sağa sola sallanır",
+    "Sadece halayda coşar",
+    "Asla dans etmez"
+   ]
+  },
+  {
+   "q": "Uzun yolda ne yapar?",
+   "options": [
+    "Uyur",
+    "DJ olur",
+    "Sürekli atıştırır",
+    "“Ne zaman varacağız” der"
+   ]
+  },
+  {
+   "q": "Ona bir milyon takipçi gelse ne paylaşır?",
+   "options": [
+    "Komik videolar",
+    "Yemek",
+    "Gezi",
+    "Hesabı kapatır"
+   ]
+  },
+  {
+   "q": "Hangi konuda en inatçıdır?",
+   "options": [
+    "Yemek tercihi",
+    "Yol bilgisi",
+    "Haklılığı",
+    "Uyku saati"
+   ]
+  },
+  {
+   "q": "Gizli yeteneği hangisine yakın?",
+   "options": [
+    "Taklit",
+    "Her yerde uyumak",
+    "Yemek kokusu almak",
+    "Bahane üretmek"
+   ]
+  },
+  {
+   "q": "Beklenmedik bir misafir gelse?",
+   "options": [
+    "Sevinir",
+    "Evde yokmuş gibi yapar",
+    "Hızla ortalığı toplar",
+    "Pijamayla karşılar"
+   ]
+  },
+  {
+   "q": "Film seçerken ne olur?",
+   "options": [
+    "Hemen seçer",
+    "Yarım saat fragman izler",
+    "“Fark etmez” deyip beğenmez",
+    "Film başlayınca uyur"
+   ]
+  },
+  {
+   "q": "Dünyayı bir gün yönetse ilk yasağı ne olur?",
+   "options": [
+    "Pazartesi",
+    "Trafik",
+    "Sabah erken kalkmak",
+    "Sesli konuşan telefonlar"
+   ]
+  },
+  {
+   "q": "Kahve/çay ile arası nasıl?",
+   "options": [
+    "Çaysız yaşayamaz",
+    "Kahve bağımlısı",
+    "İkisi de olur",
+    "İkisini de sevmez"
+   ]
+  },
+  {
+   "q": "Bir hayalet görse ne yapar?",
+   "options": [
+    "Kaçar",
+    "Sohbet eder",
+    "Videoya çeker",
+    "İnanmayıp uyumaya devam eder"
+   ]
+  }
+ ]
 }
