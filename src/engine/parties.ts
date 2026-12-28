@@ -17,7 +17,11 @@ export const PARTY_MAX = 10;
 export function partyStore(kv: KV = localStorage) {
   const read = (key: string): Party | null => {
     try {
-      return JSON.parse(kv.getItem(key) ?? 'null') as Party | null;
+      const party = JSON.parse(kv.getItem(key) ?? 'null') as Party | null;
+      // Tek seviyeli eski kayıt.
+      const state = party?.state as (HostState & { difficulty?: HostState['difficulties'][number] }) | undefined;
+      if (state && !state.difficulties) state.difficulties = [state.difficulty ?? 'soft'];
+      return party;
     } catch {
       return null;
     }
