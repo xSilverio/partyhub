@@ -27,7 +27,7 @@ export interface PublicGame {
 }
 
 export interface Action {
-  command: 'act' | 'duel_respond' | 'duel_pick';
+  command: 'act' | 'duel_respond' | 'duel_pick' | 'ice_respond';
   title: string;
   options: { value: string; label: string; icon?: string }[];
   selected?: string;
@@ -66,7 +66,7 @@ export interface PublicView {
   game: PublicGame | null;
   duels: PublicDuel[];
   /** Aktif Ice Breaker ikilileri; sorular burada yer almaz. */
-  ices: { id: string; a: string; b: string }[];
+  ices: { id: string; a: string; b: string; pending?: boolean }[];
   summary: Summary | null;
   jukebox: { queue: Track[]; current: Track | null; library: string[]; now: NowPlaying | null; spotify: boolean };
   final: PublicFinal | null;
@@ -83,6 +83,8 @@ export interface PrivateView {
   game?: PrivateGame;
   duel?: PrivateGame;
   ice?: { partner: string; question: string; round: number };
+  /** Gelen ya da gönderilip cevap bekleyen Ice Breaker isteği. */
+  iceInvite?: PrivateGame;
   /** Oyuncunun son Spotify araması. */
   search?: SongSearch;
 }
