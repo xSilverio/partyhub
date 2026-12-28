@@ -2,30 +2,36 @@
 import type { KV } from '../net/local';
 
 export const STOCK_SIZE = 5;
-const KEY = 'ph.stock';
+// Eski sürüm düz metin saklıyordu; anahtar adı bu yüzden farklı.
+const KEY = 'ph.stock2';
+
+export interface Stocked {
+  text: string;
+  x: number;
+}
 
 export function stockStore(kv: KV = localStorage) {
-  const all = (): Record<string, string[]> => {
+  const all = (): Record<string, Stocked[]> => {
     try {
-      return JSON.parse(kv.getItem(KEY) ?? '{}') as Record<string, string[]>;
+      return JSON.parse(kv.getItem(KEY) ?? '{}') as Record<string, Stocked[]>;
     } catch {
       return {};
     }
   };
-  const save = (s: Record<string, string[]>) => kv.setItem(KEY, JSON.stringify(s));
+  const save = (s: Record<string, Stocked[]>) => kv.setItem(KEY, JSON.stringify(s));
   return {
     size: (slot: string) => all()[slot]?.length ?? 0,
     peek: (slot: string) => all()[slot] ?? [],
-    pop(slot: string): string | null {
+    pop(slot: string): Stocked | null {
       const s = all();
       const item = s[slot]?.shift() ?? null;
       if (item !== null) save(s);
       return item;
     },
-    push(slot: string, items: string[]): void {
+    push(slot: string, items: Stocked[]): void {
       const s = all();
       const list = s[slot] ?? [];
-      for (const item of items) if (!list.includes(item) && list.length < STOCK_SIZE) list.push(item);
+      for (const item of items) if (!list.some((q) => q.text === item.text) && list.length < STOCK_SIZE) list.push(item);
       s[slot] = list;
       save(s);
     },
