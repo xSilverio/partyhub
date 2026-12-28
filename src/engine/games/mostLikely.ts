@@ -49,6 +49,7 @@ export const mostLikely: GameModule<Data> = {
     }
     return true;
   },
+  auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
     delete data.votes[id];
     for (const [voter, target] of Object.entries(data.votes)) if (target === id) delete data.votes[voter];

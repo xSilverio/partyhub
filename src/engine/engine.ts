@@ -12,6 +12,10 @@ export interface GameModule<D = any> {
   /** 'next' komutu; false dönerse oyun biter. Yetki kontrolü modüldedir. */
   next(ctx: Ctx, data: D, playerId: string): Promise<boolean>;
   tick?(ctx: Ctx, data: D): void | Promise<void>;
+  /** Bu aşama süre dolunca 'next' ile kendiliğinden geçilsin mi. */
+  auto?(data: D): boolean;
+  /** Süre durdurulduğunda modülün kendi sayaçlarını öteler. */
+  delay?(data: D, ms: number): void;
   gone?(ctx: Ctx, data: D, playerId: string): void;
   pub(state: HostState, data: D): Omit<PublicGame, 'id' | 'round'>;
   priv(state: HostState, data: D, playerId: string): PrivateGame;
@@ -25,6 +29,9 @@ export interface Extension {
   pub?(state: HostState, view: PublicView): void;
   priv?(state: HostState, playerId: string, view: PrivateView): void;
 }
+
+/** Herkes cevapladıktan sonra sonuç ekranının açık kaldığı süre. */
+export const AUTO_NEXT_MS = 10000;
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
@@ -45,6 +52,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     const game = state.game;
     if (!game) return;
     state.game = null;
+    state.pausedAt = null;
     log(ctx, 'game_end', `${GAME_NAMES[game.id]} bitti.`);
     state.summary = {
       seq: ++state.seq,
@@ -55,7 +63,26 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     };
   }
 
+  /** Sonuç ekranına girildiyse geri sayımı başlatır, çıkıldıysa siler. */
+  function arm(ctx: Ctx) {
+    const game = ctx.state.game;
+    if (!game) return;
+    if (modules[game.id]?.auto?.(game.data)) game.autoAt ??= ctx.now + AUTO_NEXT_MS;
+    else delete game.autoAt;
+  }
+
+  async function advance(ctx: Ctx, playerId: string) {
+    const game = ctx.state.game!;
+    delete game.autoAt;
+    if (!(await modules[game.id]!.next(ctx, game.data, playerId))) endGame(ctx);
+  }
+
   async function apply(ctx: Ctx, cmd: Command): Promise<void> {
+    await run(ctx, cmd);
+    arm(ctx);
+  }
+
+  async function run(ctx: Ctx, cmd: Command): Promise<void> {
     const { state } = ctx;
     const id = cmd.playerId;
     const value = text(cmd.payload.value, 200);
@@ -117,6 +144,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         if (!mod || state.game || state.final) return;
         if (!isGm(state, id)) return;
         state.summary = null;
+        state.pausedAt = null;
         const game = { id: value as GameId, round: 1, data: null as unknown, gained: {} };
         state.game = game;
         game.data = await mod.start(ctx);
@@ -129,20 +157,34 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
       case 'act':
         if (state.game && id !== HOST_ID) await modules[state.game.id]?.act(ctx, state.game.data, id, value);
         return;
-      case 'next': {
-        const game = state.game;
-        if (!game) return;
-        if (!(await modules[game.id]!.next(ctx, game.data, id))) endGame(ctx);
+      case 'next':
+        if (state.game) await advance(ctx, id);
         return;
-      }
+      case 'toggle_pause':
+        if (isGm(state, id) && state.game) state.pausedAt = state.pausedAt ? null : ctx.now;
+        return;
       default:
         for (const e of extensions) if (await e.command?.(ctx, cmd)) return;
     }
   }
 
   async function tick(ctx: Ctx): Promise<void> {
-    const game = ctx.state.game;
-    if (game) await modules[game.id]?.tick?.(ctx, game.data);
+    const { state } = ctx;
+    const game = state.game;
+    const mod = game ? modules[game.id] : undefined;
+    if (game && mod) {
+      if (state.pausedAt) {
+        // Durdurulmuşken sayaçlar geçen süre kadar ileri kayar; kalan süre sabit kalır.
+        const ms = ctx.now - state.pausedAt;
+        state.pausedAt = ctx.now;
+        if (game.autoAt) game.autoAt += ms;
+        mod.delay?.(game.data, ms);
+      } else {
+        await mod.tick?.(ctx, game.data);
+        if (game.autoAt && ctx.now >= game.autoAt) await advance(ctx, HOST_ID);
+      }
+      arm(ctx);
+    }
     for (const e of extensions) await e.tick?.(ctx);
   }
 
@@ -150,7 +192,15 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     const pub = basePublic(state, presence, OFFLINE_AFTER_MS);
     const game = state.game;
     const mod = game ? modules[game.id] : undefined;
-    if (game && mod) pub.game = { id: game.id, round: game.round, ...mod.pub(state, game.data) };
+    if (game && mod) {
+      pub.game = { id: game.id, round: game.round, ...mod.pub(state, game.data) };
+      if (game.autoAt) Object.assign(pub.game, { deadline: game.autoAt, auto: true });
+      if (state.pausedAt) {
+        pub.game.paused = true;
+        if (pub.game.deadline) pub.game.left = Math.max(0, Math.ceil((pub.game.deadline - state.pausedAt) / 1000));
+        delete pub.game.deadline;
+      }
+    }
     extensions.forEach((e) => e.pub?.(state, pub));
 
     const privates: Record<string, PrivateView> = {};

@@ -47,6 +47,7 @@ export const nhie: GameModule<Data> = {
     }
     return true;
   },
+  auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
     delete data.answers[id];
     if (data.phase === 'answer' && allAnswered(ctx, data)) reveal(ctx, data);

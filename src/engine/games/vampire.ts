@@ -203,6 +203,9 @@ export const vampire: GameModule<VampireData> = {
   tick(ctx, d) {
     if (d.phase !== 'end' && ctx.now >= d.deadline) advance(ctx, d);
   },
+  delay(d, ms) {
+    if (d.deadline) d.deadline += ms;
+  },
   gone(ctx, d, id) {
     if (!d.alive.includes(id) || d.phase === 'end') return;
     kill(d, id);

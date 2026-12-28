@@ -119,6 +119,7 @@ export const whoWrote: GameModule<Data> = {
     }
     return true;
   },
+  auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
     delete data.guesses[id];
     if (data.phase === 'write') {

@@ -75,10 +75,15 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           <h3 class="menu-head">GM</h3>
           {/* İleri götüren düğme sağda, bitiren solda. */}
           {pub.game ? (
-            <div class="grid">
-              <button onClick={() => send('end_game')}>Oyunu bitir</button>
-              <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
-            </div>
+            <>
+              <button class={pub.game.paused ? 'on' : ''} onClick={() => send('toggle_pause')}>
+                {pub.game.paused ? '▶ Süreyi sürdür' : '⏸ Süreyi durdur'}
+              </button>
+              <div class="grid">
+                <button onClick={() => send('end_game')}>Oyunu bitir</button>
+                <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
+              </div>
+            </>
           ) : pub.final ? (
             <div class="grid">
               <button onClick={() => send('new_party')}>Yeni parti</button>

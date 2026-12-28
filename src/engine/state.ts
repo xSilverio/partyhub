@@ -8,6 +8,8 @@ export interface GameState {
   data: any;
   /** Bu oyun oturumunda kazanılan puanlar. */
   gained: Record<string, number>;
+  /** Sonuç ekranından kendiliğinden geçileceği an. */
+  autoAt?: number;
 }
 
 export interface Summary {
@@ -103,6 +105,8 @@ export interface HostState {
   final: FinalState | null;
   jukebox: JukeboxState;
   notice: string | null;
+  /** GM süreyi durdurduysa sayaçların en son ötelendiği an. */
+  pausedAt?: number | null;
 }
 
 export function newState(code: string): HostState {

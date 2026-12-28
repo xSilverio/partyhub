@@ -53,7 +53,7 @@ export function Stage({ view }: { view: PublicView }) {
     <div class="stage-inner">
       <div class="muted">{GAME_NAMES[g.id]} · Tur {g.round}</div>
       {g.title && <h1>{g.title}</h1>}
-      <Countdown deadline={g.deadline} />
+      <Countdown {...g} />
       {g.prompt && <p class="prompt">{g.prompt}</p>}
       {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
       {g.choices && (

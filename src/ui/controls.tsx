@@ -131,7 +131,7 @@ export function Central({ pub, me, send }: ControlProps) {
       <div class="stack">
         <div class="muted">{GAME_NAMES[g.id]}</div>
         {g.title && <h2>{g.title}</h2>}
-        <Countdown deadline={g.deadline} />
+        <Countdown {...g} />
         {me.game?.role && <RoleCard role={me.game.role} />}
         {g.prompt && <p class="prompt">{g.prompt}</p>}
         {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}

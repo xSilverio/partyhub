@@ -123,6 +123,7 @@ export const know: GameModule<Data> = {
     else goTo(ctx, data, data.at + 1);
     return true;
   },
+  auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
     delete data.answers[id];
     if (data.phase !== 'ask') return;

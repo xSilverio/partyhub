@@ -24,6 +24,11 @@ export interface PublicGame {
   progress?: { done: number; total: number };
   reveal?: Reveal;
   deadline?: number;
+  /** Süre dolunca kendiliğinden sıradakine geçilir. */
+  auto?: boolean;
+  paused?: boolean;
+  /** Durdurulmuşken kalan saniye. */
+  left?: number;
   alive?: string[];
 }
 

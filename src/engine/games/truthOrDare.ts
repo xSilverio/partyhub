@@ -94,6 +94,7 @@ export const truthOrDare: GameModule<Data> = {
     ctx.state.game!.round++;
     return true;
   },
+  auto: (data) => data.phase === 'result',
   gone(ctx, data, id) {
     if (id === data.activeId) Object.assign(data, turnAfter(ctx, data.activeJoined));
     else if (data.phase === 'perform' && id === data.partnerId) askPartner(ctx, data);
