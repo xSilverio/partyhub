@@ -1,4 +1,4 @@
-import { DIFFICULTIES, GAME_NAMES, THEMES, type Command, type Difficulty, type GameId, type ThemeId } from '../types';
+import { DIFFICULTIES, GAME_NAMES, THEMES, MAX_PLAYERS, type Command, type Difficulty, type GameId, type ThemeId } from '../types';
 import { OFFLINE_AFTER_MS } from '../net/transport';
 import { activePlayers, HOST_ID, isGm, log, nameOf } from './helpers';
 import type { Ctx, HostState } from './state';
@@ -65,9 +65,15 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
       const name = text(cmd.payload.name, 20);
       // Aynı token ile dönüş (rejoin) mevcut oyuncuyu korur.
       if (!name || state.players[id]) return;
-      state.players[id] = { id, name, status: 'active', joinedAt: ctx.now, score: 0, breakdown: {} };
+      const others = activePlayers(state);
+      if (others.length >= MAX_PLAYERS) return;
+      // Seçim listelerinde karışmasın diye aktif oyuncu adları benzersizdir.
+      const taken = new Set(others.map((p) => p.name.toLocaleLowerCase('tr')));
+      let unique = name;
+      for (let n = 2; taken.has(unique.toLocaleLowerCase('tr')); n++) unique = `${name} ${n}`;
+      state.players[id] = { id, name: unique, status: 'active', joinedAt: ctx.now, score: 0, breakdown: {} };
       state.gmId ??= id;
-      log(ctx, 'join', `${name} partiye katıldı.`);
+      log(ctx, 'join', `${unique} partiye katıldı.`);
       return;
     }
     if (id !== HOST_ID && state.players[id]?.status !== 'active') return;
@@ -86,7 +92,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         if (isGm(state, id) && DIFFICULTIES.includes(value as Difficulty)) state.difficulty = value as Difficulty;
         return;
       case 'start_game': {
-        const mod = modules[value as GameId];
+        const mod = Object.hasOwn(modules, value) ? modules[value as GameId] : undefined;
         if (!mod || state.game || state.final) return;
         if (!mod.anyoneStarts && !isGm(state, id)) return;
         if (activePlayers(state).length < mod.minPlayers) {
