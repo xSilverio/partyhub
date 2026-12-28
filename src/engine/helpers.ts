@@ -1,6 +1,6 @@
 import { perkBonus } from '../perks';
 import { award, levelMultiplier, points } from '../score';
-import type { Player, ScoreKey } from '../types';
+import type { Player, ScoreKey, Stat } from '../types';
 import type { Ctx, HostState } from './state';
 
 /** TV'deki host arayüzünden gelen komutların kimliği (GM yetkili). */
@@ -15,6 +15,11 @@ export const nameOf = (s: HostState, id: string) => s.players[id]?.name ?? '?';
 
 export function log(ctx: Ctx, type: string, text: string, highlight = false): void {
   ctx.state.timeline.push({ at: ctx.now, type, text, ...(highlight ? { highlight } : {}) });
+}
+
+export function bump(ctx: Ctx, id: string, stat: Stat, by = 1): void {
+  const player = ctx.state.players[id];
+  if (player && by > 0) (player.stats ??= {})[stat] = (player.stats[stat] ?? 0) + by;
 }
 
 /** Çarpanlı puan verir ve oyun oturumu toplamına işler. `multiplier` sorunun kendi çarpanıdır. */

@@ -17,6 +17,7 @@ const MOTIFS: Record<BgGame, [IconName, IconName]> = {
   know: ['bubble', 'heart'],
   duel: ['swords', 'star'],
   lookalike: ['crown', 'star'],
+  whowrote: ['bubble', 'star'],
   final: ['trophy', 'star'],
 };
 

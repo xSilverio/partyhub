@@ -46,7 +46,7 @@ describe('final', () => {
     expect(f.timeline.some((e) => e.highlight)).toBe(true);
     expect(f.podium[0]).toEqual({ name: 'a', score: 10 });
     for (let i = 0; i < 5; i++) await p.send('a', 'final_next');
-    expect(p.views().pub.final!.step).toBe(3);
+    expect(p.views().pub.final!.step).toBe(4);
     await p.send('a', 'new_party');
     expect(p.state.players.a!.score).toBe(0);
     expect(p.views().pub.final).toBeNull();

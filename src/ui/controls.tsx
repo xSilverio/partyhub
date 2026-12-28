@@ -2,6 +2,7 @@
 import { EmojiIcon } from './scenes/PixelIcon';
 import { useState } from 'preact/hooks';
 import type { PrivateGame, PrivateView, PublicView } from '../engine/views';
+import { FINAL_STEPS } from '../engine/final';
 import { GAME_NAMES } from '../types';
 import { Avatar } from './avatar';
 import { Countdown } from './countdown';
@@ -20,6 +21,21 @@ export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlPr
       {a && (
         <div class="col">
           <b>{a.title}</b>
+          {a.input && (
+            <form
+              class="col"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const field = e.currentTarget.elements.namedItem('answer') as HTMLInputElement;
+                if (field.value.trim()) send(a.command, field.value);
+                field.value = '';
+                field.blur();
+              }}
+            >
+              <input name="answer" autocomplete="off" maxLength={a.input.max} placeholder={a.input.placeholder} />
+              <button class="primary">Gönder ✔</button>
+            </form>
+          )}
           <div class={a.options.length > 1 ? 'grid' : 'col'}>
             {a.options.map((o) => (
               <button
@@ -73,6 +89,23 @@ function IceCard({ me, send }: Pick<ControlProps, 'me' | 'send'>) {
   );
 }
 
+/** GM'in yan menüyü açmadan oyunu ilerletmesi için. Süresi sabit aşamalarda görünmez. */
+function GmNext({ pub, me, send }: ControlProps) {
+  const g = pub.game;
+  if (!me.isGm) return null;
+  if (!g) {
+    if (!pub.final || pub.final.step >= FINAL_STEPS - 1) return null;
+    return <button class="primary" onClick={() => send('final_next')}>Final: sonraki ▶</button>;
+  }
+  if (g.id === 'vampire' && (g.phase === 'night' || g.phase === 'verdict')) return null;
+  // Sırası biten oyuncunun kendi düğmesi zaten var.
+  if (g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id) return null;
+  const ends =
+    (g.id === 'vampire' && g.phase === 'end') || (g.id === 'know' && g.phase === 'result') || (g.id === 'lookalike' && g.phase === 'reveal');
+  const label = ends ? 'Oyunu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : 'GM: sonraki ▶';
+  return <button onClick={() => send('next')}>{label}</button>;
+}
+
 // Bilgi ortada (.stack), o an basılacak düğmeler altta, başparmağın yanında (.dock).
 export function Central({ pub, me, send }: ControlProps) {
   const g = pub.game;
@@ -88,6 +121,7 @@ export function Central({ pub, me, send }: ControlProps) {
         <div class="dock">
           {invite}
           <IceCard me={me} send={send} />
+          <GmNext pub={pub} me={me} send={send} />
         </div>
       </>
     );
@@ -115,6 +149,7 @@ export function Central({ pub, me, send }: ControlProps) {
         )}
         {invite}
         <IceCard me={me} send={send} />
+        <GmNext pub={pub} me={me} send={send} />
       </div>
     </>
   );

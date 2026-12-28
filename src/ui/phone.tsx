@@ -12,6 +12,7 @@ import { JukeboxDrawer } from './jukebox';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
 import { PERKS } from '../perks';
+import { useWakeLock } from './wake';
 
 export function Phone(props: { transport: Transport<PublicView, PrivateView>; room: string; slot: string }) {
   const client = usePhoneClient(props.transport, props.slot);
@@ -20,6 +21,15 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   const [name, setName] = useState(session?.name ?? '');
   const [popup, setPopup] = useState<'duel' | 'invite' | 'leave' | 'summary' | null>(null);
   const [drawer, setDrawer] = useState(false);
+  useWakeLock();
+  // Sıra gelince telefon titrer. Bilgi görenler de titrer: sessiz kalan telefon rol ya da cevap ele vermesin.
+  const turn =
+    me?.game?.action || me?.game?.info || me?.duel?.action || me?.iceInvite?.action
+      ? [pub?.game?.id, pub?.game?.round, pub?.game?.phase, pub?.game?.title, me?.duel?.action?.title, me?.iceInvite?.action?.title].join('|')
+      : '';
+  useEffect(() => {
+    if (turn) navigator.vibrate?.(180);
+  }, [turn]);
   // Karakter ekranı: ilk girişte kendiliğinden, sonra lobideki düğmeyle açılır.
   const [editing, setEditing] = useState<boolean | null>(null);
 

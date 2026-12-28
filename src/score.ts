@@ -16,6 +16,7 @@ export const BASE_POINTS: Record<ScoreKey, number> = {
   duel: 10,
   know: 10,
   lookalike: 10,
+  whowrote: 10,
 };
 
 /** En yakın kademe. */

@@ -5,9 +5,9 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 export const THEMES = ['neon', 'christmas', 'halloween', 'obsidian'] as const;
 export type ThemeId = (typeof THEMES)[number];
 
-export type GameId = 'ice_breaker' | 'nhie' | 'truth_or_dare' | 'most_likely' | 'vampire' | 'know' | 'lookalike';
+export type GameId = 'ice_breaker' | 'nhie' | 'truth_or_dare' | 'most_likely' | 'vampire' | 'know' | 'lookalike' | 'whowrote';
 export type ScoreKey = GameId | 'duel';
-export type QuestionGame = Exclude<GameId, 'vampire' | 'know' | 'lookalike'>;
+export type QuestionGame = Exclude<GameId, 'vampire' | 'know' | 'lookalike' | 'whowrote'>;
 export type TodKind = 'truth' | 'dare';
 
 export interface Question {
@@ -23,6 +23,8 @@ export interface Question {
 
 import type { PerkId } from './perks';
 
+export type Stat = 'confessed' | 'dared' | 'dueled' | 'voted' | 'guessed' | 'mystery';
+
 export const MAX_PLAYERS = 16;
 
 export type PlayerStatus = 'active' | 'left' | 'kicked';
@@ -35,6 +37,8 @@ export interface Player {
   /** Karakter kodu (bkz. avatar.ts). */
   avatar?: string;
   perk?: PerkId;
+  /** Gece ödülleri için sayaçlar. */
+  stats?: Partial<Record<Stat, number>>;
   score: number;
   breakdown: Partial<Record<ScoreKey, number>>;
 }
@@ -63,6 +67,7 @@ export const GAME_NAMES: Record<ScoreKey, string> = {
   duel: '1v1',
   know: 'Beni Tanıyor musun?',
   lookalike: 'Kim Kendine Benziyor?',
+  whowrote: 'Kim Yazdı?',
 };
 
 export const DIFFICULTY_NAMES: Record<Difficulty, string> = {

@@ -1,12 +1,13 @@
 // Final: oyun kırılımları -> 1v1 -> Gemini işaretli tam Timeline -> Podyum.
+import { awards } from './awards';
 import { activePlayers, isGm } from './helpers';
 import type { Extension } from './engine';
 import type { HostState } from './state';
 import type { ScoreKey, TimelineEvent } from '../types';
 import type { PublicFinal } from './views';
 
-export const FINAL_STEPS = 4;
-const GROUP: ScoreKey[] = ['know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'lookalike'];
+export const FINAL_STEPS = 5;
+const GROUP: ScoreKey[] = ['know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'lookalike', 'whowrote'];
 const TIMELINE_MAX = 300;
 
 /** AI yoksa: oyun sırasında işaretlenmiş anlar. */
@@ -25,6 +26,7 @@ function build(state: HostState): PublicFinal {
     ai: state.final!.ai,
     breakdowns: GROUP.map((game) => ({ game, rows: rows(game) })).filter((b) => b.rows.length),
     duels: rows('duel'),
+    awards: awards(players),
     timeline: state.timeline.slice(-TIMELINE_MAX).map((e, i) => ({ at: e.at, type: e.type, text: e.text, highlight: marked.has(i) })),
     podium: activePlayers(state)
       .map((p) => ({ name: p.name, score: p.score }))
@@ -56,7 +58,7 @@ export const finalExtension: Extension = {
       state.final.step = Math.min(FINAL_STEPS - 1, state.final.step + 1);
     } else if (cmd.type === 'new_party' && state.final) {
       Object.assign(state, { final: null, game: null, summary: null, duels: [], timeline: [] });
-      for (const p of Object.values(state.players)) Object.assign(p, { score: 0, breakdown: {} });
+      for (const p of Object.values(state.players)) Object.assign(p, { score: 0, breakdown: {}, stats: {} });
     }
     return true;
   },

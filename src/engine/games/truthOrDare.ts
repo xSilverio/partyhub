@@ -1,7 +1,7 @@
 import type { Question, TodKind } from '../../types';
 import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
-import { activePlayers, give, isGm, log, nameOf } from '../helpers';
+import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 interface Data {
@@ -41,6 +41,7 @@ function finish(ctx: Ctx, data: Data, done: boolean) {
   data.done = done;
   if (done) {
     give(ctx, data.activeId, 'truth_or_dare', data.q?.x);
+    if (data.kind === 'dare') bump(ctx, data.activeId, 'dared');
     if (data.partnerId) give(ctx, data.partnerId, 'truth_or_dare', (data.q?.x ?? 1) * PARTNER_SHARE, true);
   }
   const what = data.kind === 'truth' ? 'Doğruluk' : 'Cesaret';

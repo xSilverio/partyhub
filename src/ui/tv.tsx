@@ -8,6 +8,7 @@ import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { useAutoScroll } from './auto-scroll';
+import { useWakeLock } from './wake';
 import { Avatar } from './avatar';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
@@ -26,6 +27,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   const [hasKey, setHasKey] = useState(false);
   const [error, setError] = useState('');
   const scroller = useAutoScroll<HTMLDivElement>();
+  useWakeLock();
 
   useEffect(() => {
     let last = '';

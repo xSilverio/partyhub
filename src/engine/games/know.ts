@@ -2,7 +2,7 @@
 import type { KnowQuestion } from '../../questions/know';
 import { BASE_LIBRARY } from '../../questions/library';
 import type { GameModule } from '../engine';
-import { activePlayers, give, isGm, log, nameOf } from '../helpers';
+import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 export const PER_PLAYER = 3;
@@ -35,7 +35,8 @@ function reveal(ctx: Ctx, data: Data) {
     if (answer === truth) {
       s.hit++;
       give(ctx, id, 'know');
-    }
+      bump(ctx, id, 'guessed');
+    } else bump(ctx, subject, 'mystery');
   }
 }
 

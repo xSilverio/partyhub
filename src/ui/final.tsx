@@ -34,6 +34,24 @@ export function FinalStage({ final }: { final: PublicFinal }) {
       </div>
     );
   }
+  if (final.step === 3) {
+    return (
+      <div class="stage-inner">
+        <h1>🎖️ Gece Ödülleri</h1>
+        <div class="reveal">
+          {final.awards.map((a, i) => (
+            <div key={a.title} class="card reveal-line" style={{ animationDelay: `${i * 0.5}s` }}>
+              <div class="medal">{a.icon}</div>
+              <b>{a.title}</b>
+              <div>{a.names.join(', ')}</div>
+              <div class="muted">{a.detail}</div>
+            </div>
+          ))}
+        </div>
+        {!final.awards.length && <p class="muted">Bu gece ödül çıkmadı.</p>}
+      </div>
+    );
+  }
   if (final.step === 2) {
     return (
       <div class="stage-inner">

@@ -10,10 +10,12 @@ import { mostLikely } from './mostLikely';
 import { nhie } from './nhie';
 import { truthOrDare } from './truthOrDare';
 import { vampire } from './vampire';
+import { whoWrote } from './whoWrote';
 
 export const MODULES: Partial<Record<GameId, GameModule>> = {
   know,
   lookalike,
+  whowrote: whoWrote,
   nhie,
   truth_or_dare: truthOrDare,
   most_likely: mostLikely,

@@ -18,7 +18,7 @@ export function GameIntro({ view }: { view: PublicView }) {
   useEffect(preloadSounds, []);
   const [playing, setPlaying] = useState<{ game: SceneKey; theme: ThemeId; run: number } | null>(null);
   // Her oyunun giriş sahnesi yok.
-  const play = (next: ScoreKey) => next !== 'lookalike' && introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
+  const play = (next: ScoreKey) => next !== 'lookalike' && next !== 'whowrote' && introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
 
   useEffect(() => {
     if (game === previous.current) return;

@@ -31,6 +31,8 @@ export interface Action {
   command: 'act' | 'duel_respond' | 'duel_pick' | 'ice_respond';
   title: string;
   options: { value: string; label: string; icon?: string; avatar?: string }[];
+  /** Seçenek yerine yazıyla cevap. */
+  input?: { placeholder: string; max: number };
   selected?: string;
 }
 
@@ -54,6 +56,7 @@ export interface PublicFinal {
   ai: boolean;
   breakdowns: { game: ScoreKey; rows: { name: string; points: number }[] }[];
   duels: { name: string; points: number }[];
+  awards: { icon: string; title: string; names: string[]; detail: string }[];
   timeline: TimelineEvent[];
   podium: { name: string; score: number }[];
 }

@@ -1,7 +1,7 @@
 // 1v1: taş-kağıt-makas. Grup oyunlarından bağımsız yürür.
 import { randomToken } from '../net/ids';
 import type { Extension } from './engine';
-import { give, log, nameOf } from './helpers';
+import { bump, give, log, nameOf } from './helpers';
 import type { Ctx, Duel } from './state';
 
 const TIMEOUT_MS = 60000;
@@ -21,7 +21,10 @@ function resolve(ctx: Ctx, d: Duel) {
   d.status = 'done';
   d.at = ctx.now;
   d.winnerId = a === b ? null : BEATS[a] === b ? d.a : d.b;
-  if (d.winnerId) give(ctx, d.winnerId, 'duel');
+  if (d.winnerId) {
+    give(ctx, d.winnerId, 'duel');
+    bump(ctx, d.winnerId, 'dueled');
+  }
   const names = `${nameOf(ctx.state, d.a)} vs ${nameOf(ctx.state, d.b)}`;
   log(ctx, 'duel', `1v1 ${names}: ${d.winnerId ? `${nameOf(ctx.state, d.winnerId)} kazandı` : 'berabere'}.`, !!d.winnerId);
 }
