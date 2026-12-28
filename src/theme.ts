@@ -10,3 +10,8 @@ export const THEME_NAMES: Record<ThemeId, string> = {
 export function applyTheme(theme: ThemeId): void {
   if (THEMES.includes(theme)) document.documentElement.dataset.theme = theme;
 }
+
+export function currentTheme(): ThemeId {
+  const theme = document.documentElement.dataset.theme as ThemeId;
+  return THEMES.includes(theme) ? theme : 'neon';
+}
