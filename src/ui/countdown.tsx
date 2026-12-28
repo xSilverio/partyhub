@@ -10,5 +10,5 @@ export function Countdown({ deadline, auto, paused, left }: { deadline?: number;
   if (!deadline) return null;
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
   // Otomatik geçiş sayacı küçük durur; asıl sonuç ekranda öne çıksın.
-  return auto ? <div class="muted">Sıradaki: {seconds} sn</div> : <div class="countdown">{seconds}</div>;
+  return auto ? <div class="muted">Sıradaki: {seconds} sn</div> : <div class={`countdown ${seconds <= 10 && seconds > 0 ? 'urgent' : ''}`}>{seconds}</div>;
 }

@@ -1,16 +1,13 @@
 // TV'de oyun başlarken tam ekran pixel art giriş ve geçiş sahnesi. Tıklayınca atlanır.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PublicView } from '../../engine/views';
-import type { ScoreKey, ThemeId } from '../../types';
+import type { ThemeId } from '../../types';
 import type { SceneKey } from './pixel';
 import { PixelStage } from './PixelStage';
 import { preloadSounds } from './sfx';
 
 const KEY = 'ph.intro';
 // Varsayılan açık: TV bir gösteri ekranı; istemeyen Ayarlar'dan kapatır.
-/** Açılış sahnesi olmayan oyunlar. */
-const hasScene = (game: ScoreKey): game is SceneKey => !(['lookalike', 'whowrote', 'taboo', 'wavelength', 'charades'] as ScoreKey[]).includes(game);
-
 export const introEnabled = () => localStorage.getItem(KEY) !== 'off';
 export const setIntroEnabled = (on: boolean) => localStorage.setItem(KEY, on ? 'on' : 'off');
 
@@ -20,8 +17,7 @@ export function GameIntro({ view }: { view: PublicView }) {
   const previous = useRef(game);
   useEffect(preloadSounds, []);
   const [playing, setPlaying] = useState<{ game: SceneKey; theme: ThemeId; run: number } | null>(null);
-  // Her oyunun giriş sahnesi yok.
-  const play = (next: ScoreKey) => hasScene(next) && introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
+  const play = (next: SceneKey) => introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
 
   useEffect(() => {
     if (game === previous.current) return;

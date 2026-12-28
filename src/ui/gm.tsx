@@ -80,13 +80,13 @@ export function SideMenu({ pub, me, send }: ControlProps) {
                 {pub.game.paused ? '▶ Süreyi sürdür' : '⏸ Süreyi durdur'}
               </button>
               <div class="grid">
-                <button onClick={() => send('end_game')}>Oyunu bitir</button>
+                <button onClick={() => confirm('Oyun bitirilsin mi?') && send('end_game')}>Oyunu bitir</button>
                 <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
               </div>
             </>
           ) : pub.final ? (
             <div class="grid">
-              <button onClick={() => send('new_party')}>Yeni parti</button>
+              <button onClick={() => confirm('Skorlar ve olaylar silinip yeni parti başlasın mı?') && send('new_party')}>Yeni parti</button>
               <button class="primary" onClick={() => send('final_next')}>Final: sonraki ▶</button>
             </div>
           ) : (
@@ -96,7 +96,7 @@ export function SideMenu({ pub, me, send }: ControlProps) {
                   <button key={g} onClick={() => (send('start_game', g), setOpen(false))}>{GAME_NAMES[g]}</button>
                 ))}
               </div>
-              <button class="primary" onClick={() => send('final_start')}>Partiyi bitir 🏆</button>
+              <button class="primary" onClick={() => confirm('Parti bitirilip finale geçilsin mi?') && send('final_start')}>Partiyi bitir 🏆</button>
             </>
           )}
           <div class="muted">Tema</div>

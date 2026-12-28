@@ -1,7 +1,7 @@
 // Jukebox kuyruğu: telefonlar ister, TV çalar.
 import type { Extension } from '../engine/engine';
 import { HOST_ID, isGm, log, nameOf } from '../engine/helpers';
-import type { HostState, MusicControl, NowPlaying, Track } from '../engine/state';
+import type { HostState, MusicControl, NowPlaying, SongSearch, Track } from '../engine/state';
 import { randomToken } from '../net/ids';
 import { parseCollection, parseTrack } from './tracks';
 
@@ -24,6 +24,9 @@ function sameMoment(a: NowPlaying, b: NowPlaying): boolean {
   const expected = a.progress + (a.playing ? b.at - a.at : 0);
   return a.title === b.title && a.artist === b.artist && a.playing === b.playing && Math.abs(expected - b.progress) < 2500;
 }
+
+/** Oyuncu başına en son arama. */
+const latest = new Map<string, string>();
 
 export const jukeboxExtension: Extension = {
   async command(ctx, cmd) {
@@ -50,12 +53,17 @@ export const jukeboxExtension: Extension = {
         const q = value.trim().slice(0, 80);
         if (!q || id === HOST_ID) return true;
         const searches = (jb.searches ??= {});
-        try {
-          if (!ctx.searchTracks || !jb.spotify) throw new Error('TV Spotify\'a bağlı değil.');
-          searches[id] = { q, results: await ctx.searchTracks(q) };
-        } catch (e) {
-          searches[id] = { q, results: [], error: (e as Error).message };
+        if (!ctx.searchTracks || !jb.spotify) {
+          searches[id] = { q, results: [], error: 'TV Spotify\'a bağlı değil.' };
+          return true;
         }
+        // Ağ beklenmez; sonuç sonraki turda yayınlanır. Yalnızca en son aramanınki yazılır.
+        latest.set(id, q);
+        const done = (found: Omit<SongSearch, 'q'>) => void (latest.get(id) === q && (searches[id] = { q, ...found }));
+        ctx.searchTracks(q).then(
+          (results) => done({ results }),
+          (e: Error) => done({ results: [], error: e.message }),
+        );
         return true;
       }
       case 'jb_pick': {

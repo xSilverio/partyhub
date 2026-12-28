@@ -7,7 +7,7 @@ export function supabaseTransport<Pub, Priv>(url: string, anonKey: string): Tran
     const headers: Record<string, string> = { apikey: anonKey, 'Content-Type': 'application/json' };
     // Eski JWT anon anahtarı Authorization'da da gönderilir; sb_publishable_ anahtarı gönderilmez.
     if (anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${anonKey}`;
-    const res = await fetch(`${base}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(args) });
+    const res = await fetch(`${base}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(args), signal: AbortSignal.timeout(8000) });
     const text = await res.text();
     if (!res.ok) throw new Error(`supabase ${fn}: ${res.status} ${text}`);
     return (text ? JSON.parse(text) : null) as T;

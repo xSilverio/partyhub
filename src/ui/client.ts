@@ -5,6 +5,8 @@ import { sessionStore, startHeartbeat, type Session } from '../net/session';
 import { poll, type Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
 
+const SEND_FAILED = 'Gönderilemedi, tekrar dokun.';
+
 export function usePhoneClient(transport: Transport<PublicView, PrivateView>, slot: string) {
   const store = useRef(sessionStore(localStorage, slot)).current;
   const [session, setSession] = useState<Session | null>(() => store.load());
@@ -30,8 +32,12 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     let lastJoin = 0;
     let lastPub = '';
     let lastMe = '';
+    // TV ile telefon saati farkı: yalnızca yeni yayınlanan durumdan ölçülür.
+    let skew: number | undefined;
     const stopBeat = startHeartbeat(transport as Transport, code, sessionToken);
     const stopPoll = poll(async () => {
+      // Arka plandaki telefon sunucuyu yormasın; heartbeat sürer.
+      if (document.visibilityState === 'hidden' && lastMe) return;
       let p: PublicView | null;
       let mine: PrivateView | null;
       try {
@@ -64,7 +70,12 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
       // Değişmeyen veriyle yeniden çizme yok.
       const ps = JSON.stringify(p);
       const ms = JSON.stringify(mine);
-      if (ps !== lastPub) setPub(p), (lastPub = ps);
+      if (ps !== lastPub) {
+        if (lastPub && p?.at) skew = Math.min(skew ?? Infinity, Date.now() - p.at);
+        if (p?.game?.deadline && skew !== undefined) p.game.deadline += skew;
+        setPub(p);
+        lastPub = ps;
+      }
       if (ms !== lastMe) setMe(mine), (lastMe = ms);
     }, 900);
     return () => {
@@ -76,7 +87,16 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
 
   const send = useCallback(
     (type: string, value?: string) => {
-      if (session) void transport.send(session.code, session.sessionToken, type, { value }).catch((e) => console.warn(e));
+      if (!session) return;
+      const push = () => transport.send(session.code, session.sessionToken, type, { value });
+      // Zayıf bağlantıda bir kez daha denenir; yine olmazsa oyuncu bilsin.
+      void push()
+        .catch(() => new Promise((r) => setTimeout(r, 800)).then(push))
+        .catch((e) => {
+          console.warn(e);
+          setMessage(SEND_FAILED);
+          setTimeout(() => setMessage((m) => (m === SEND_FAILED ? '' : m)), 4000);
+        });
     },
     [session, transport],
   );

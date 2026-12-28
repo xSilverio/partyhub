@@ -6,12 +6,13 @@ import { GAME_NAMES, type ScoreKey } from '../src/types';
 
 describe('pixel art sahneleri', () => {
   it('her oyunun bir sahnesi ve başlığı var', () => {
-    const keys = (Object.keys(GAME_NAMES) as ScoreKey[]).filter((k) => !['lookalike', 'whowrote', 'taboo', 'wavelength', 'charades'].includes(k)) as SceneKey[];
+    const keys = Object.keys(GAME_NAMES) as SceneKey[];
+    const silent: ScoreKey[] = ['lookalike', 'whowrote', 'taboo', 'wavelength', 'charades'];
     expect(Object.keys(SCENES).sort()).toEqual([...keys].sort());
     for (const key of keys) {
       expect(titleFor(key).join(' ').length).toBeGreaterThan(0);
       expect(SCENES[key].duration).toBeGreaterThan(3);
-      expect(SOUNDS[key]).toMatch(/\.wav/);
+      if (!silent.includes(key)) expect(SOUNDS[key]).toMatch(/\.wav/);
     }
   });
 });

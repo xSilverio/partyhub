@@ -49,11 +49,13 @@ export function startHost(
   const local: Command[] = [];
   let presence: Record<string, number> = {};
   let lastSent = '';
+  let lastSaved = '';
   let stopped = false;
   let timer: ReturnType<typeof setTimeout>;
   let ready = false;
   let busy = false;
   let again = false;
+  let owner = typeof navigator === 'undefined' || !navigator.locks;
 
   const ctx = (): Ctx => ({
     state: saved!.state,
@@ -106,13 +108,14 @@ export function startHost(
     }
     await engine.tick(ctx());
     if (stopped) return; // sıfırlama sırasında eski durum geri yazılmasın
-    parties.save(saved!);
+    const snapshot = JSON.stringify(saved!.state);
+    if (snapshot !== lastSaved) parties.save(saved!), (lastSaved = snapshot);
 
     const { pub, privates } = engine.views(saved!.state, presence);
     onView(pub);
     const next = JSON.stringify([pub, privates]);
     if (next !== lastSent) {
-      await transport.publish(saved!.state.code, saved!.hostToken, pub, privates);
+      await transport.publish(saved!.state.code, saved!.hostToken, { ...pub, at: Date.now() }, privates);
       lastSent = next;
     }
   }
@@ -141,13 +144,34 @@ export function startHost(
     timer = setTimeout(loop, again ? 0 : TICK_MS);
     again = false;
   }
-  void loop();
+  // Aynı parti iki sekmede açılırsa komutlar bölünmesin: biri bekler.
+  let release = () => {};
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  if (!locks) void loop();
+  else {
+    const waiting = setTimeout(() => onStatus('Bu parti başka bir sekmede açık. Orayı kapatınca burada devam eder.'), 1500);
+    void locks.request(`ph-host-${code}`, () => {
+      clearTimeout(waiting);
+      if (stopped) return;
+      // Beklerken öteki sekmenin yazdığı durum alınır.
+      const fresh = parties.get(code);
+      if (fresh) saved = { hostToken: fresh.hostToken, state: fresh.state };
+      owner = true;
+      void loop();
+      return new Promise<void>((done) => (release = done));
+    });
+  }
+  const stop = () => {
+    stopped = true;
+    clearTimeout(timer);
+    release();
+  };
 
   return {
     /** TV arayüzünden GM yetkili komut. */
     command(type: string, value?: string) {
       local.push({ id: randomToken(4), playerId: HOST_ID, type, payload: { value }, at: Date.now() });
-      void loop();
+      if (owner) void loop();
     },
     aiKey,
     provider,
@@ -157,18 +181,14 @@ export function startHost(
      * Bu partiyi siler. Başka parti kalmadıysa anahtar ve stok da silinir ve true döner.
      */
     reset(): boolean {
-      stopped = true;
-      clearTimeout(timer);
+      stop();
       parties.remove(saved!.state.code);
       if (parties.list().length) return false;
       aiKey.clear();
       stockStore().clear();
       return true;
     },
-    stop() {
-      stopped = true;
-      clearTimeout(timer);
-    },
+    stop,
   };
 }
 

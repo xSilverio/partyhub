@@ -26,8 +26,9 @@ interface Data {
 
 function setTurn(ctx: Ctx, data: Data, team: 0 | 1) {
   syncTeams(ctx.state, data.teams);
-  // Takımı boşalmışsa sıra diğerine geçer.
-  const side = data.teams[team].length ? team : team === 0 ? 1 : 0;
+  // Tahmin edecek arkadaşı olmayan (tek kişilik ya da boş) takım, diğeri kalabalıksa atlanır.
+  const other = team === 0 ? 1 : 0;
+  const side = data.teams[team].length < 2 && data.teams[other].length > data.teams[team].length ? other : team;
   const list = data.teams[side];
   Object.assign(data, { turn: side, describer: list[data.turns[side]++ % list.length] ?? '', phase: 'ready', deadline: 0, card: null, hits: [], missed: 0 });
 }

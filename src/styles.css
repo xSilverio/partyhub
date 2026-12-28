@@ -225,3 +225,6 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .react-rain figure { position: absolute; bottom: -90px; margin: 0; display: grid; justify-items: center; font-weight: 700; text-shadow: 2px 2px 0 #000; animation: react-fly 3.2s linear forwards; }
 .react-rain .pixel-icon { width: 56px; height: 56px; }
 @keyframes react-fly { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: 1; transform: translateY(-12vh) scale(1.1); } 75% { opacity: 1; } 100% { transform: translateY(-70vh) scale(1); opacity: 0; } }
+.countdown.urgent { color: #ff4d5e; animation: urgent 1s steps(4) infinite; }
+@keyframes urgent { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .countdown.urgent, .react-rain figure { animation-name: none; } .react-rain { display: none; } }

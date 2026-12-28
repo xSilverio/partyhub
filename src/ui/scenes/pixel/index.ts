@@ -1,5 +1,6 @@
 import type { ScoreKey } from '../../../types';
 import { bottleScene } from './bottle';
+import { cardScene } from './card';
 import { duelScene } from './duel';
 import { iceScene } from './ice';
 import { knowScene } from './know';
@@ -10,8 +11,7 @@ import { vampireScene } from './vampire';
 
 export type { PixelScene } from './types';
 
-/** Giriş sahnesi olan oyunlar. */
-export type SceneKey = Exclude<ScoreKey, 'lookalike' | 'whowrote' | 'taboo' | 'wavelength' | 'charades'>;
+export type SceneKey = ScoreKey;
 
 export const SCENES: Record<SceneKey, PixelScene> = {
   ice_breaker: iceScene,
@@ -21,4 +21,9 @@ export const SCENES: Record<SceneKey, PixelScene> = {
   vampire: vampireScene,
   know: knowScene,
   duel: duelScene,
+  lookalike: cardScene('lookalike', ['crown', 'star']),
+  whowrote: cardScene('whowrote', ['bubble', 'star']),
+  taboo: cardScene('taboo', ['cross', 'bubble']),
+  wavelength: cardScene('wavelength', ['heart', 'star']),
+  charades: cardScene('charades', ['tv', 'star']),
 };

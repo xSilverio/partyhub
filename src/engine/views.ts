@@ -82,6 +82,8 @@ export interface PublicView {
   final: PublicFinal | null;
   notice: string | null;
   reactions: ReactionEvent[];
+  /** Yayınlandığı anda TV saati. */
+  at?: number;
 }
 
 export interface PrivateView {

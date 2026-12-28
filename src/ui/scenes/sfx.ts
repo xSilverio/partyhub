@@ -8,7 +8,8 @@ import nhie from './audio/nhie.wav';
 import truthOrDare from './audio/truth_or_dare.wav';
 import vampire from './audio/vampire.wav';
 
-export const SOUNDS: Record<ScoreKey, string> = {
+/** Ortak kart sahnesini kullanan oyunların sesi yoktur. */
+export const SOUNDS: Partial<Record<ScoreKey, string>> = {
   ice_breaker: iceBreaker, truth_or_dare: truthOrDare, nhie, most_likely: mostLikely, vampire, know, duel,
 };
 
@@ -39,7 +40,7 @@ if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => 
 function load(ctx: AudioContext, game: ScoreKey) {
   let buffer = loaded.get(game);
   if (!buffer) {
-    buffer = fetch(SOUNDS[game])
+    buffer = fetch(SOUNDS[game]!)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((bytes) => ctx.decodeAudioData(bytes))
       // Yüklenemezse sahne sessiz oynar; sonraki sefer yeniden denenir.
@@ -90,7 +91,7 @@ export function previewVolume() {
 
 /** Sahnenin sesini çalar; geç yüklenirse görüntüye yetişecek yerden başlar. Dönen işlev susturur. */
 export function playSound(game: ScoreKey): () => void {
-  const ctx = volume() ? context() : undefined;
+  const ctx = volume() && SOUNDS[game] ? context() : undefined;
   if (!ctx) return () => {};
   void ctx.resume().catch(() => {});
   // Ses hâlâ kilitliyse çalma: kilit açılınca sonradan patlamasın.
