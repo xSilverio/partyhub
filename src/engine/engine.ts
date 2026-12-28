@@ -86,9 +86,13 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
       case 'set_theme':
         if (isGm(state, id) && THEMES.includes(value as ThemeId)) state.theme = value as ThemeId;
         return;
-      case 'set_difficulty':
-        if (isGm(state, id) && DIFFICULTIES.includes(value as Difficulty)) state.difficulty = value as Difficulty;
+      case 'toggle_difficulty': {
+        if (!isGm(state, id) || !DIFFICULTIES.includes(value as Difficulty)) return;
+        const next = DIFFICULTIES.filter((d) => state.difficulties.includes(d) !== (d === value));
+        // En az bir seviye seçili kalır.
+        if (next.length) state.difficulties = next;
         return;
+      }
       case 'start_game': {
         const mod = Object.hasOwn(modules, value) ? modules[value as GameId] : undefined;
         if (!mod || state.game || state.final) return;
