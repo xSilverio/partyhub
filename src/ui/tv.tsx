@@ -1,0 +1,98 @@
+// TV kabuğu: 2/3 ana sahne + 1/3 durum sütunu (Bilgisayar/Tablet seçici).
+import QRCode from 'qrcode';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { startHost, type Host } from '../engine/host';
+import type { Transport } from '../net/transport';
+import type { PrivateView, PublicView } from '../engine/views';
+import { applyTheme, THEME_NAMES } from '../theme';
+import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
+import { Stage } from './stage';
+import { TvExtras } from './tv-extras';
+
+type Device = 'computer' | 'tablet';
+
+export function Tv({ transport, slot }: { transport: Transport<PublicView, PrivateView>; slot: string }) {
+  const host = useRef<Host | null>(null);
+  const [view, setView] = useState<PublicView | null>(null);
+  const [device, setDevice] = useState<Device>(() => (localStorage.getItem('ph.device') as Device) ?? 'computer');
+  const [qr, setQr] = useState('');
+  const [hasKey, setHasKey] = useState(false);
+
+  useEffect(() => {
+    let last = '';
+    const h = startHost(transport, (v) => {
+      const s = JSON.stringify(v);
+      if (s !== last) (last = s), setView(v);
+    });
+    host.current = h;
+    setHasKey(!!h.aiKey.get());
+    return () => h.stop();
+  }, [transport]);
+
+  useEffect(() => {
+    if (view) applyTheme(view.theme);
+  }, [view?.theme]);
+
+  const joinUrl = view ? `${location.origin}${location.pathname}#/phone?room=${view.code}${slot ? `&p=${slot}` : ''}` : '';
+  useEffect(() => {
+    if (joinUrl) void QRCode.toDataURL(joinUrl, { margin: 1, width: 320 }).then(setQr);
+  }, [joinUrl]);
+
+  if (!view) return <main class="join"><p>Oda kuruluyor…</p></main>;
+  const h = host.current!;
+  const pickDevice = (d: Device) => (localStorage.setItem('ph.device', d), setDevice(d));
+
+  return (
+    <div class={`tv ${device}`}>
+      <section class="stage">
+        <Stage view={view} />
+      </section>
+      <aside class="status">
+        <div class="row">
+          {(['computer', 'tablet'] as const).map((d) => (
+            <button key={d} class={device === d ? 'on' : ''} onClick={() => pickDevice(d)}>
+              {d === 'computer' ? '🖥️ Bilgisayar' : '📱 Tablet'}
+            </button>
+          ))}
+        </div>
+        <div class="card center">
+          <div class="muted">Oda kodu</div>
+          <div class="code">{view.code}</div>
+          {qr && <img class="qr" src={qr} alt="Katılım QR kodu" />}
+          <a class="muted link" href={joinUrl} target="_blank">Katılım bağlantısı</a>
+          {transport.kind === 'local' && <p class="muted">Yerel mod: telefonlar yalnızca bu tarayıcıdaki sekmeler.</p>}
+        </div>
+        <div class="card">
+          <div class="muted">Oyuncular · {DIFFICULTY_NAMES[view.difficulty]}</div>
+          {view.players.map((p) => (
+            <div key={p.id}>{p.online ? '🟢' : '⚪'} {p.name}{p.id === view.gmId ? ' 👑' : ''}</div>
+          ))}
+          {!view.players.length && <div class="muted">Henüz kimse yok.</div>}
+        </div>
+        <details class="card">
+          <summary>Ayarlar</summary>
+          <div class="col">
+            <select value={view.theme} onChange={(e) => h.command('set_theme', e.currentTarget.value)}>
+              {THEMES.map((t) => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}
+            </select>
+            <select value={view.difficulty} onChange={(e) => h.command('set_difficulty', e.currentTarget.value)}>
+              {DIFFICULTIES.map((d) => <option key={d} value={d}>{DIFFICULTY_NAMES[d]}</option>)}
+            </select>
+            <input
+              type="password"
+              autocomplete="off"
+              placeholder={hasKey ? 'Gemini anahtarı kayıtlı' : 'Gemini API anahtarı (isteğe bağlı)'}
+              onChange={(e) => {
+                h.aiKey.set(e.currentTarget.value);
+                e.currentTarget.value = '';
+                setHasKey(!!h.aiKey.get());
+              }}
+            />
+            <button onClick={() => confirm('Parti sıfırlansın mı?') && (h.reset(), location.reload())}>Partiyi sıfırla</button>
+          </div>
+        </details>
+        <TvExtras view={view} host={h} />
+      </aside>
+    </div>
+  );
+}
