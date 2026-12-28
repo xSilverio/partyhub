@@ -6,7 +6,7 @@ import { GAME_NAMES, THEMES, type GameId } from '../types';
 import type { ControlProps } from './controls';
 
 const POS = 'ph.gmpos';
-const GROUP_GAMES: GameId[] = ['lookalike', 'whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades'];
+const GROUP_GAMES: GameId[] = ['lookalike', 'whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades', 'twotruths'];
 
 export function SideMenu({ pub, me, send }: ControlProps) {
   const [open, setOpen] = useState(false);

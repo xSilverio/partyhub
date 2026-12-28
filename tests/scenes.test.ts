@@ -7,7 +7,7 @@ import { GAME_NAMES, type ScoreKey } from '../src/types';
 describe('pixel art sahneleri', () => {
   it('her oyunun bir sahnesi ve başlığı var', () => {
     const keys = Object.keys(GAME_NAMES) as SceneKey[];
-    const silent: ScoreKey[] = ['lookalike', 'whowrote', 'taboo', 'wavelength', 'charades'];
+    const silent: ScoreKey[] = ['lookalike', 'whowrote', 'taboo', 'wavelength', 'charades', 'twotruths'];
     expect(Object.keys(SCENES).sort()).toEqual([...keys].sort());
     for (const key of keys) {
       expect(titleFor(key).join(' ').length).toBeGreaterThan(0);

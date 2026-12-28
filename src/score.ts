@@ -21,6 +21,7 @@ export const BASE_POINTS: Record<ScoreKey, number> = {
   taboo: 5,
   wavelength: 10,
   charades: 20,
+  twotruths: 10,
 };
 
 /** En yakın kademe. */

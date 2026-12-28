@@ -26,4 +26,5 @@ export const SCENES: Record<SceneKey, PixelScene> = {
   taboo: cardScene('taboo', ['cross', 'bubble']),
   wavelength: cardScene('wavelength', ['heart', 'star']),
   charades: cardScene('charades', ['tv', 'star']),
+  twotruths: cardScene('twotruths', ['bubble', 'cross']),
 };

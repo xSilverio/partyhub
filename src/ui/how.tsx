@@ -12,6 +12,7 @@ export const HOW: Record<GameId, string[]> = {
   taboo: ['İki takım sırayla anlatır.', 'Anlatan, kelimeyi yasaklı sözcükleri kullanmadan anlatır; takımı 60 saniyede tahmin eder.', 'Rakip takım da kartı görür; yasaklı söylenirse “Yasak!” der.', 'Bilinen her kelime takımdaki herkese puan getirir.'],
   wavelength: ['Herkes aynı kategoriye gizlice bir cevap yazar.', 'Takım arkadaşlarınla aynı cevabı yazarsan puan alırsın.', 'Küçük yazım hataları sayılır; GM eşleşmeleri düzeltebilir.'],
   charades: ['Sırası gelen, telefonundaki filmi ya da eylemi sözsüz anlatır.', 'Herkes yüksek sesle tahmin eder; takım yok.', 'Anlatan ilk bilenin adına dokunur: o kazanır, anlatan yarım puan alır.'],
+  twotruths: ['Herkes telefonuna kendisi hakkında iki doğru, bir yalan yazar.', 'Cümleler karışık gösterilir; hangisinin yalan olduğunu seç.', 'Yalanı bulan puan alır; yazan, kandırdığı her kişi için yarım puan alır.'],
   whowrote: ['Herkes aynı soruya gizlice cevap yazar.', 'Cevaplar tek tek gösterilir; kimin yazdığını tahmin et.', 'Bilen puan alır; kimse bilemezse yazan alır.'],
 };
 

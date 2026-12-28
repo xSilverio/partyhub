@@ -11,6 +11,7 @@ import { mostLikely } from './mostLikely';
 import { nhie } from './nhie';
 import { taboo } from './taboo';
 import { truthOrDare } from './truthOrDare';
+import { twoTruths } from './twoTruths';
 import { vampire } from './vampire';
 import { wavelength } from './wavelength';
 import { whoWrote } from './whoWrote';
@@ -22,6 +23,7 @@ export const MODULES: Partial<Record<GameId, GameModule>> = {
   taboo,
   wavelength,
   charades,
+  twotruths: twoTruths,
   nhie,
   truth_or_dare: truthOrDare,
   most_likely: mostLikely,
