@@ -31,7 +31,7 @@ export interface Action {
 
 export interface PrivateGame {
   action?: Action;
-  role?: { name: string; desc: string };
+  role?: { name: string; desc: string; info?: string[] };
   info?: string[];
 }
 
