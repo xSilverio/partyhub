@@ -1,8 +1,10 @@
 ﻿# Party Hub Kuralları
 - Statik GitHub Pages mimarisi + Firebase/Supabase senkronizasyonu.
-- TV: 2/3 ana sahne + 1/3 durum sütunu. Telefon: üst 1v1 menü, ara zorluk bandı, orta alan, popup, alt Jukebox çekmecesi.
-- GM: yalnızca GM telefonunda sağ/sol sürüklenebilir kenar menüsü.
-- Oturum: localStorage sessionToken rejoin; left/kicked hariç. Skor: eksi puan yok, Ice Breaker puansız.
-- Oyunlar: Ice Breaker, Never Have I Ever, Doğruluk/Cesaret, En Çok Kim, Vampir Köylü (karartmasız gece, alt roller), 1v1.
-- API anahtarı oturumluk localStorage; Stok (5'er) -> AI -> JSON RNG. Final: Gemini highlight'lı Timeline + Podyum.
-- Her dosyayı bitirdiğinde git add/commit/push yap; secret commit'leme.
+- TV: 2/3 ana sahne + 1/3 durum sütunu (Bilgisayar/Tablet seçici). Telefon: üst 1v1 menü, ara zorluk bandı, orta alan, popup, alt Jukebox çekmecesi. Temalar: neon, christmas, halloween, obsidian.
+- GM: yalnızca GM telefonunda sağ/sol sürüklenebilir kenar menüsü; gizli rolleri/seçimleri ifşa etmez.
+- Oturum: localStorage sessionToken ile rejoin; yalnızca left/kicked durumunda sıfırlanır.
+- Skor: eksi puan yok (min 0), taban * zorluk çarpanı, Ice Breaker puansız. Oyun sonu skor telefonda (grup oyunlarında TV özeti). Ayrılma skoru sadece partiden ayrılmada.
+- Oyunlar: Ice Breaker (telefondan başlatma), Never Have I Ever, Doğruluk mu Cesaret mi (görsel seçim), En Çok Kim...? (ifşa sahnesi), Vampir Köylü (karartmasız gece, sabit süre, sahte seçimler, Gözlemci/Yargıç/Başkan/Düz Köylü), 1v1. Güven Testi yok.
+- AI & Stok: API anahtarı oturumluk localStorage'da. Öncelik: Stok (5'er soru) -> AI -> JSON RNG.
+- Final: Oyun kırılımları -> 1v1 -> Gemini işaretli + tam olaylı Timeline -> Podyum.
+- Her dosyayı bitirdiğinde git add/commit/push yap; API anahtarı veya secret commit'leme.
