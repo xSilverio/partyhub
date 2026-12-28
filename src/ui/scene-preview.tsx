@@ -1,21 +1,30 @@
 // Sahne önizlemesi: #/sahne — oyun kurmadan animasyonu tekrar tekrar izlemek için.
 import { useEffect, useState } from 'preact/hooks';
-import { ICE_DURATION_MS, IceChristmas } from './scenes/ice-christmas';
+import { GAME_NAMES, type GameId } from '../types';
+import { SCENES } from './scenes/intro';
+import { SCENE_MS } from './scenes/xmas';
 
 export function ScenePreview() {
-  const [run, setRun] = useState(1);
+  const scenes = SCENES.christmas!;
+  const [shown, setShown] = useState<{ game: GameId; run: number } | null>(null);
   useEffect(() => {
-    const t = setTimeout(() => setRun(0), ICE_DURATION_MS);
+    if (!shown) return;
+    const t = setTimeout(() => setShown(null), SCENE_MS);
     return () => clearTimeout(t);
-  }, [run]);
+  }, [shown]);
+  const Scene = shown && scenes[shown.game];
   return (
     <main class="join col">
       <h1>Sahne önizleme</h1>
-      <p class="muted">Ice Breaker · Yılbaşı ({ICE_DURATION_MS / 1000} sn)</p>
-      <button class="primary" onClick={() => setRun(run + 1)}>Tekrar oynat ▶</button>
-      {run > 0 && (
-        <div key={run} class="scene-preview" onClick={() => setRun(0)}>
-          <IceChristmas />
+      <p class="muted">Yılbaşı teması</p>
+      {(Object.keys(scenes) as GameId[]).map((game) => (
+        <button key={game} class="primary" data-game={game} onClick={() => setShown({ game, run: (shown?.run ?? 0) + 1 })}>
+          {GAME_NAMES[game]} ▶
+        </button>
+      ))}
+      {Scene && (
+        <div key={shown.run} class="scene-preview" onClick={() => setShown(null)}>
+          <Scene />
         </div>
       )}
     </main>
