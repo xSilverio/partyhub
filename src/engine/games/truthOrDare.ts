@@ -22,7 +22,7 @@ function turnAfter(ctx: Ctx, joinedAt: number): Data {
 function finish(ctx: Ctx, data: Data, done: boolean) {
   data.phase = 'result';
   data.done = done;
-  if (done) give(ctx, data.activeId, 'truth_or_dare');
+  if (done) give(ctx, data.activeId, 'truth_or_dare', data.q?.x);
   const what = data.kind === 'truth' ? 'Doğruluk' : 'Cesaret';
   const name = nameOf(ctx.state, data.activeId);
   log(ctx, 'truth_or_dare', `${name} ${done ? 'tamamladı' : 'pas geçti'} (${what}): “${data.q?.text}”`, done && data.kind === 'dare');
@@ -64,6 +64,7 @@ export const truthOrDare: GameModule<Data> = {
         : `${name} ${data.done ? 'tamamladı ✅' : 'pas geçti ⏭️'}`,
       prompt: data.q?.text,
       source: data.q?.source,
+      x: data.q?.x,
     };
   },
   priv(_, data, id) {
