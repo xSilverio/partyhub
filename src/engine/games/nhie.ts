@@ -12,7 +12,7 @@ interface Data {
 function reveal(ctx: Ctx, data: Data) {
   data.phase = 'reveal';
   const yes = Object.keys(data.answers).filter((id) => data.answers[id] === 'yes');
-  yes.forEach((id) => give(ctx, id, 'nhie'));
+  yes.forEach((id) => give(ctx, id, 'nhie', data.q.x));
   const who = yes.map((id) => nameOf(ctx.state, id)).join(', ') || 'kimse';
   log(ctx, 'nhie', `“${data.q.text}” — Yapmış olan: ${who}.`, yes.length === 1);
 }
@@ -48,6 +48,7 @@ export const nhie: GameModule<Data> = {
       phase: data.phase,
       prompt: data.q.text,
       source: data.q.source,
+      x: data.q.x,
       progress: { done: players.filter((p) => data.answers[p.id]).length, total: players.length },
       reveal:
         data.phase === 'reveal'
