@@ -6,7 +6,7 @@ import { GAME_NAMES, THEMES, type GameId } from '../types';
 import type { ControlProps } from './controls';
 
 const POS = 'ph.gmpos';
-const GROUP_GAMES: GameId[] = ['ice_breaker', 'nhie', 'truth_or_dare', 'most_likely', 'vampire'];
+const GROUP_GAMES: GameId[] = ['know', 'ice_breaker', 'nhie', 'truth_or_dare', 'most_likely', 'vampire'];
 
 export function GmMenu({ pub, me, send }: ControlProps) {
   const [open, setOpen] = useState(false);
