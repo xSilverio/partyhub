@@ -97,6 +97,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
         ))}
       </nav>
       <main class="central">
+        {client.message && <div class="card">{client.message}</div>}
         {pub.notice && <div class="card">{pub.notice}</div>}
         <Central {...controls} />
       </main>
