@@ -79,6 +79,7 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
       }
     }
     await engine.tick(ctx());
+    if (stopped) return; // sıfırlama sırasında eski durum geri yazılmasın
     localStorage.setItem(KEY, JSON.stringify(saved));
 
     const { pub, privates } = engine.views(saved!.state, presence);
