@@ -10,10 +10,10 @@ import type { Command, TodKind, QuestionGame } from '../types';
 import { createEngine } from './engine';
 import { EXTENSIONS, MODULES } from './games';
 import { HOST_ID } from './helpers';
+import { partyStore } from './parties';
 import { newState, type Ctx, type HostState } from './state';
 import type { PrivateView, PublicView } from './views';
 
-const KEY = 'ph.host';
 const TICK_MS = 700;
 
 interface Saved {
@@ -21,7 +21,14 @@ interface Saved {
   state: HostState;
 }
 
-export function startHost(transport: Transport<PublicView, PrivateView>, onView: (v: PublicView) => void, onStatus: (error: string) => void = () => {}) {
+export function startHost(
+  transport: Transport<PublicView, PrivateView>,
+  code: string,
+  onView: (v: PublicView) => void,
+  onStatus: (error: string) => void = () => {},
+  /** Oda kodu başkasınınsa parti yeni koda taşınır. */
+  onCode: (code: string) => void = () => {},
+) {
   const aiKey = aiKeyStore();
   const provider = questionProvider({
     ai: () => {
@@ -31,8 +38,9 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
   });
   const engine = createEngine(MODULES, EXTENSIONS);
 
-  let saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
-  saved ??= { hostToken: randomToken(), state: newState(roomCode()) };
+  const parties = partyStore();
+  const stored = parties.get(code);
+  let saved: Saved = stored ? { hostToken: stored.hostToken, state: stored.state } : { hostToken: randomToken(), state: newState(code) };
 
   const local: Command[] = [];
   let presence: Record<string, number> = {};
@@ -67,7 +75,12 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
       try {
         await transport.createRoom(saved!.state.code, saved!.hostToken);
       } catch (e) {
-        if (String(e).includes('room_taken')) saved = { hostToken: saved!.hostToken, state: newState(roomCode()) };
+        if (String(e).includes('room_taken')) {
+          parties.remove(saved!.state.code);
+          saved = { hostToken: saved!.hostToken, state: newState(roomCode()) };
+          parties.save(saved);
+          onCode(saved.state.code);
+        }
         throw e;
       }
       ready = true;
@@ -83,7 +96,7 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
     }
     await engine.tick(ctx());
     if (stopped) return; // sıfırlama sırasında eski durum geri yazılmasın
-    localStorage.setItem(KEY, JSON.stringify(saved));
+    parties.save(saved!);
 
     const { pub, privates } = engine.views(saved!.state, presence);
     onView(pub);
@@ -128,13 +141,17 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
     },
     aiKey,
     provider,
-    /** Partiyi tamamen kapatır: yeni oda kodu, anahtar ve stok silinir. */
-    reset() {
+    /**
+     * Bu partiyi siler. Başka parti kalmadıysa anahtar ve stok da silinir ve true döner.
+     */
+    reset(): boolean {
       stopped = true;
       clearTimeout(timer);
-      localStorage.removeItem(KEY);
+      parties.remove(saved!.state.code);
+      if (parties.list().length) return false;
       aiKey.clear();
       stockStore().clear();
+      return true;
     },
     stop() {
       stopped = true;
