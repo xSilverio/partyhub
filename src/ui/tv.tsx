@@ -10,7 +10,7 @@ import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
-import { SFX_READY, setSfxEnabled, sfxEnabled } from './scenes/sfx';
+import { setSfxEnabled, sfxEnabled } from './scenes/sfx';
 import { Stage } from './stage';
 import { TvExtras } from './tv-extras';
 
@@ -114,12 +114,10 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
               <input type="checkbox" defaultChecked={introEnabled()} onChange={(e) => setIntroEnabled(e.currentTarget.checked)} />
               Giriş animasyonları
             </label>
-            {SFX_READY && (
-              <label class="row">
-                <input type="checkbox" defaultChecked={sfxEnabled()} onChange={(e) => setSfxEnabled(e.currentTarget.checked)} />
-                Sahne sesleri
-              </label>
-            )}
+            <label class="row">
+              <input type="checkbox" defaultChecked={sfxEnabled()} onChange={(e) => setSfxEnabled(e.currentTarget.checked)} />
+              Sahne sesleri
+            </label>
             <input
               type="password"
               autocomplete="off"

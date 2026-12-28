@@ -127,7 +127,6 @@ function world(t: number, theme: ThemeId) {
 
 export const vampireScene: PixelScene = {
   duration: END,
-  cues: [[RISE, 'rise'], [LEAP, 'screech'], [SHUT - .12, 'bite'], [OPEN, 'whoosh']],
   draw(t, theme) {
     if (t >= OPEN) {
       // çeneler açılır, arkası saydam: oyun ekranı görünür

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { titleFor } from '../src/ui/scenes/pixel/common';
 import { SCENES } from '../src/ui/scenes/pixel';
+import { SOUNDS } from '../src/ui/scenes/sfx';
 import { GAME_NAMES, type ScoreKey } from '../src/types';
 
 describe('pixel art sahneleri', () => {
@@ -9,8 +10,7 @@ describe('pixel art sahneleri', () => {
     for (const key of Object.keys(GAME_NAMES) as ScoreKey[]) {
       expect(titleFor(key).join(' ').length).toBeGreaterThan(0);
       expect(SCENES[key].duration).toBeGreaterThan(3);
-      expect(SCENES[key].cues.length).toBeGreaterThan(0);
-      for (const [at] of SCENES[key].cues) expect(at >= 0 && at < SCENES[key].duration).toBe(true);
+      expect(SOUNDS[key]).toMatch(/\.wav/);
     }
   });
 });

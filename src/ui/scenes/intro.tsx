@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PublicView } from '../../engine/views';
 import type { ScoreKey, ThemeId } from '../../types';
 import { PixelStage } from './PixelStage';
+import { preloadSounds } from './sfx';
 
 const KEY = 'ph.intro';
 // Varsayılan açık: TV bir gösteri ekranı; istemeyen Ayarlar'dan kapatır.
@@ -13,6 +14,7 @@ export function GameIntro({ view }: { view: PublicView }) {
   const game = view.game?.id ?? null;
   // İlk görünümde oyun zaten sürüyorsa (TV yenilendi) sahne tekrar oynamaz.
   const previous = useRef(game);
+  useEffect(preloadSounds, []);
   const [playing, setPlaying] = useState<{ game: ScoreKey; theme: ThemeId; run: number } | null>(null);
   const play = (next: ScoreKey) => introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
 

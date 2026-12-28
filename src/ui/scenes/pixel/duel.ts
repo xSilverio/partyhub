@@ -40,7 +40,6 @@ let shot: Ctx;
 
 export const duelScene: PixelScene = {
   duration: END,
-  cues: [[CLASH - .35, 'whoosh'], [CLASH, 'clang'], [SLASH, 'slash'], [SPLIT, 'whoosh']],
   draw(t, theme) {
     if (t < SPLIT) {
       world(t, theme);

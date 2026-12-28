@@ -65,12 +65,8 @@ function world(t: number, theme: ThemeId) {
   dropTitle('most_likely', theme, t, 1.2);
 }
 
-// ışık yavaşladıkça seyrekleşen tıklar
-const TICKS = Array.from({ length: 10 }, (_, i) => [LOCK * (1 - (1 - i / 10) ** 1.6), 'tick'] as const);
-
 export const mostLikelyScene: PixelScene = {
   duration: END,
-  cues: [...TICKS, [LOCK, 'fanfare'], [POKE, 'whoosh'], [TAP, 'hit'], [TAP + .35, 'sparkle']],
   draw(t, theme) {
     const [sx, sy] = shake(t, t - TAP, 6);
     g.save();

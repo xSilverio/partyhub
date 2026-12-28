@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { ScoreKey, ThemeId } from '../../types';
 import { SCENES } from './pixel';
 import { H, W, into } from './pixel/kit';
-import { playCues } from './sfx';
+import { playSound } from './sfx';
 import './scenes.css';
 
 interface Props {
@@ -21,7 +21,7 @@ export function PixelStage({ game, theme, onDone }: Props) {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
     const scene = SCENES[game];
-    const silence = playCues(scene.cues);
+    const silence = playSound(game);
     let start: number | undefined, frame = 0, last = -1;
     const tick = (now: number) => {
       start ??= now;

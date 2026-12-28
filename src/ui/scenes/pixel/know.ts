@@ -65,7 +65,6 @@ function world(t: number, theme: ThemeId) {
 
 export const knowScene: PixelScene = {
   duration: END,
-  cues: [[MEET, 'pop'], [MEET + .3, 'pop'], [2, 'heartbeat'], [2.7, 'heartbeat'], [3.25, 'heartbeat'], [3.7, 'heartbeat'], [BURST, 'pop'], [BURST, 'sparkle']],
   draw(t, theme) {
     if (t < BURST) {
       const [sx, sy] = shake(t, t - GROW, 3);
