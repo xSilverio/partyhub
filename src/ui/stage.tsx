@@ -45,12 +45,17 @@ export function Stage({ view }: { view: PublicView }) {
       {g.title && <h1>{g.title}</h1>}
       <Countdown deadline={g.deadline} />
       {g.prompt && <p class="prompt">{g.prompt}</p>}
+      {g.choices && (
+        <div class="grid">
+          {g.choices.map((c) => <div class="card" key={c}>{c}</div>)}
+        </div>
+      )}
       {g.progress && !g.reveal && <p class="muted">{g.progress.done}/{g.progress.total} cevapladı</p>}
       {g.reveal && (
-        <div class="reveal">
+        <div class={`reveal ${g.id === 'know' && g.phase === 'result' ? 'board' : ''}`}>
           <h2>{g.reveal.title}</h2>
           {g.reveal.lines.map((l, i) => (
-            <div key={`${g.round}-${g.phase}-${i}`} class={`card reveal-line ${l.win ? 'win' : ''}`} style={{ animationDelay: `${i * 0.6}s` }}>
+            <div key={`${g.round}-${g.phase}-${i}`} class={`card reveal-line ${l.win ? 'win' : ''}`} style={{ animationDelay: `${i * (g.phase === 'result' && g.id === 'know' ? 0.15 : 0.6)}s` }}>
               <b>{l.label}</b>
               <div>{l.names.join(', ') || '—'}</div>
             </div>
