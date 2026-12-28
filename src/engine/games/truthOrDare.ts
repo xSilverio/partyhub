@@ -29,7 +29,6 @@ function finish(ctx: Ctx, data: Data, done: boolean) {
 }
 
 export const truthOrDare: GameModule<Data> = {
-  minPlayers: 2,
   async start(ctx) {
     return turnAfter(ctx, -1);
   },
