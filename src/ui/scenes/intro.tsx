@@ -36,8 +36,9 @@ export function GameIntro({ view }: { view: PublicView }) {
   }, [game]);
 
   // Yeni bir Ice Breaker ikilisi: yalnızca grup oyunu yokken duyurulur.
-  const seen = useRef(view.ices.map((s) => s.id));
-  const ids = view.ices.map((s) => s.id);
+  // Yalnızca kabul edilmiş ikililer duyurulur.
+  const ids = view.ices.filter((s) => !s.pending).map((s) => s.id);
+  const seen = useRef(ids);
   useEffect(() => {
     const fresh = ids.some((id) => !seen.current.includes(id));
     seen.current = ids;
