@@ -1,0 +1,36 @@
+// Testler için motor sürücüsü.
+import { createEngine } from '../src/engine/engine';
+import { EXTENSIONS, MODULES } from '../src/engine/games';
+import { newState, type Ctx } from '../src/engine/state';
+
+export function party(names: string[]) {
+  const engine = createEngine(MODULES, EXTENSIONS);
+  const state = newState('TEST');
+  let now = Date.now();
+  let n = 0;
+  const ctx = (): Ctx => ({
+    state,
+    now,
+    rng: () => 0,
+    draw: async (game, kind) => ({ text: `${game}:${kind ?? ''}:${n++}`, source: 'json' }),
+  });
+  const send = (playerId: string, type: string, value?: string) =>
+    engine.apply(ctx(), { id: `${n++}`, playerId, type, payload: { value, name: value }, at: now });
+  const ready = (async () => {
+    for (const name of names) {
+      now += 1;
+      await send(name, 'join', name);
+    }
+  })();
+  return {
+    state,
+    engine,
+    send,
+    ready,
+    views: () => engine.views(state, Object.fromEntries(names.map((x) => [x, 0]))),
+    async advance(ms: number) {
+      now += ms;
+      await engine.tick(ctx());
+    },
+  };
+}
