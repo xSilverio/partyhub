@@ -8,6 +8,7 @@ import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { NowBar } from './now-bar';
+import { LobbyArt } from './scenes/backdrop';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
 import { Stage } from './stage';
 import { TvExtras } from './tv-extras';
@@ -56,7 +57,8 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
 
   return (
     <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`}>
-      <section class="stage">
+      <LobbyArt theme={view.theme} inset={0} />
+      <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
         <Stage view={view} />
       </section>
       <aside class="status">
