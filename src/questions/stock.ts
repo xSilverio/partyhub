@@ -3,11 +3,12 @@ import type { KV } from '../net/local';
 
 export const STOCK_SIZE = 5;
 // Soru biçimi ya da puan düzeni değişince anahtar adı da değişir; eski yığın kullanılmaz.
-const KEY = 'ph.stock3';
+const KEY = 'ph.stock4';
 
 export interface Stocked {
   text: string;
   x: number;
+  partner?: boolean;
 }
 
 export function stockStore(kv: KV = localStorage) {
