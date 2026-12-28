@@ -2,20 +2,21 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
-import { applyTheme } from '../theme';
+import { applyTheme, currentTheme } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
 import { usePhoneClient } from './client';
-import { Central, DuelMenu } from './controls';
+import { ActionPanel, Central, DuelMenu } from './controls';
 import { SideMenu } from './gm';
 import { JukeboxDrawer } from './jukebox';
 import { NowBar } from './now-bar';
+import { SceneBg } from './scenes/scene-bg';
 
 export function Phone(props: { transport: Transport<PublicView, PrivateView>; room: string; slot: string }) {
   const client = usePhoneClient(props.transport, props.slot);
   const { session, pub, me, send } = client;
   const [code, setCode] = useState(props.room || session?.code || '');
   const [name, setName] = useState(session?.name ?? '');
-  const [popup, setPopup] = useState<'duel' | 'leave' | 'summary' | null>(null);
+  const [popup, setPopup] = useState<'duel' | 'invite' | 'leave' | 'summary' | null>(null);
   const [drawer, setDrawer] = useState(false);
 
   // Yeni QR/bağlantı başka bir odayı gösteriyorsa eski odaya otomatik dönülmez.
@@ -46,11 +47,18 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   useEffect(() => {
     if (duelAction) setPopup('duel');
   }, [duelAction]);
+  // Ice Breaker isteği de öne gelir; cevaplanınca ya da geri çekilince pencere kapanır.
+  const iceInvite = me?.iceInvite?.action?.title;
+  useEffect(() => {
+    if (iceInvite) setPopup('invite');
+    else setPopup((open) => (open === 'invite' ? null : open));
+  }, [iceInvite]);
 
   if (!session || moved || !pub || !me) {
     const full = !!session && !me && (pub?.players.length ?? 0) >= MAX_PLAYERS;
     return (
       <main class="join col">
+        <SceneBg theme={pub?.theme ?? currentTheme()} fixed />
         <h1>Party Hub</h1>
         {client.message && <div class="card">{client.message}</div>}
         {full && <div class="card">Parti dolu ({MAX_PLAYERS} oyuncu).</div>}
@@ -83,12 +91,14 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
 
   const mine = pub.summary?.rows.find((r) => r.id === me.id);
   const controls = { pub, me, send };
+  const bg = pub.final ? 'final' : (pub.game?.id ?? (me.ice ? 'ice_breaker' : me.duel ? 'duel' : undefined));
   return (
     <div class={`phone ${pub.jukebox.now ? 'playing' : ''}`}>
+      <SceneBg theme={pub.theme} game={bg} fixed />
       <header class="topbar">
-        <button onClick={() => setPopup('duel')}>⚔️ 1v1</button>
-        <b>{me.name}</b>
         <button onClick={() => setPopup('leave')}>Ayrıl</button>
+        <b>{me.name}</b>
+        <button onClick={() => setPopup('duel')}>⚔️ 1v1</button>
       </header>
       <nav class="band">
         {DIFFICULTIES.map((d) => (
@@ -107,6 +117,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
         <div class="overlay" onClick={(e) => e.target === e.currentTarget && setPopup(null)}>
           <div class="card col popup">
             {popup === 'duel' && <DuelMenu {...controls} close={() => setPopup(null)} />}
+            {popup === 'invite' && me.iceInvite && <ActionPanel data={me.iceInvite} send={send} />}
             {popup === 'summary' && pub.summary && (
               <>
                 <h2>{GAME_NAMES[pub.summary.game]} bitti</h2>
@@ -121,11 +132,13 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
                 {Object.entries(me.breakdown).map(([k, v]) => (
                   <div class="row between" key={k}><span>{GAME_NAMES[k as ScoreKey]}</span><b>{v}</b></div>
                 ))}
-                <button class="primary" onClick={() => void client.leave()}>Ayrıl</button>
                 <button onClick={() => (client.cancel(), setCode(''), setPopup(null))}>Başka partiye geç (skorun kalır)</button>
               </>
             )}
-            <button onClick={() => setPopup(null)}>Kapat</button>
+            <div class="popup-actions">
+              <button onClick={() => setPopup(null)}>Kapat</button>
+              {popup === 'leave' && <button class="primary" onClick={() => void client.leave()}>Ayrıl</button>}
+            </div>
           </div>
         </div>
       )}
