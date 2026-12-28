@@ -1405,7 +1405,7 @@
    "dare": {
     "0.8": [
      "30 saniye boyunca robot gibi konuş.",
-     "Sıradaki kişinin taklidini yap.",
+     "@Seçilen kişinin taklidini yap.",
      "10 saniye boyunca en komik dansını yap.",
      "Alfabeyi sondan başa 10 harf say.",
      "Bir hayvan taklidi yap, grup tahmin etsin.",
@@ -1416,7 +1416,7 @@
      "Odadaki bir eşyayı canlı yayında satıyormuş gibi tanıt.",
      "Haber spikeri gibi bugünkü partiyi anlat.",
      "Bir dakika boyunca \"evet\" ve \"hayır\" demeden soruları yanıtla.",
-     "Gruptan birinin yürüyüşünü taklit et.",
+     "@Seçilen kişinin yürüyüşünü taklit et.",
      "Sıradaki turda sadece şarkı söyleyerek konuş.",
      "Bir reklam filmi canlandır: ürün senin çorabın.",
      "Gruba 20 saniyelik ciddi bir motivasyon konuşması yap.",
@@ -1444,13 +1444,13 @@
    "dare": {
     "1.2": [
      "Galerindeki en son fotoğrafı gruba göster ve hikâyesini anlat (istemezsen pas).",
-     "Sağındaki kişiye abartılı bir iltifat şiiri söyle.",
+     "@Seçilen kişiye abartılı bir iltifat şiiri söyle.",
      "Rehberinden gruptaki birinin seçtiği kişiye bir emoji gönder.",
      "Sosyal medya arama geçmişindeki ilk ismi söyle.",
      "Telefonundaki en kötü selfieni göster.",
      "En utanç verici dansını 20 saniye yap.",
      "Kendini 30 saniye boyunca acımasız bir jüri üyesi gibi eleştir.",
-     "Gruptan birine içten bir özür veya teşekkür konuşması yap."
+     "@Seçilen kişiye içten bir özür veya teşekkür konuşması yap."
     ]
    }
   },
@@ -1478,14 +1478,14 @@
    "dare": {
     "1.6": [
      "En son attığın mesajı dramatik bir sesle oku (istemezsen pas).",
-     "Grubun seçtiği bir kişiyle 30 saniye göz teması kur, gülme.",
-     "Birine romantik bir dizi sahnesi gibi ilan-ı aşk canlandır.",
+     "@Seçilen kişiyle 30 saniye göz teması kur, gülme.",
+     "@Seçilen kişiye romantik bir dizi sahnesi gibi ilan-ı aşk canlandır.",
      "Gruptaki herkese tek kelimelik dürüst bir sıfat ver.",
-     "Grubun seçtiği kişiye ekran süreni ve en çok kullandığın uygulamayı göster.",
+     "@Seçilen kişiye ekran süreni ve en çok kullandığın uygulamayı göster.",
      "Eski bir fotoğrafını göster ve o dönemki aşk hayatını anlat.",
      "Son üç emojini göster ve her birinin kime gittiğini açıkla (istemezsen pas).",
      "En yakın olduğun kişiye sesli mesajla şarkı söyle (istemezsen pas).",
-     "Grubun seçtiği birine 30 saniye boyunca flört et (ikiniz de istiyorsanız)."
+     "@Seçilen kişiyle 30 saniye flörtleş (ikiniz de istiyorsanız)."
     ]
    }
   },
@@ -1505,9 +1505,9 @@
    },
    "dare": {
     "2": [
-     "En baştan çıkarıcı bakışını ve cümleni grubun seçtiği kişiye dene (istemezsen pas).",
+     "@En baştan çıkarıcı bakışını ve cümleni seçilen kişiye dene (istemezsen pas).",
      "Yazdığın en ateşli mesajı anlat ya da aynı tonda bir tane uydurup oku (istemezsen pas).",
-     "Grubun seçtiği kişinin kulağına flörtöz bir cümle fısılda; o istemezse pas geç.",
+     "@Seçilen kişinin kulağına flörtöz bir cümle fısılda (istemezsen pas).",
      "Yatak odasında çalacağın şarkıyı aç ve en iddialı dansını yap (istemezsen pas).",
      "Öpüşme tekniğini bir yastık üzerinde göstererek anlat (istemezsen pas).",
      "Grubun seçtiği bir eşyayı 30 saniye boyunca sevgilinmiş gibi baştan çıkar.",
