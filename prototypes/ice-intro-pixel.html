@@ -60,7 +60,7 @@ function twinkle(x, y, r, c) { rect(x - r, y, r * 2 + 1, 1, c); rect(x, y - r, 1
 
 // Bir çizimi 1 piksellik dış çizgiyle bas.
 const sprite = layer(), sil = layer();
-function outlined(draw) {
+function outlined(draw, color = INK) {
   const back = g;
   sprite.clearRect(0, 0, W, H);
   g = sprite; draw(); g = back;
@@ -68,7 +68,7 @@ function outlined(draw) {
   sil.clearRect(0, 0, W, H);
   sil.drawImage(sprite.canvas, 0, 0);
   sil.globalCompositeOperation = 'source-in';
-  sil.fillStyle = INK;
+  sil.fillStyle = color;
   sil.fillRect(0, 0, W, H);
   for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(sil.canvas, x, y);
   g.drawImage(sprite.canvas, 0, 0);
@@ -131,20 +131,61 @@ const stars = Array.from({ length: 60 }, () => ({ x: Math.round(rnd(0, W)), y: M
 const flakes = Array.from({ length: 70 }, (_, i) => ({ x: rnd(0, W), y: rnd(0, H), v: 8 + (i % 3) * 8, s: i % 7 ? 1 : 2, p: rnd(0, 6) }));
 
 // ---- Zaman çizelgesi ----
-const HIT = 1.6, BREAK = 1.95, IMPACT = [163, 82];
-const CUBE = { x: 132, y: 80, w: 56, h: 64 };
+const HIT = 1.6, BREAK = 1.95, IMPACT = [163, 106];
+const CUBE = { x: 134, y: 110, w: 46, h: 42 }; // ön yüz; tabanı y=152
+const EDGE = '#2b3f80';
 
+/** Dama taramalı elips: pixel art'ta yumuşak gölge ve ışık. */
+function dither(cx, cy, rx, ry, color, step = 2) {
+  for (let y = -ry; y <= ry; y++) {
+    const half = Math.round(rx * Math.sqrt(1 - (y / (ry + .5)) ** 2));
+    for (let x = -half; x <= half; x++) if (!((x + y + 400) % step) && (step < 3 || !((y + 400) % 2))) rect(cx + x, cy + y, 1, 1, color);
+  }
+}
+/** Buzun zemine bıraktığı gölge (ay solda, gölge sağa düşer) ve camgöbeği ışık. */
+function iceGround() {
+  dither(160, 153, 48, 10, '#bfeefb', 3);
+  poly([[136, 151], [182, 149], [214, 151], [206, 157], [150, 158], [134, 155]], '#b4bff0');
+  dither(178, 154, 46, 7, '#b4bff0');
+  poly([[136, 150], [182, 150], [196, 143], [198, 148], [182, 155], [138, 155]], '#8f9ddc');
+}
 function cube(squash) {
   const w = Math.round(CUBE.w * (1 + squash)), h = Math.round(CUBE.h * (1 - squash));
-  const x = 160 - (w >> 1), y = CUBE.y + CUBE.h - h;
-  round(x + 9, y - 8, w, h, 10, '#4fa8e0');
-  round(x + 5, y - 7, w, 22, 10, '#e6fbff');
-  round(x, y, w, h, 10, '#9be4fb');
-  poly([[x + 1, y + h - 20], [x + 16, y + h - 14], [x + 32, y + h - 22], [x + w - 1, y + h - 26], [x + w - 1, y + h - 10], [x + w - 8, y + h - 2], [x + 8, y + h - 2], [x + 1, y + h - 10]], '#6fcbf3');
-  rect(x + 7, y + 12, 3, 22, '#fff'); rect(x + 9, y + 8, 4, 4, '#fff'); rect(x + 13, y + 6, 14, 3, '#fff'); rect(x + 7, y + 38, 3, 3, '#fff');
-  twinkle(x + w - 12, y + 13, 5, '#fff');
-  for (const [bx, by] of [[18, 46], [26, 52], [40, 38], [14, 56], [46, 24]]) { rect(x + bx, y + by, 3, 3, '#d9f7ff'); rect(x + bx, y + by, 1, 1, '#fff'); }
-  rect(x + 12, y, w - 24, 1, '#fff'); rect(x + w - 2, y + 14, 1, h - 30, '#fff');
+  const x = 157 - (w >> 1), y = CUBE.y + CUBE.h - h, b = y + h, dx = 14, dy = -10, r = x + w;
+  outlined(() => {
+    // yan yüz (gölgede), altı gökyüzünün morunu yansıtır
+    poly([[r - 1, y + 2], [r + dx - 2, y + dy + 1], [r + dx, y + dy + 4], [r + dx, b + dy - 3], [r - 1, b - 1]], '#4a78bd');
+    poly([[r - 1, y + h * .62], [r + dx, y + h * .46], [r + dx, b + dy - 3], [r - 1, b - 1]], '#5563ac');
+    // üst yüz (ışığı en çok alan)
+    poly([[x + 2, y + 1], [x + dx, y + dy], [r + dx - 3, y + dy], [r + dx, y + dy + 2], [r - 1, y + 2]], '#d5f1ff');
+    poly([[x + 4, y], [x + dx + 1, y + dy + 1], [x + dx + 20, y + dy + 1], [x + 16, y]], '#f4fdff');
+    // ön yüz: yukarıdan aşağı üç ton, geçişler taramalı
+    round(x, y, w, h, 4, '#92cdef');
+    rect(x, y + h * .42, w, h * .34, '#77b4e4');
+    rect(x, y + h * .76, w, h * .24 - 3, '#6293d2');
+    round(x, b - 6, w, 6, 3, '#6293d2');
+    for (const [edge, color] of [[.42, '#77b4e4'], [.76, '#6293d2']])
+      for (let row = 1; row < 4; row++) for (let px = x + (row % 2); px < r; px += row < 2 ? 2 : 4) rect(px, Math.round(y + h * edge) - row, 1, 1, color);
+    // saydamlık: arkadaki kenarlar içeriden seçilir
+    line([x + dx, y + 2], [x + dx, b + dy - 1], '#b8e2f8');
+    line([x + dx, b + dy], [r - 2, b + dy], '#a3d3f3');
+    line([x + 2, b - 3], [x + dx, b + dy], '#a3d3f3');
+    // içerideki donuk çekirdek ve hava kabarcıkları
+    dither(x + w * .55, y + h * .55, Math.round(w * .24), Math.round(h * .2), '#c4e9fb');
+    for (const [bx, by] of [[.3, .72], [.38, .8], [.66, .34], [.74, .66]]) { rect(x + w * bx, y + h * by, 2, 2, '#d9f4ff'); rect(x + w * bx, y + h * by, 1, 1, '#fff'); }
+    // kenar parlamaları: solda ay ışığı, altta kar yansıması, sağda ufkun pembesi
+    rect(x + 2, y + 1, w - 4, 1, '#fff'); rect(x + 1, y + 4, 2, h * .5, '#e8fbff');
+    rect(x + 6, y + 5, 9, 2, '#fff'); rect(x + 6, y + 7, 2, 7, '#fff');
+    rect(x + 4, b - 3, w - 8, 1, '#c8f0ff');
+    line([r + dx - 1, y + dy + 4], [r + dx - 1, b + dy - 4], '#e3a8d8');
+    line([r, y + 3], [r, b - 3], '#bfe9fb');
+    twinkle(r - 6, y + 6, 3, '#fff');
+  }, EDGE);
+  // taban kara gömülü
+  outlined(() => {
+    poly([[x - 6, b + 3], [x - 1, b - 4], [x + 7, b - 2], [x + 13, b - 4], [x + 22, b], [x + 34, b - 2], [x + 41, b - 4], [r + 2, b - 1], [r + 8, b - 5], [r + 15, b + 2]], '#f4f7ff');
+  }, '#c3cdf3');
+  rect(x - 6, b + 2, w + 22, 3, '#f4f7ff');
 }
 
 // Çatlaklar ve parçalar aynı 3×3 ızgarayı kullanır.
@@ -168,7 +209,7 @@ for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
   // köşeleri kırp: yumuşak görünüm
   const local = q.flatMap((p, i) => [q[(i + 3) % 4], q[(i + 1) % 4]].map((n) => [lerp(p[0], n[0], .2) - x, lerp(p[1], n[1], .2) - y]));
   const i = shards.length, side = x < 160 ? -1 : 1;
-  shards.push({ local, x, y, i, floor: 140 + (i * 13) % 32, vx: (x - 160) * 2.6 + side * rnd(5, 60), vy: -rnd(40, 125), spin: side * rnd(2, 6) });
+  shards.push({ local, x, y, i, floor: 146 + (i * 13) % 28, vx: (x - 157) * 3 + side * rnd(5, 65), vy: -rnd(40, 115), spin: side * rnd(2, 6) });
 }
 shards.sort((a, b) => a.floor - b.floor);
 
@@ -180,14 +221,18 @@ function shard(s, t) {
   const bounce = after > 0 && after < .3 ? Math.sin(after / .3 * Math.PI) * 6 : 0;
   const y = t < land ? s.y + s.vy * t + grav * t * t / 2 : rest - bounce;
   const a = t < land ? s.spin * t * (1 - t / land) : 0;
-  const pts = s.local.map(([px, py]) => [x + px * Math.cos(a) - py * Math.sin(a), y + px * Math.sin(a) + py * Math.cos(a)]);
-  rect(x - 8, s.floor + 2, 18, 2, '#b4bff0');
+  const k = lerp(1, .8 + (s.floor - 146) / 70, smooth(0, land, t)); // yakındaki parça daha büyük
+  const pts = s.local.map(([px, py]) => [x + (px * Math.cos(a) - py * Math.sin(a)) * k, y + (px * Math.sin(a) + py * Math.cos(a)) * k]);
+  const near = clamp(1 - (rest - y) / 60);
+  if (near > 0) dither(Math.round(x + 5), s.floor + 1, Math.round(11 * near), 2, '#8f9ddc', 1);
   outlined(() => {
-    poly(pts.map((p) => [p[0] + 3, p[1] - 2]), '#4fa8e0');
-    poly(pts, ['#c9f3ff', '#9be4fb', '#b2ecfd'][s.i % 3]);
-    line([x - 5, y - 4], [x + 3, y - 5], '#fff', 2);
-    rect(x - 5, y - 1, 2, 3, '#fff');
-  });
+    poly(pts.map((p) => [p[0] + 4, p[1] - 3]), '#4a78bd');
+    poly(pts, ['#92cdef', '#84c2ea', '#9fd5f3'][s.i % 3]);
+    poly(pts.map((p) => [p[0], Math.max(p[1], y + 1)]), '#6293d2');
+    line([x - 4, y - 4], [x + 3, y - 4], '#f4fdff', 2);
+    rect(x - 5, y - 2, 1, 3, '#fff');
+  }, EDGE);
+  if (t > land) rect(x - 7, s.floor + 3, 15, 2, '#f4f7ff');
 }
 
 function hammer(t) {
@@ -197,7 +242,7 @@ function hammer(t) {
   if (t > HIT) angle = lerp(-80, -62, smooth(HIT, HIT + .35, t));
   if (t > 2.3) { angle = lerp(-62, -5, smooth(2.3, 3.1, t)); px = lerp(241, 400, smooth(2.5, 3.3, t)); }
   if (px > 380) return;
-  const a = angle * Math.PI / 180, L = 76, py = 68;
+  const a = angle * Math.PI / 180, L = 76, py = 90;
   // (x sağ, y yukarı = sap boyunca) yerel koordinat
   const at = (x, y) => [px + x * Math.cos(a) + y * Math.sin(a), py + x * Math.sin(a) - y * Math.cos(a)];
   const box = (x0, y0, x1, y1, c, k = 3) => poly([at(x0 + k, y0), at(x1 - k, y0), at(x1, y0 + k), at(x1, y1 - k), at(x1 - k, y1), at(x0 + k, y1), at(x0, y1 - k), at(x0, y0 + k)], c);
@@ -330,8 +375,8 @@ function draw(time) {
   }
 
   if (!broken) {
-    rect(128, 144, 74, 3, '#b4bff0');
-    outlined(() => cube(since > 0 ? Math.sin(clamp(since / .22) * Math.PI) * .08 : 0));
+    iceGround();
+    cube(since > 0 ? Math.sin(clamp(since / .22) * Math.PI) * .08 : 0);
     if (since > 0) for (const [a, b] of cracks) {
       const k = clamp((since / (BREAK - HIT) * 1.5 - dist(a) / 80) * 3);
       if (!k) continue;
@@ -339,7 +384,10 @@ function draw(time) {
       line([a[0] + 1, a[1] + 1], [end[0] + 1, end[1] + 1], INK);
       line(a, end, '#fff');
     }
-  } else for (const s of shards) shard(s, t - BREAK);
+  } else {
+    dither(158, 156, 40, 8, '#bfeefb', 3);
+    for (const s of shards) shard(s, t - BREAK);
+  }
 
   hammer(t);
   if (since > 0 && since < .32) impact(since);
