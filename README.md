@@ -15,10 +15,7 @@ Birden çok oyuncu için adrese `p` ekleyin: `#/phone?room=KOD&p=1`, `&p=2`…
 
 ## Yayına alma
 
-1. Supabase projesi açın, `supabase/schema.sql` dosyasını SQL Editor'de çalıştırın.
-2. GitHub deposunda Actions değişkenlerine `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` ekleyin
-   (yerelde `.env.local`, örnek: `.env.example`). `service_role` anahtarını **asla** kullanmayın.
-3. Pages > Source = GitHub Actions; `main` dalına birleştirince yayınlanır.
+Supabase, GitHub Actions ve Pages adımları: [DEPLOY.md](DEPLOY.md).
 
 ## İsteğe bağlı
 
