@@ -4,6 +4,7 @@ import { activePlayers, HOST_ID, isGm, log, nameOf } from './helpers';
 import type { Ctx, HostState } from './state';
 import { isAvatar } from '../avatar';
 import { isPerk, perkLocked } from '../perks';
+import { REACTIONS, REACT_COOLDOWN_MS, REACT_KEEP, type Reaction } from '../reactions';
 import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
 
 export interface GameModule<D = any> {
@@ -107,6 +108,15 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (state.game && !modules[state.game.id]) state.game = null;
 
     switch (cmd.type) {
+      case 'react': {
+        if (id === HOST_ID || !Object.hasOwn(REACTIONS, value)) return;
+        const last = (state.reactedAt ??= {});
+        if (ctx.now - (last[id] ?? 0) < REACT_COOLDOWN_MS) return;
+        last[id] = ctx.now;
+        const n = (state.reactions?.at(-1)?.n ?? 0) + 1;
+        state.reactions = [...(state.reactions ?? []), { n, r: value as Reaction, by: nameOf(state, id) }].slice(-REACT_KEEP);
+        return;
+      }
       case 'set_avatar': {
         const p = state.players[id];
         if (p && isAvatar(value)) p.avatar = value;

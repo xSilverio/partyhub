@@ -1,4 +1,5 @@
 // TV kabuğu: 2/3 ana sahne + 1/3 durum sütunu (Bilgisayar/Tablet seçici Ayarlar içinde).
+import { ReactionRain } from './reactions';
 import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { startHost, type Host } from '../engine/host';
@@ -73,6 +74,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
     <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`}>
       <PixelBg theme={view.theme} class="lobby-art" />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
+        <ReactionRain events={view.reactions} />
         {(view.game || view.final) && <PixelBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}
         <div class="stage-scroll" ref={scroller}>
           <Stage view={view} />

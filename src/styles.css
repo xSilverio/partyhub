@@ -214,3 +214,14 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .tv .players .player-line { min-width: 0; overflow-wrap: anywhere; }
 
 .music-controls > button { flex: 1; }
+
+.how { text-align: left; }
+.how summary { cursor: pointer; font-weight: 700; }
+.how ol { margin: .5em 0 0; padding-left: 1.3em; }
+.react-bar { position: sticky; bottom: 0; display: flex; gap: .3em; justify-content: center; padding: .3em 0; }
+.react-bar button { flex: 1; min-width: 0; padding: .35em 0; }
+.react-bar .pixel-icon { width: 1.8em; height: 1.8em; }
+.react-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
+.react-rain figure { position: absolute; bottom: -90px; margin: 0; display: grid; justify-items: center; font-weight: 700; text-shadow: 2px 2px 0 #000; animation: react-fly 3.2s linear forwards; }
+.react-rain .pixel-icon { width: 56px; height: 56px; }
+@keyframes react-fly { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: 1; transform: translateY(-12vh) scale(1.1); } 75% { opacity: 1; } 100% { transform: translateY(-70vh) scale(1); opacity: 0; } }

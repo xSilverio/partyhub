@@ -1,46 +1,18 @@
 // Kim Yazdı?: herkes aynı soruya isimsiz cevap yazar; cevaplar tek tek gösterilir, sahibini tahmin edilir.
+import { BASE_LIBRARY } from '../../questions/library';
 import { shuffle } from '../../questions/rng';
+import { MULTIPLIERS } from '../../score';
+import type { Difficulty } from '../../types';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 const MAX_ANSWER = 100;
 
-export const PROMPTS = [
-  'Gizlice en çok dinlediğin şarkı ne?',
-  'Hayatında yediğin en tuhaf şey neydi?',
-  'Bir günlüğüne görünmez olsan ilk ne yapardın?',
-  'En saçma korkun ne?',
-  'Kimseye söylemediğin küçük bir takıntın?',
-  'Çocukken büyüyünce ne olacaktın?',
-  'Lotodan büyük ikramiye çıksa alacağın ilk gereksiz şey?',
-  'En son neye kahkahalarla güldün?',
-  'Telefonunda en utanacağın uygulama ya da arama ne?',
-  'Kendine bir süper güç seç ve ne için kullanacağını yaz.',
-  'En kötü yemek denemen neydi?',
-  'Bu grupla ıssız adaya düşsek yanına alacağın tek eşya?',
-  'En son söylediğin küçük yalan neydi?',
-  'Bir film adıyla aşk hayatını özetle.',
-  'Sabah seni en çok sinirlendiren şey?',
-  'Gece yarısı buzdolabından ilk neyi alırsın?',
-  'Ünlü olsan ne yüzünden olurdun?',
-  'Hayatında en gereksiz para harcadığın şey?',
-  'Çocukluğundan kalma en utanç verici anın?',
-  'Bir gün boyunca başka biri olsan kim olurdun?',
-  'Asla itiraf etmeyeceğin ama sevdiğin dizi ya da program?',
-  'Kendi mezar taşına yazılacak cümle?',
-  'En garip rüyan neydi?',
-  'Bu gece eve nasıl dönmek isterdin?',
-  'Birine verdiğin en kötü tavsiye?',
-  'Telefonsuz kalsan ilk bir saatte ne yaparsın?',
-  'Seni anında mutlu eden şey?',
-  'Dans ederken imza hareketin ne?',
-  'Okulda yakalandığın en komik an?',
-  'Bu gruptan birine söylemek istediğin ama söylemediğin bir iltifat?',
-];
-
 interface Data {
   prompt: string;
+  /** Sorunun zorluğu; puan çarpanını belirler. */
+  level: Difficulty;
   used: string[];
   phase: 'write' | 'guess' | 'reveal';
   answers: Record<string, string>;
@@ -48,6 +20,16 @@ interface Data {
   order: string[];
   at: number;
   guesses: Record<string, string>;
+}
+
+/** Seçili zorluklardan, bu oyunda sorulmamış bir soru; kalmadıysa null. */
+function pick(ctx: Ctx, used: string[]): { prompt: string; level: Difficulty } | null {
+  const lists = ctx.whoWrotePrompts?.() ?? BASE_LIBRARY.whoWrote;
+  const open = ctx.state.difficulties
+    .map((level) => ({ level, fresh: lists[level].filter((p) => !used.includes(p)) }))
+    .filter((o) => o.fresh.length);
+  const chosen = open[Math.floor(ctx.rng() * open.length)];
+  return chosen ? { level: chosen.level, prompt: chosen.fresh[Math.floor(ctx.rng() * chosen.fresh.length)]! } : null;
 }
 
 const author = (data: Data) => data.order[data.at]!;
@@ -67,12 +49,12 @@ function reveal(ctx: Ctx, data: Data) {
   for (const [id, guess] of Object.entries(data.guesses)) {
     if (guess === owner) {
       hits++;
-      give(ctx, id, 'whowrote', 1);
+      give(ctx, id, 'whowrote', MULTIPLIERS[data.level]);
       bump(ctx, id, 'guessed');
     } else bump(ctx, owner, 'mystery');
   }
   // Kimse bilemediyse saklanmayı başaran yazar kazanır.
-  if (!hits && Object.keys(data.guesses).length) give(ctx, owner, 'whowrote', 1);
+  if (!hits && Object.keys(data.guesses).length) give(ctx, owner, 'whowrote', MULTIPLIERS[data.level]);
   log(ctx, 'whowrote', `“${data.prompt}” → ${nameOf(ctx.state, owner)}: “${data.answers[owner]}” (${hits} kişi bildi)`, !hits);
 }
 
@@ -84,8 +66,8 @@ const allGuessed = (ctx: Ctx, data: Data) => guessers(ctx.state, data).every((p)
 
 export const whoWrote: GameModule<Data> = {
   async start(ctx) {
-    const prompt = PROMPTS[Math.floor(ctx.rng() * PROMPTS.length)]!;
-    return { prompt, used: [prompt], phase: 'write', answers: {}, order: [], at: 0, guesses: {} };
+    const first = pick(ctx, [])!;
+    return { ...first, used: [first.prompt], phase: 'write', answers: {}, order: [], at: 0, guesses: {} };
   },
   act(ctx, data, id, value) {
     if (data.phase === 'write') {
@@ -111,10 +93,9 @@ export const whoWrote: GameModule<Data> = {
       data.guesses = {};
       data.phase = 'guess';
     } else {
-      const fresh = PROMPTS.filter((p) => !data.used.includes(p));
-      if (!fresh.length) return false;
-      const prompt = fresh[Math.floor(ctx.rng() * fresh.length)]!;
-      Object.assign(data, { prompt, used: [...data.used, prompt], phase: 'write', answers: {}, order: [], at: 0, guesses: {} });
+      const fresh = pick(ctx, data.used);
+      if (!fresh) return false;
+      Object.assign(data, { ...fresh, used: [...data.used, fresh.prompt], phase: 'write', answers: {}, order: [], at: 0, guesses: {} });
       ctx.state.game!.round++;
     }
     return true;
@@ -143,6 +124,7 @@ export const whoWrote: GameModule<Data> = {
       return {
         phase: data.phase,
         prompt: data.prompt,
+        x: MULTIPLIERS[data.level],
         progress: { done: players.filter((p) => data.answers[p.id]).length, total: players.length },
       };
     }

@@ -21,6 +21,8 @@ export interface Library {
   /** Cesaret dışındaki her şey "truth" altındadır. */
   pools: Record<QuestionGame, Record<Difficulty, Record<TodKind, Entry[]>>>;
   know: KnowQuestion[];
+  /** "Kim Yazdı?" soruları: herkes kendi cevabını yazar. */
+  whoWrote: Record<Difficulty, string[]>;
 }
 
 const KEY = 'ph.library';
@@ -59,7 +61,7 @@ function knowQuestion(line: unknown): KnowQuestion {
 function read(raw: unknown, fallback?: Library): Library {
   const root = node(raw) ?? {};
   const old = node(root.games);
-  if (!old && !root.know && !GAMES.some((g) => root[g])) throw new Error('Dosyada tanınan bir soru bölümü yok.');
+  if (!old && !root.know && !root.who_wrote && !GAMES.some((g) => root[g])) throw new Error('Dosyada tanınan bir soru bölümü yok.');
   const pools = {} as Library['pools'];
   for (const g of GAMES) {
     pools[g] = {} as Record<Difficulty, Record<TodKind, Entry[]>>;
@@ -74,7 +76,13 @@ function read(raw: unknown, fallback?: Library): Library {
     }
   }
   const know = Array.isArray(root.know) ? root.know.map(knowQuestion) : [];
-  return { pools, know: know.length ? know : (fallback?.know ?? []) };
+  const whoWrote = {} as Library['whoWrote'];
+  for (const d of DIFFICULTIES) {
+    const list = node(root.who_wrote)?.[d] ?? [];
+    if (!Array.isArray(list) || !list.every((t) => typeof t === 'string' && t.trim())) throw new Error(`who_wrote.${d}: soru listesi hatalı.`);
+    whoWrote[d] = list.length ? (list as string[]).map((t) => t.trim()) : (fallback?.whoWrote[d] ?? []);
+  }
+  return { pools, know: know.length ? know : (fallback?.know ?? []), whoWrote };
 }
 
 export const BASE_LIBRARY = read(base);
@@ -90,7 +98,7 @@ export function parseLibrary(text: string): Library {
 }
 
 /** Dosya biçimine geri çevirir. */
-export function serializeLibrary({ pools, know }: Library): string {
+export function serializeLibrary({ pools, know, whoWrote }: Library): string {
   const group = (list: Entry[]) => {
     const out: Record<string, string[]> = {};
     for (const { text, x, partner } of list) (out[x] ??= []).push(partner ? `@${text}` : text);
@@ -99,6 +107,7 @@ export function serializeLibrary({ pools, know }: Library): string {
   const file: Node = { schemaVersion: '2.0.0' };
   for (const g of GAMES)
     file[g] = Object.fromEntries(DIFFICULTIES.map((d) => [d, g === 'truth_or_dare' ? { truth: group(pools[g][d].truth), dare: group(pools[g][d].dare) } : group(pools[g][d].truth)]));
+  file.who_wrote = whoWrote;
   file.know = know.map((k) => [k.q, ...k.options].join('|'));
   return JSON.stringify(file, null, 1);
 }

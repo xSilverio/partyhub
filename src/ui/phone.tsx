@@ -10,6 +10,10 @@ import { ActionPanel, Central, DuelMenu } from './controls';
 import { SideMenu } from './gm';
 import { JukeboxDrawer } from './jukebox';
 import { NowBar } from './now-bar';
+import { FINAL_STEPS } from '../engine/final';
+import { HowTo } from './how';
+import { saveMemory } from './memory';
+import { ReactionBar } from './reactions';
 import { PixelBg } from './scenes/PixelBg';
 import { PERKS } from '../perks';
 import { useWakeLock } from './wake';
@@ -137,12 +141,17 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
                 <button onClick={() => setEditing(true)}>✏️ Karakterim</button>
               </div>
             )}
+            {(pub.game || me.ice) && <HowTo game={pub.game?.id ?? 'ice_breaker'} open={pub.game ? pub.game.round === 1 : false} />}
             <Central {...controls} />
+            {pub.final && pub.final.step >= FINAL_STEPS - 1 && (
+              <button class="primary" onClick={() => void saveMemory(pub)}>📸 Gece hatırasını kaydet</button>
+            )}
+            {(pub.game || pub.final) && <ReactionBar send={send} />}
           </>
         )}
       </main>
 
-      {popup && (
+      {popup && (popup !== 'summary' || pub.summary) && (
         <div class="overlay" onClick={(e) => e.target === e.currentTarget && setPopup(null)}>
           <div class="card col popup">
             {popup === 'duel' && <DuelMenu {...controls} close={() => setPopup(null)} />}

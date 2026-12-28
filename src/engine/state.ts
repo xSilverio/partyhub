@@ -96,6 +96,8 @@ export interface Playlist {
 
 export type MusicControl = 'toggle' | 'next' | 'prev' | 'shuffle' | 'pause';
 
+import type { ReactionEvent } from '../reactions';
+
 export interface FinalState {
   step: number;
   highlights: number[];
@@ -120,6 +122,10 @@ export interface HostState {
   final: FinalState | null;
   jukebox: JukeboxState;
   notice: string | null;
+  /** Son emoji tepkileri (TV'de uçar). */
+  reactions?: ReactionEvent[];
+  /** Oyuncu başına son tepki anı. */
+  reactedAt?: Record<string, number>;
   /** GM süreyi durdurduysa sayaçların en son ötelendiği an. */
   pausedAt?: number | null;
 }
@@ -148,6 +154,7 @@ export interface Ctx {
   rng: Rng;
   draw(game: QuestionGame, kind?: TodKind): Promise<Question>;
   knowQuestions?(): { q: string; options: string[] }[];
+  whoWrotePrompts?(): Record<Difficulty, string[]>;
   /** Timeline'daki öne çıkan satır indeksleri; AI yoksa null. */
   pickHighlights?(lines: string[]): Promise<number[] | null>;
   searchTracks?(query: string): Promise<SongResult[]>;

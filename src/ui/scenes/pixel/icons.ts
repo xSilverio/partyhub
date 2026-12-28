@@ -52,6 +52,18 @@ export const ICONS = {
   phone: art(`
     ...kkkkkk... ..kggggggk.. ..kbbbbbbk.. ..kbwwbbbk.. ..kbwbbbbk.. ..kbbbbbbk..
     ..kbbbbbbk.. ..kbbbbbbk.. ..kbbbbbbk.. ..kgggwggk.. ..kggggggk.. ...kkkkkk...`),
+  laugh: art(`
+    ...kkkkkk... .kkyyyyyykk. .kyyyyyyyyk. kykkyyyykkyk kkyykyykyykk kbyyyyyyyybk
+    bbkkkkkkkkbb bbkwwwwwwkbb kykrrrrrrkyk .kykrrrrkyk. .kkykkkkykk. ...kkkkkk...`),
+  clap: art(`
+    ..y......y.. ...y....y... .....kk..... ...kkskkk... ..kssksksk.. .kssksksksk.
+    .ksssksssssk ksksssssssk. kssssssssk.. .kssssssk... ..kbbbbk.... ...kkkk.....`),
+  wow: art(`
+    ...kkkkkk... .kkyyyyyykk. .kyyyyyyyyk. kyywkyywkyyk kyykkyykkyyk kyyyyyyyyyyk
+    kyyyyyyyyyyk kyyyykkyyyyk kyyykrrkyyyk .kyykrrkyyk. .kkyykkyykk. ...kkkkkk...`),
+  skull: art(`
+    ...kkkkkk... ..kwwwwwwk.. .kwwwwwwwwk. kwwwwwwwwwwk kwkkkwwkkkwk kwkkkwwkkkwk
+    kwwwwkkwwwwk .kwwwkkwwwk. ..kwwwwwwk.. ..kwkwkwkk.. ..kkkkkkkk.. ............`),
   rock: art(`
     ............ ............ ....kkkk.... ..kklllgkk.. .klwllgggggk .klllggggggk
     klllgggggkgk kllgggggkggk kgggggggggkk .kkkkkkkkkk. ............ ............`),

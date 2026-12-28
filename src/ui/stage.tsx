@@ -4,6 +4,7 @@ import { GAME_NAMES } from '../types';
 import { Avatar } from './avatar';
 import { Countdown } from './countdown';
 import { FinalStage } from './final';
+import { HowTo } from './how';
 
 export function Stage({ view }: { view: PublicView }) {
   const g = view.game;
@@ -54,6 +55,7 @@ export function Stage({ view }: { view: PublicView }) {
       <div class="muted">{GAME_NAMES[g.id]} · Tur {g.round}</div>
       {g.title && <h1>{g.title}</h1>}
       <Countdown {...g} />
+      {g.round === 1 && !g.reveal && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
       {g.prompt && <p class="prompt">{g.prompt}</p>}
       {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
       {g.choices && (

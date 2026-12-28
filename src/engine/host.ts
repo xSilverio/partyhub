@@ -64,6 +64,7 @@ export function startHost(
       return provider.next(game, levels[Math.floor(Math.random() * levels.length)]!, kind);
     },
     knowQuestions: () => library.get().know,
+    whoWrotePrompts: () => library.get().whoWrote,
     searchTracks: searchSpotify,
     controlMusic: controlSpotify,
     async pickHighlights(lines) {

@@ -1,4 +1,5 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
+import type { ReactionEvent } from '../reactions';
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent } from '../types';
 import type { PerkId } from '../perks';
 import type { HostState, NowPlaying, Playlist, SongSearch, Summary, Track } from './state';
@@ -80,6 +81,7 @@ export interface PublicView {
   jukebox: { queue: Track[]; current: Track | null; library: string[]; now: NowPlaying | null; spotify: boolean; playlist: Playlist | null; error: string };
   final: PublicFinal | null;
   notice: string | null;
+  reactions: ReactionEvent[];
 }
 
 export interface PrivateView {
@@ -127,5 +129,6 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     },
     final: null,
     notice: s.notice,
+    reactions: s.reactions ?? [],
   };
 }
