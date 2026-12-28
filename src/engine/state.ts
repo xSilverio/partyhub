@@ -97,6 +97,7 @@ export interface Playlist {
 export type MusicControl = 'toggle' | 'next' | 'prev' | 'shuffle' | 'pause';
 
 import type { ReactionEvent } from '../reactions';
+import type { ListName } from '../questions/library';
 
 export interface FinalState {
   step: number;
@@ -154,7 +155,7 @@ export interface Ctx {
   rng: Rng;
   draw(game: QuestionGame, kind?: TodKind): Promise<Question>;
   knowQuestions?(): { q: string; options: string[] }[];
-  whoWrotePrompts?(): Record<Difficulty, string[]>;
+  lists?(name: ListName): Record<Difficulty, string[]>;
   /** Timeline'daki öne çıkan satır indeksleri; AI yoksa null. */
   pickHighlights?(lines: string[]): Promise<number[] | null>;
   searchTracks?(query: string): Promise<SongResult[]>;

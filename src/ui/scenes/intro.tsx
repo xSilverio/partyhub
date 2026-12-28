@@ -8,6 +8,9 @@ import { preloadSounds } from './sfx';
 
 const KEY = 'ph.intro';
 // Varsayılan açık: TV bir gösteri ekranı; istemeyen Ayarlar'dan kapatır.
+/** Açılış sahnesi olmayan oyunlar. */
+const hasScene = (game: ScoreKey): game is SceneKey => !(['lookalike', 'whowrote', 'taboo', 'wavelength', 'charades'] as ScoreKey[]).includes(game);
+
 export const introEnabled = () => localStorage.getItem(KEY) !== 'off';
 export const setIntroEnabled = (on: boolean) => localStorage.setItem(KEY, on ? 'on' : 'off');
 
@@ -18,7 +21,7 @@ export function GameIntro({ view }: { view: PublicView }) {
   useEffect(preloadSounds, []);
   const [playing, setPlaying] = useState<{ game: SceneKey; theme: ThemeId; run: number } | null>(null);
   // Her oyunun giriş sahnesi yok.
-  const play = (next: ScoreKey) => next !== 'lookalike' && next !== 'whowrote' && introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
+  const play = (next: ScoreKey) => hasScene(next) && introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
 
   useEffect(() => {
     if (game === previous.current) return;

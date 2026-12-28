@@ -17,6 +17,10 @@ export const BASE_POINTS: Record<ScoreKey, number> = {
   know: 10,
   lookalike: 10,
   whowrote: 10,
+  // Tabu'da bilinen her kelime takımdaki herkese yazılır.
+  taboo: 5,
+  wavelength: 10,
+  charades: 20,
 };
 
 /** En yakın kademe. */

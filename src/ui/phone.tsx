@@ -141,7 +141,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
                 <button onClick={() => setEditing(true)}>✏️ Karakterim</button>
               </div>
             )}
-            {(pub.game || me.ice) && <HowTo game={pub.game?.id ?? 'ice_breaker'} open={pub.game ? pub.game.round === 1 : false} />}
+            {(pub.game || me.ice) && <HowTo game={pub.game?.id ?? 'ice_breaker'} open={pub.game ? pub.game.round === 1 && pub.game.phase !== 'play' : false} />}
             <Central {...controls} />
             {pub.final && pub.final.step >= FINAL_STEPS - 1 && (
               <button class="primary" onClick={() => void saveMemory(pub)}>📸 Gece hatırasını kaydet</button>

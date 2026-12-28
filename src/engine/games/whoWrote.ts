@@ -24,7 +24,7 @@ interface Data {
 
 /** Seçili zorluklardan, bu oyunda sorulmamış bir soru; kalmadıysa null. */
 function pick(ctx: Ctx, used: string[]): { prompt: string; level: Difficulty } | null {
-  const lists = ctx.whoWrotePrompts?.() ?? BASE_LIBRARY.whoWrote;
+  const lists = ctx.lists?.('whoWrote') ?? BASE_LIBRARY.whoWrote;
   const open = ctx.state.difficulties
     .map((level) => ({ level, fresh: lists[level].filter((p) => !used.includes(p)) }))
     .filter((o) => o.fresh.length);

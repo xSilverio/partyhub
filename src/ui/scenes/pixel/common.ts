@@ -14,6 +14,9 @@ const TITLES: Record<ScoreKey, string[]> = {
   duel: ['1V1'],
   lookalike: ['KİM KENDİNE', 'BENZİYOR?'],
   whowrote: ['KİM YAZDI?'],
+  taboo: ['TABU'],
+  wavelength: ['AYNI DALGA'],
+  charades: ['SESSİZ', 'SİNEMA'],
 };
 // Adlar değişirse başlıklar da elle güncellenmeli.
 export const titleFor = (game: ScoreKey) => TITLES[game] ?? [GAME_NAMES[game].toLocaleUpperCase('tr')];

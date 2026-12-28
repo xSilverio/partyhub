@@ -23,7 +23,16 @@ export interface Library {
   know: KnowQuestion[];
   /** "Kim Yazdı?" soruları: herkes kendi cevabını yazar. */
   whoWrote: Record<Difficulty, string[]>;
+  /** Tabu kartı: "kelime|yasak 1|…|yasak 5". */
+  taboo: Record<Difficulty, string[]>;
+  /** Sessiz Sinema: film, dizi ya da eylem. */
+  charades: Record<Difficulty, string[]>;
+  /** Aynı Dalga kategorileri. */
+  wave: Record<Difficulty, string[]>;
 }
+
+const LISTS = { whoWrote: 'who_wrote', taboo: 'taboo', charades: 'charades', wave: 'wave' } as const;
+export type ListName = keyof typeof LISTS;
 
 const KEY = 'ph.library';
 const GAMES: QuestionGame[] = ['nhie', 'most_likely', 'ice_breaker', 'truth_or_dare'];
@@ -61,7 +70,7 @@ function knowQuestion(line: unknown): KnowQuestion {
 function read(raw: unknown, fallback?: Library): Library {
   const root = node(raw) ?? {};
   const old = node(root.games);
-  if (!old && !root.know && !root.who_wrote && !GAMES.some((g) => root[g])) throw new Error('Dosyada tanınan bir soru bölümü yok.');
+  if (!old && !root.know && !Object.values(LISTS).some((k) => root[k]) && !GAMES.some((g) => root[g])) throw new Error('Dosyada tanınan bir soru bölümü yok.');
   const pools = {} as Library['pools'];
   for (const g of GAMES) {
     pools[g] = {} as Record<Difficulty, Record<TodKind, Entry[]>>;
@@ -76,13 +85,17 @@ function read(raw: unknown, fallback?: Library): Library {
     }
   }
   const know = Array.isArray(root.know) ? root.know.map(knowQuestion) : [];
-  const whoWrote = {} as Library['whoWrote'];
-  for (const d of DIFFICULTIES) {
-    const list = node(root.who_wrote)?.[d] ?? [];
-    if (!Array.isArray(list) || !list.every((t) => typeof t === 'string' && t.trim())) throw new Error(`who_wrote.${d}: soru listesi hatalı.`);
-    whoWrote[d] = list.length ? (list as string[]).map((t) => t.trim()) : (fallback?.whoWrote[d] ?? []);
+  const lists = {} as Pick<Library, ListName>;
+  for (const [name, key] of Object.entries(LISTS) as [ListName, string][]) {
+    lists[name] = {} as Record<Difficulty, string[]>;
+    for (const d of DIFFICULTIES) {
+      const list = node(root[key])?.[d] ?? [];
+      const valid = (t: unknown) => typeof t === 'string' && !!t.trim() && (name !== 'taboo' || t.split('|').length > 1);
+      if (!Array.isArray(list) || !list.every(valid)) throw new Error(`${key}.${d}: liste hatalı.`);
+      lists[name][d] = list.length ? (list as string[]).map((t) => t.trim()) : (fallback?.[name][d] ?? []);
+    }
   }
-  return { pools, know: know.length ? know : (fallback?.know ?? []), whoWrote };
+  return { pools, know: know.length ? know : (fallback?.know ?? []), ...lists };
 }
 
 export const BASE_LIBRARY = read(base);
@@ -98,7 +111,7 @@ export function parseLibrary(text: string): Library {
 }
 
 /** Dosya biçimine geri çevirir. */
-export function serializeLibrary({ pools, know, whoWrote }: Library): string {
+export function serializeLibrary({ pools, know, ...lists }: Library): string {
   const group = (list: Entry[]) => {
     const out: Record<string, string[]> = {};
     for (const { text, x, partner } of list) (out[x] ??= []).push(partner ? `@${text}` : text);
@@ -107,7 +120,7 @@ export function serializeLibrary({ pools, know, whoWrote }: Library): string {
   const file: Node = { schemaVersion: '2.0.0' };
   for (const g of GAMES)
     file[g] = Object.fromEntries(DIFFICULTIES.map((d) => [d, g === 'truth_or_dare' ? { truth: group(pools[g][d].truth), dare: group(pools[g][d].dare) } : group(pools[g][d].truth)]));
-  file.who_wrote = whoWrote;
+  for (const [name, key] of Object.entries(LISTS) as [ListName, string][]) file[key] = lists[name];
   file.know = know.map((k) => [k.q, ...k.options].join('|'));
   return JSON.stringify(file, null, 1);
 }

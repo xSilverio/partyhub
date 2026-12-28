@@ -5,9 +5,9 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 export const THEMES = ['neon', 'christmas', 'halloween', 'obsidian'] as const;
 export type ThemeId = (typeof THEMES)[number];
 
-export type GameId = 'ice_breaker' | 'nhie' | 'truth_or_dare' | 'most_likely' | 'vampire' | 'know' | 'lookalike' | 'whowrote';
+export type GameId = 'ice_breaker' | 'nhie' | 'truth_or_dare' | 'most_likely' | 'vampire' | 'know' | 'lookalike' | 'whowrote' | 'taboo' | 'wavelength' | 'charades';
 export type ScoreKey = GameId | 'duel';
-export type QuestionGame = Exclude<GameId, 'vampire' | 'know' | 'lookalike' | 'whowrote'>;
+export type QuestionGame = Exclude<GameId, 'vampire' | 'know' | 'lookalike' | 'whowrote' | 'taboo' | 'wavelength' | 'charades'>;
 export type TodKind = 'truth' | 'dare';
 
 export interface Question {
@@ -68,6 +68,9 @@ export const GAME_NAMES: Record<ScoreKey, string> = {
   know: 'Beni Tanıyor musun?',
   lookalike: 'Kim Kendine Benziyor?',
   whowrote: 'Kim Yazdı?',
+  taboo: 'Tabu',
+  wavelength: 'Aynı Dalga',
+  charades: 'Sessiz Sinema',
 };
 
 export const DIFFICULTY_NAMES: Record<Difficulty, string> = {

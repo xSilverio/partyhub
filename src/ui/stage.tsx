@@ -55,7 +55,7 @@ export function Stage({ view }: { view: PublicView }) {
       <div class="muted">{GAME_NAMES[g.id]} · Tur {g.round}</div>
       {g.title && <h1>{g.title}</h1>}
       <Countdown {...g} />
-      {g.round === 1 && !g.reveal && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
+      {g.round === 1 && !['play', 'reveal', 'result', 'check'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
       {g.prompt && <p class="prompt">{g.prompt}</p>}
       {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
       {g.choices && (
