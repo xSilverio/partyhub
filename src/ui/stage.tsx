@@ -1,11 +1,56 @@
-// TV ana sahne içeriği. Oyun sahneleri Faz 5-6'da genişler.
+// TV ana sahne içeriği.
 import type { PublicView } from '../engine/views';
+import { GAME_NAMES } from '../types';
+import { Countdown } from './countdown';
 
 export function Stage({ view }: { view: PublicView }) {
+  const g = view.game;
+  const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
+
+  if (!g) {
+    return (
+      <div class="stage-inner">
+        {view.summary ? (
+          <>
+            <h1>{GAME_NAMES[view.summary.game]} özeti</h1>
+            {view.summary.rows.map((r, i) => (
+              <div class="summary-row" key={r.id}>
+                <span>{i + 1}. {r.name}</span><b>+{r.points}</b>
+              </div>
+            ))}
+          </>
+        ) : (
+          <>
+            <h1>Party Hub</h1>
+            <p class="muted">{view.players.length} oyuncu hazır. GM bir oyun seçsin.</p>
+          </>
+        )}
+        {view.notice && <p class="card">{view.notice}</p>}
+      </div>
+    );
+  }
+
+  const duel = view.duels.filter((d) => d.status !== 'done');
   return (
     <div class="stage-inner">
-      <h1>Party Hub</h1>
-      <p class="muted">{view.players.length} oyuncu hazır. GM bir oyun seçsin.</p>
+      <div class="muted">{GAME_NAMES[g.id]} · Tur {g.round}</div>
+      {g.title && <h1>{g.title}</h1>}
+      <Countdown deadline={g.deadline} />
+      {g.prompt && <p class="prompt">{g.prompt}</p>}
+      {g.progress && !g.reveal && <p class="muted">{g.progress.done}/{g.progress.total} cevapladı</p>}
+      {g.reveal && (
+        <div class="reveal">
+          <h2>{g.reveal.title}</h2>
+          {g.reveal.lines.map((l, i) => (
+            <div key={`${g.round}-${g.phase}-${i}`} class={`card reveal-line ${l.win ? 'win' : ''}`} style={{ animationDelay: `${i * 0.6}s` }}>
+              <b>{l.label}</b>
+              <div>{l.names.join(', ') || '—'}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {g.alive && <p class="muted">Hayatta: {g.alive.map(name).join(', ')}</p>}
+      {duel.map((d) => <p key={d.id}>⚔️ {name(d.a)} vs {name(d.b)}</p>)}
     </div>
   );
 }
