@@ -40,7 +40,7 @@ function world(t: number, theme: ThemeId) {
     person(XS[i]!, 152 - hop, c, mood, locked ? Math.sign(XS[CHOSEN]! - XS[i]!) : 0);
   });
   if (locked) {
-    const k = smooth(LOCK, LOCK + .35, t), y = Math.round(lerp(-20, 80, k) - Math.sin(k * Math.PI) * 8);
+    const k = smooth(LOCK, LOCK + .35, t), y = Math.round(lerp(-20, 84, k) - Math.sin(k * Math.PI) * 8);
     outlined(() => poly([[XS[CHOSEN]! - 13, y], [XS[CHOSEN]! - 14, y - 14], [XS[CHOSEN]! - 6, y - 7], [XS[CHOSEN]!, y - 17], [XS[CHOSEN]! + 6, y - 7], [XS[CHOSEN]! + 14, y - 14], [XS[CHOSEN]! + 13, y]], '#ffd45c'));
     sparks(XS[CHOSEN]!, 90, t - LOCK - .3);
     twinkle(XS[CHOSEN]! + 16, 76, Math.floor(t * 8) % 2 ? 3 : 1, '#fff');
