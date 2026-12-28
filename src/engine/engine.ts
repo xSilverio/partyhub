@@ -5,7 +5,6 @@ import type { Ctx, HostState } from './state';
 import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
 
 export interface GameModule<D = any> {
-  minPlayers: number;
   start(ctx: Ctx): Promise<D>;
   act(ctx: Ctx, data: D, playerId: string, value: string): void | Promise<void>;
   /** 'next' komutu; false dönerse oyun biter. Yetki kontrolü modüldedir. */
@@ -94,10 +93,6 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         const mod = Object.hasOwn(modules, value) ? modules[value as GameId] : undefined;
         if (!mod || state.game || state.final) return;
         if (!isGm(state, id)) return;
-        if (activePlayers(state).length < mod.minPlayers) {
-          state.notice = `${GAME_NAMES[value as GameId]} için en az ${mod.minPlayers} oyuncu gerekli.`;
-          return;
-        }
         state.summary = null;
         const game = { id: value as GameId, round: 1, data: null as unknown, gained: {} };
         state.game = game;
