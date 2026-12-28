@@ -46,6 +46,7 @@ export interface PublicDuel {
 
 export interface PublicFinal {
   step: number;
+  ai: boolean;
   breakdowns: { game: ScoreKey; rows: { name: string; points: number }[] }[];
   duels: { name: string; points: number }[];
   timeline: TimelineEvent[];
@@ -61,7 +62,7 @@ export interface PublicView {
   game: PublicGame | null;
   duels: PublicDuel[];
   summary: Summary | null;
-  jukebox: { queue: Track[]; current: Track | null };
+  jukebox: { queue: Track[]; current: Track | null; library: string[] };
   final: PublicFinal | null;
   notice: string | null;
 }
