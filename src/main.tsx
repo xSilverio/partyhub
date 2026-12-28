@@ -1,4 +1,5 @@
 import { render } from 'preact';
 import './styles.css';
+import { App } from './ui/app';
 
-render(<h1>Party Hub</h1>, document.getElementById('app')!);
+render(<App />, document.getElementById('app')!);
