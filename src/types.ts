@@ -12,11 +12,13 @@ export type TodKind = 'truth' | 'dare';
 
 export interface Question {
   text: string;
-  source: 'stock' | 'ai' | 'json';
+  source: 'stock' | 'ai' | 'json' | 'players';
   /** Bu sorunun puan çarpanı. */
   x: number;
   /** Görev başka bir oyuncuyu içerir; GM kim olacağını seçer. */
   partner?: boolean;
+  /** Soruyu oyuncular belirliyor; `x` GM girene kadar 0. */
+  custom?: boolean;
 }
 
 export const MAX_PLAYERS = 16;
