@@ -122,6 +122,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
                   <div class="row between" key={k}><span>{GAME_NAMES[k as ScoreKey]}</span><b>{v}</b></div>
                 ))}
                 <button class="primary" onClick={() => void client.leave()}>Ayrıl</button>
+                <button onClick={() => (client.cancel(), setCode(''), setPopup(null))}>Başka partiye geç (skorun kalır)</button>
               </>
             )}
             <button onClick={() => setPopup(null)}>Kapat</button>
