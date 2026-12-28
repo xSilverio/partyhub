@@ -22,7 +22,7 @@ function reveal(ctx: Ctx, data: Data) {
   const top = rows[0]?.voters.length ?? 0;
   const winners = rows.filter((r) => r.voters.length === top);
   // Herkes farklı kişiye oy verdiyse çoğunluk yoktur.
-  if (top > 1) winners.forEach((w) => w.voters.forEach((v) => give(ctx, v, 'most_likely')));
+  if (top > 1) winners.forEach((w) => w.voters.forEach((v) => give(ctx, v, 'most_likely', data.q.x)));
   if (!top) return;
   const names = winners.map((w) => nameOf(ctx.state, w.id)).join(', ');
   log(ctx, 'most_likely', `“${data.q.text}” → ${names} (${top} oy)`, top > 1);
@@ -60,6 +60,7 @@ export const mostLikely: GameModule<Data> = {
       phase: data.phase,
       prompt: data.q.text,
       source: data.q.source,
+      x: data.q.x,
       progress: { done: players.filter((p) => data.votes[p.id]).length, total: players.length },
       reveal:
         data.phase === 'reveal'
