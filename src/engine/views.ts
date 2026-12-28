@@ -63,6 +63,8 @@ export interface PublicView {
   players: { id: string; name: string; online: boolean }[];
   game: PublicGame | null;
   duels: PublicDuel[];
+  /** Aktif Ice Breaker ikilileri; sorular burada yer almaz. */
+  ices: { id: string; a: string; b: string }[];
   summary: Summary | null;
   jukebox: { queue: Track[]; current: Track | null; library: string[]; now: NowPlaying | null; spotify: boolean };
   final: PublicFinal | null;
@@ -78,6 +80,7 @@ export interface PrivateView {
   breakdown: Partial<Record<ScoreKey, number>>;
   game?: PrivateGame;
   duel?: PrivateGame;
+  ice?: { partner: string; question: string; round: number };
   /** Oyuncunun son Spotify araması. */
   search?: SongSearch;
 }
@@ -94,6 +97,7 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
       .map((p) => ({ id: p.id, name: p.name, online: (presence[p.id] ?? Infinity) < offlineAfter })),
     game: null,
     duels: [],
+    ices: [],
     summary: s.summary,
     jukebox: {
       queue: s.jukebox.queue,
