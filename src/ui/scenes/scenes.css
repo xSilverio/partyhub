@@ -1,0 +1,52 @@
+/* Oyun giriş sahneleri. Zamanlama: tokmak 1.6 s'de vurur, sahne 5.2 s'de biter. */
+.scene { position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer;
+  animation: scene-in .35s ease-out both, scene-out .5s ease-in 4.7s forwards; }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes scene-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes scene-out { to { opacity: 0; } }
+
+.xmas-ice { background: linear-gradient(#07152e, #123a5c 55%, #2b6486); }
+.bulb { animation: twinkle .72s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .35; } to { opacity: 1; filter: drop-shadow(0 0 12px currentColor) brightness(1.3); } }
+.snow i { position: absolute; top: -3%; border-radius: 50%; background: #fff; opacity: .85; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate(5vw, 108vh); } }
+
+.frozen { font: 900 68px system-ui, sans-serif; fill: #0b4a73; letter-spacing: 4px; opacity: .75; }
+
+/* Tokmak: uçarak gelir, gerilir, vurur, çekilir. Dönme ekseni sapın ucu. */
+.hammer { transform-box: view-box; transform-origin: 1350px 560px; animation: hammer 4.2s both; }
+@keyframes hammer {
+  0% { transform: translate(760px, -260px) rotate(380deg); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  23% { transform: translate(0, 0) rotate(5deg); animation-timing-function: ease-out; }
+  32% { transform: translate(0, 0) rotate(34deg); animation-timing-function: cubic-bezier(.7,0,1,.6); }
+  38% { transform: translate(0, 0) rotate(-64deg); animation-timing-function: ease-out; }
+  47% { transform: translate(0, 0) rotate(-40deg); }
+  60% { transform: translate(0, 0) rotate(-40deg); animation-timing-function: ease-in; }
+  76%, 100% { transform: translate(760px, 260px) rotate(40deg); }
+}
+
+.quake { animation: quake .45s linear 1.6s; }
+@keyframes quake { 10%, 50% { transform: translate(-18px, 8px); } 30%, 70% { transform: translate(14px, -10px); } 90% { transform: translate(-5px, 3px); } }
+
+.crack { fill: none; stroke: #fff; stroke-width: 6; stroke-linejoin: round; stroke-dasharray: 700; opacity: 0;
+  animation: crack .35s ease-out 1.6s both; }
+@keyframes crack { 0% { opacity: 1; stroke-dashoffset: 700; } 45% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+
+.shard { transform-box: fill-box; transform-origin: center; animation: shard 1.25s cubic-bezier(.15,.6,.45,1) 1.84s forwards; }
+@keyframes shard { 60% { opacity: .95; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.6); opacity: 0; } }
+.ice-shine, .ice-shadow { animation: gone .15s linear 1.84s forwards; }
+@keyframes gone { to { opacity: 0; } }
+
+.burst circle { opacity: 0; animation: burst 1.1s ease-out 1.75s forwards; }
+@keyframes burst { 0% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: flash .4s ease-out 1.6s; }
+@keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+
+.scene-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 8vh 12vw; text-align: center; color: #fff; pointer-events: none; }
+.scene-kicker { font-size: 3vw; font-weight: 800; color: #ffd166; letter-spacing: .1em; opacity: 0; animation: rise .5s ease-out 2.1s forwards; }
+.scene-prompt { font-size: 4.6vw; font-weight: 900; line-height: 1.2; margin-top: .4em; text-shadow: 0 4px 24px #001428;
+  opacity: 0; animation: pop-big .65s cubic-bezier(.2,1.5,.4,1) 2.3s forwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes pop-big { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
