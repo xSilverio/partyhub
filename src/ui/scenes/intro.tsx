@@ -2,11 +2,22 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PublicView } from '../../engine/views';
 import type { GameId, ThemeId } from '../../types';
-import { ICE_DURATION_MS, IceChristmas } from './ice-christmas';
+import { BottleChristmas } from './bottle-christmas';
+import { IceChristmas } from './ice-christmas';
+import { MostLikelyChristmas } from './mostlikely-christmas';
+import { NhieChristmas } from './nhie-christmas';
+import { VampireChristmas } from './vampire-christmas';
+import { SCENE_MS } from './xmas';
 
 /** Hazır sahneler; olmayan oyun/tema doğrudan sahneye geçer. */
-export const SCENES: Partial<Record<GameId, Partial<Record<ThemeId, { Scene: typeof IceChristmas; ms: number }>>>> = {
-  ice_breaker: { christmas: { Scene: IceChristmas, ms: ICE_DURATION_MS } },
+export const SCENES: Partial<Record<ThemeId, Partial<Record<GameId, () => preact.JSX.Element>>>> = {
+  christmas: {
+    ice_breaker: IceChristmas,
+    truth_or_dare: BottleChristmas,
+    nhie: NhieChristmas,
+    most_likely: MostLikelyChristmas,
+    vampire: VampireChristmas,
+  },
 };
 
 const KEY = 'ph.intro';
@@ -23,20 +34,20 @@ export function GameIntro({ view }: { view: PublicView }) {
   useEffect(() => {
     if (game === previous.current) return;
     previous.current = game;
-    setPlaying(game && SCENES[game]?.[view.theme] && introEnabled() ? { game, theme: view.theme } : null);
+    setPlaying(game && SCENES[view.theme]?.[game] && introEnabled() ? { game, theme: view.theme } : null);
   }, [game]);
 
-  const scene = playing && SCENES[playing.game]?.[playing.theme];
   useEffect(() => {
-    if (!scene) return;
-    const t = setTimeout(() => setPlaying(null), scene.ms);
+    if (!playing) return;
+    const t = setTimeout(() => setPlaying(null), SCENE_MS);
     return () => clearTimeout(t);
   }, [playing]);
 
-  if (!scene) return null;
+  const Scene = playing && SCENES[playing.theme]?.[playing.game];
+  if (!Scene) return null;
   return (
     <div onClick={() => setPlaying(null)}>
-      <scene.Scene />
+      <Scene />
     </div>
   );
 }
