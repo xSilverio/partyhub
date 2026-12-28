@@ -3,6 +3,7 @@ import type { ThemeId } from '../../../types';
 import { backdrop, foreground } from './backdrop';
 import { dropTitle, shake, sparks } from './common';
 import { H, W, clamp, erase, g, hash, lerp, outlined, poly, rect, round, smooth, stamp, disc, type Pt } from './kit';
+import { CAST, person } from './people';
 import type { PixelScene } from './types';
 
 const MEET = 1.2, GROW = 3.1, FULL = 3.9, BURST = 4.2, END = 5.6;
@@ -21,22 +22,6 @@ function bigHeart() {
   rect(-22, -6, 3, 4, '#ffb0c0');
 }
 
-function friend(x: number, shirt: string, hair: string, t: number, dir: number) {
-  const bob = Math.round(Math.abs(Math.sin(t * 4 + dir)) * 3);
-  const y = 154 - bob;
-  outlined(() => {
-    rect(x - 9, y - 9, 6, 9, '#2b2f6a'); rect(x + 3, y - 9, 6, 9, '#2b2f6a');
-    round(x - 13, y - 32, 27, 25, 7, shirt);
-    round(x - 15, y - 58, 31, 28, 12, '#ffd2b0');
-    round(x - 16, y - 62, 33, 14, 8, hair);
-    rect(dir > 0 ? x - 16 : x + 12, y - 52, 5, 14, hair);
-    for (let i = 0; i < 9; i++) rect(x + dir * (10 + i), y - 24 - i, 4, 4, shirt);
-  });
-  rect(x - 5 + dir * 3, y - 46, 2, 3, '#1a1c4a'); rect(x + 5 + dir * 3, y - 46, 2, 3, '#1a1c4a');
-  rect(x + dir * 2, y - 38, 6, 2, '#c4607a');
-  rect(x - 9 + dir * 3, y - 41, 4, 2, '#ff9aa8'); rect(x + 8 + dir * 3, y - 41, 4, 2, '#ff9aa8');
-}
-
 function bubble(x: number, y: number, k: number, mark: boolean) {
   if (k <= 0) return;
   outlined(() => {
@@ -51,8 +36,12 @@ function bubble(x: number, y: number, k: number, mark: boolean) {
 function world(t: number, theme: ThemeId) {
   backdrop(theme, t);
   const walk = smooth(0, MEET, t);
-  friend(Math.round(lerp(-20, 104, walk)), '#4da6ff', '#5a3420', t, 1);
-  friend(Math.round(lerp(340, 216, walk)), '#ffc23d', '#1a1230', t, -1);
+  // yürürken adım atarlar, buluşunca sevinçle hafifçe zıplarlar
+  const step = walk < 1 && Math.floor(t * 8) % 2 === 0;
+  const hop = (dir: number) => (walk < 1 ? 0 : Math.round(Math.abs(Math.sin(t * 4 + dir)) * 3));
+  const mood = t > MEET + .6 ? 'happy' : 'idle';
+  person(Math.round(lerp(-20, 104, walk)), 155 - hop(1), CAST[3]!, mood, 1, step);
+  person(Math.round(lerp(340, 216, walk)), 155 - hop(-1), CAST[0]!, mood, -1, step);
   bubble(70, 88, smooth(MEET, MEET + .25, t), Math.floor(t * 2) % 2 === 0);
   bubble(250, 88, smooth(MEET + .3, MEET + .55, t), Math.floor(t * 2) % 2 === 1);
   for (let i = 0; i < 9; i++) {

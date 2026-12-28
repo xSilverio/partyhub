@@ -3,29 +3,12 @@ import type { ThemeId } from '../../../types';
 import { backdrop, foreground } from './backdrop';
 import { dropTitle, impact, shake, sparks } from './common';
 import { H, W, clamp, dither, erase, g, hash, lerp, outlined, poly, rect, round, smooth, stamp, disc, oval, twinkle } from './kit';
+import { CAST, person } from './people';
 import type { PixelScene } from './types';
 
 const LOCK = 2.6, POKE = 3.4, TAP = 3.85, END = 5.6;
-const CAST = [
-  ['#ff6b81', '#5a3420'], ['#4fd0a5', '#1a1230'], ['#ffc23d', '#c4502a'], ['#4da6ff', '#ffe27a'], ['#c56bff', '#2a1a20'], ['#ff8a3a', '#e8e0f0'],
-] as const;
 const XS = [62, 102, 142, 182, 222, 262];
 const CHOSEN = 3;
-
-function person(x: number, y: number, [shirt, hair]: readonly [string, string], mood: 'idle' | 'shock' | 'point', dir: number) {
-  outlined(() => {
-    rect(x - 7, y - 8, 5, 8, '#2b2f6a'); rect(x + 2, y - 8, 5, 8, '#2b2f6a');
-    round(x - 10, y - 26, 21, 20, 5, shirt);
-    round(x - 11, y - 46, 23, 22, 9, '#ffd2b0');
-    round(x - 12, y - 49, 25, 11, 6, hair);
-    rect(x - 12, y - 42, 4, 9, hair);
-    if (mood === 'point') for (let i = 0; i < 14; i++) rect(x + dir * (8 + i), y - 20 - i * .5, 3, 3, i > 10 ? '#ffd2b0' : shirt);
-  });
-  const eye = mood === 'shock' ? 4 : 2;
-  rect(x - 5 + (mood === 'point' ? dir * 2 : 0), y - 37, 2, eye, '#1a1c4a');
-  rect(x + 4 + (mood === 'point' ? dir * 2 : 0), y - 37, 2, eye, '#1a1c4a');
-  if (mood === 'shock') { oval(x + 1, y - 29, 2, 2, '#7a2038'); rect(x + 14, y - 46, 2, 4, '#9be4fb'); } else rect(x - 1, y - 30, 4, 1, '#c4607a');
-}
 
 /** (0,0) parmak ucu kameraya bakan yumruk. */
 function finger() {
@@ -53,10 +36,11 @@ function world(t: number, theme: ThemeId) {
   const locked = t >= LOCK;
   CAST.forEach((c, i) => {
     const hop = locked ? 0 : Math.round(Math.abs(Math.sin(t * 6 + i)) * 3);
-    person(XS[i]!, 150 - hop, c, locked ? (i === CHOSEN ? 'shock' : 'point') : 'idle', Math.sign(XS[CHOSEN]! - XS[i]!));
+    const mood = locked ? (i === CHOSEN ? 'shock' : 'point') : 'idle';
+    person(XS[i]!, 152 - hop, c, mood, locked ? Math.sign(XS[CHOSEN]! - XS[i]!) : 0);
   });
   if (locked) {
-    const k = smooth(LOCK, LOCK + .35, t), y = Math.round(lerp(-20, 92, k) - Math.sin(k * Math.PI) * 8);
+    const k = smooth(LOCK, LOCK + .35, t), y = Math.round(lerp(-20, 88, k) - Math.sin(k * Math.PI) * 8);
     outlined(() => poly([[XS[CHOSEN]! - 13, y], [XS[CHOSEN]! - 14, y - 14], [XS[CHOSEN]! - 6, y - 7], [XS[CHOSEN]!, y - 17], [XS[CHOSEN]! + 6, y - 7], [XS[CHOSEN]! + 14, y - 14], [XS[CHOSEN]! + 13, y]], '#ffd45c'));
     sparks(XS[CHOSEN]!, 90, t - LOCK - .3);
     twinkle(XS[CHOSEN]! + 16, 76, Math.floor(t * 8) % 2 ? 3 : 1, '#fff');
