@@ -46,6 +46,17 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
     now: Date.now(),
     rng: Math.random,
     draw: (game: QuestionGame, kind?: TodKind) => provider.next(game, saved!.state.difficulty, kind),
+    async pickHighlights(lines) {
+      const key = aiKey.get();
+      if (!key || !lines.length) return null;
+      const numbered = lines.map((l, i) => `${i}: ${l}`).join('\n');
+      const out = await geminiJson(
+        key,
+        `Bir parti gecesinin olay listesi aşağıda. En eğlenceli ve unutulmaz en fazla 8 olayı seç. Yalnızca indeks numaralarından oluşan JSON dizisi döndür.\n\n${numbered}`,
+        12000,
+      );
+      return Array.isArray(out) ? out.map(Number) : null;
+    },
   });
 
   async function step() {
