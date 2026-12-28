@@ -1,5 +1,6 @@
 // Beni Tanıyor musun?: her oyuncu hakkında 3 soru; kendisi cevaplar, diğerleri cevabını tahmin eder.
-import { KNOW_QUESTIONS, type KnowQuestion } from '../../questions/know';
+import type { KnowQuestion } from '../../questions/know';
+import { BASE_LIBRARY } from '../../questions/library';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
@@ -99,9 +100,10 @@ function goTo(ctx: Ctx, data: Data, index: number) {
 
 export const know: GameModule<Data> = {
   async start(ctx) {
-    const pool = [...KNOW_QUESTIONS];
+    const questions = ctx.knowQuestions?.() ?? BASE_LIBRARY.know;
+    const pool = [...questions];
     const take = () => {
-      if (!pool.length) pool.push(...KNOW_QUESTIONS);
+      if (!pool.length) pool.push(...questions);
       return pool.splice(Math.floor(ctx.rng() * pool.length), 1)[0]!;
     };
     // Sırayla herkesten birer soru: aynı kişi art arda üç kez sorulmaz.
