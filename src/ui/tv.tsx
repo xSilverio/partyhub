@@ -8,6 +8,7 @@ import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { NowBar } from './now-bar';
+import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
 import { Stage } from './stage';
 import { TvExtras } from './tv-extras';
 
@@ -82,6 +83,10 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
             <select value={view.difficulty} onChange={(e) => h.command('set_difficulty', e.currentTarget.value)}>
               {DIFFICULTIES.map((d) => <option key={d} value={d}>{DIFFICULTY_NAMES[d]}</option>)}
             </select>
+            <label class="row">
+              <input type="checkbox" defaultChecked={introEnabled()} onChange={(e) => setIntroEnabled(e.currentTarget.checked)} />
+              Giriş animasyonları
+            </label>
             <input
               type="password"
               autocomplete="off"
@@ -97,6 +102,7 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
         </details>
         <TvExtras view={view} host={h} />
       </aside>
+      <GameIntro view={view} />
       {view.jukebox.now && <NowBar now={view.jukebox.now} />}
     </div>
   );
