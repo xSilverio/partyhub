@@ -1,7 +1,7 @@
 // Gemini istemcisi. Anahtar yalnızca bu cihazın localStorage'ında, süreli ("oturumluk") tutulur;
 // senkron katmanına veya depoya asla yazılmaz.
 import type { KV } from '../net/local';
-import { clampMultiplier } from '../score';
+import { snap } from '../score';
 
 const KEY = 'ph.aikey';
 export const KEY_TTL_MS = 12 * 60 * 60 * 1000;
@@ -49,6 +49,6 @@ export function parseQuestions(value: unknown, fallback: number): { text: string
     const raw = typeof item === 'string' ? { text: item } : (item as { text?: unknown; x?: unknown } | null);
     const text = typeof raw?.text === 'string' ? raw.text.trim() : '';
     if (text.length <= 3 || text.length >= 240) return [];
-    return [{ text, x: clampMultiplier(Number((raw as { x?: unknown }).x ?? fallback) || fallback) }];
+    return [{ text, x: snap(Number((raw as { x?: unknown }).x ?? fallback) || fallback) }];
   });
 }
