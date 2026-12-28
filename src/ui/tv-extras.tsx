@@ -1,7 +1,8 @@
-// TV durum sütunu ekleri (Jukebox oynatıcı Faz 7'de).
+// TV durum sütunu ekleri.
 import type { Host } from '../engine/host';
 import type { PublicView } from '../engine/views';
+import { TvJukebox } from '../jukebox/player';
 
-export function TvExtras(_: { view: PublicView; host: Host }) {
-  return null;
+export function TvExtras({ view, host }: { view: PublicView; host: Host }) {
+  return <TvJukebox current={view.jukebox.current} host={host} />;
 }
