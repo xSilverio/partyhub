@@ -2,22 +2,20 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PublicView } from '../../engine/views';
 import type { GameId, ThemeId } from '../../types';
-import { BottleChristmas } from './bottle-christmas';
-import { IceChristmas } from './ice-christmas';
-import { MostLikelyChristmas } from './mostlikely-christmas';
-import { NhieChristmas } from './nhie-christmas';
-import { VampireChristmas } from './vampire-christmas';
-import { SCENE_MS } from './xmas';
+import { BottleScene } from './bottle';
+import { IceScene } from './ice';
+import { MostLikelyScene } from './mostlikely';
+import { NhieScene } from './nhie';
+import { SCENE_MS, type SceneProps } from './themed';
+import { VampireScene } from './vampire';
+import './scenes.css';
 
-/** Hazır sahneler; olmayan oyun/tema doğrudan sahneye geçer. */
-export const SCENES: Partial<Record<ThemeId, Partial<Record<GameId, () => preact.JSX.Element>>>> = {
-  christmas: {
-    ice_breaker: IceChristmas,
-    truth_or_dare: BottleChristmas,
-    nhie: NhieChristmas,
-    most_likely: MostLikelyChristmas,
-    vampire: VampireChristmas,
-  },
+export const SCENES: Partial<Record<GameId, (props: SceneProps) => preact.JSX.Element>> = {
+  ice_breaker: IceScene,
+  truth_or_dare: BottleScene,
+  nhie: NhieScene,
+  most_likely: MostLikelyScene,
+  vampire: VampireScene,
 };
 
 const KEY = 'ph.intro';
@@ -34,7 +32,7 @@ export function GameIntro({ view }: { view: PublicView }) {
   useEffect(() => {
     if (game === previous.current) return;
     previous.current = game;
-    setPlaying(game && SCENES[view.theme]?.[game] && introEnabled() ? { game, theme: view.theme } : null);
+    setPlaying(game && SCENES[game] && introEnabled() ? { game, theme: view.theme } : null);
   }, [game]);
 
   useEffect(() => {
@@ -43,11 +41,11 @@ export function GameIntro({ view }: { view: PublicView }) {
     return () => clearTimeout(t);
   }, [playing]);
 
-  const Scene = playing && SCENES[playing.theme]?.[playing.game];
-  if (!Scene) return null;
+  const Scene = playing && SCENES[playing.game];
+  if (!playing || !Scene) return null;
   return (
     <div onClick={() => setPlaying(null)}>
-      <Scene />
+      <Scene theme={playing.theme} />
     </div>
   );
 }
