@@ -31,7 +31,6 @@ function reveal(ctx: Ctx, data: Data) {
 const allVoted = (ctx: Ctx, data: Data) => activePlayers(ctx.state).every((p) => data.votes[p.id]);
 
 export const mostLikely: GameModule<Data> = {
-  minPlayers: 3,
   async start(ctx) {
     return { q: await ctx.draw('most_likely'), phase: 'vote', votes: {} };
   },
