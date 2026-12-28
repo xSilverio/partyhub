@@ -83,6 +83,13 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
       case 'kick':
         if (isGm(state, id) && value !== id) removePlayer(ctx, value, 'kicked');
         return;
+      case 'transfer_gm':
+        // Yetki yalnızca aktif başka bir oyuncuya devredilir.
+        if (isGm(state, id) && value !== state.gmId && state.players[value]?.status === 'active') {
+          state.gmId = value;
+          log(ctx, 'gm', `GM artık ${nameOf(state, value)}.`);
+        }
+        return;
       case 'set_theme':
         if (isGm(state, id) && THEMES.includes(value as ThemeId)) state.theme = value as ThemeId;
         return;
