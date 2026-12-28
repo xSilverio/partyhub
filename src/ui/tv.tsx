@@ -5,10 +5,11 @@ import { startHost, type Host } from '../engine/host';
 import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
 import { logout as spotifyLogout } from '../jukebox/spotify';
-import { applyTheme, THEME_NAMES } from '../theme';
+import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { NowBar } from './now-bar';
 import { LobbyArt } from './scenes/backdrop';
+import { SceneBg } from './scenes/scene-bg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
 import { Stage } from './stage';
 import { TvExtras } from './tv-extras';
@@ -51,7 +52,15 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
     if (joinUrl) void QRCode.toDataURL(joinUrl, { margin: 1, width: 320 }).then(setQr);
   }, [joinUrl]);
 
-  if (!view) return <main class="join"><p>Oda kuruluyor…</p>{error && <p class="card">{error}</p>}</main>;
+  if (!view) {
+    return (
+      <main class="join">
+        <SceneBg theme={currentTheme()} fixed />
+        <p>Oda kuruluyor…</p>
+        {error && <p class="card">{error}</p>}
+      </main>
+    );
+  }
   const h = host.current!;
   const pickDevice = (d: Device) => (localStorage.setItem('ph.device', d), setDevice(d));
 
@@ -59,7 +68,10 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
     <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`}>
       <LobbyArt theme={view.theme} inset={0} />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
-        <Stage view={view} />
+        {(view.game || view.final) && <SceneBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}
+        <div class="stage-scroll">
+          <Stage view={view} />
+        </div>
       </section>
       <aside class="status">
         <div class="row">
@@ -70,10 +82,6 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
           ))}
         </div>
         {error && <div class="card">⚠️ {error}</div>}
-        <div class="row">
-          <a class="link" href="#/"><button>← Ana sayfa</button></a>
-          <a class="link" href={`#/tv${slot ? `?p=${slot}` : ''}`}><button>📋 Partiler / yeni parti</button></a>
-        </div>
         <div class="card center">
           <div class="muted">Oda kodu</div>
           <div class="code">{view.code}</div>
@@ -128,6 +136,10 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
           </div>
         </details>
         <TvExtras view={view} host={h} />
+        <nav class="row status-nav">
+          <a class="link" href="#/"><button>← Ana sayfa</button></a>
+          <a class="link" href={`#/tv${slot ? `?p=${slot}` : ''}`}><button>📋 Partiler / yeni parti</button></a>
+        </nav>
       </aside>
       <GameIntro view={view} />
       {view.jukebox.now && <NowBar now={view.jukebox.now} />}
