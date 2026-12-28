@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { ScoreKey, ThemeId } from '../../types';
 import { SCENES } from './pixel';
 import { H, W, into } from './pixel/kit';
+import { playCues } from './sfx';
 import './scenes.css';
 
 interface Props {
@@ -20,6 +21,7 @@ export function PixelStage({ game, theme, onDone }: Props) {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
     const scene = SCENES[game];
+    const silence = playCues(scene.cues);
     let start: number | undefined, frame = 0, last = -1;
     const tick = (now: number) => {
       start ??= now;
@@ -35,7 +37,8 @@ export function PixelStage({ game, theme, onDone }: Props) {
     frame = requestAnimationFrame(tick);
     // Arka plandaki sekmede kare gelmese de sahne kapanır.
     const timer = setTimeout(() => done.current(), scene.duration * 1000);
-    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+    // Sahne atlanırsa sesler de kesilir.
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); silence(); };
   }, [game, theme]);
 
   return <canvas ref={ref} class="pixel-scene" width={W} height={H} data-game={game} onClick={() => done.current()} />;

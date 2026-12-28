@@ -59,6 +59,7 @@ function print(alpha: number) {
 
 export const nhieScene: PixelScene = {
   duration: END,
+  cues: [...Array.from({ length: 5 }, (_, i) => [COUNT + i * STEP, 'pop'] as const), [SLAP, 'whoosh'], [HIT, 'slap'], [WIPE, 'squeak']],
   draw(t, theme) {
     const [sx, sy] = shake(t, t - HIT, 7);
     const wipe = smooth(WIPE, END - .2, t);

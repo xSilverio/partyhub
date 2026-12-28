@@ -11,6 +11,7 @@ import { NowBar } from './now-bar';
 import { LobbyArt } from './scenes/backdrop';
 import { SceneBg } from './scenes/scene-bg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
+import { setSfxEnabled, sfxEnabled } from './scenes/sfx';
 import { Stage } from './stage';
 import { TvExtras } from './tv-extras';
 
@@ -113,6 +114,10 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
             <label class="row">
               <input type="checkbox" defaultChecked={introEnabled()} onChange={(e) => setIntroEnabled(e.currentTarget.checked)} />
               Giriş animasyonları
+            </label>
+            <label class="row">
+              <input type="checkbox" defaultChecked={sfxEnabled()} onChange={(e) => setSfxEnabled(e.currentTarget.checked)} />
+              Sahne sesleri
             </label>
             <input
               type="password"

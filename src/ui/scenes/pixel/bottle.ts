@@ -91,8 +91,12 @@ function world(t: number, theme: ThemeId) {
   g.restore();
 }
 
+// şişenin her yarım turunda bir tık; dönüş yavaşladıkça aralar açılır
+const TICKS = Array.from({ length: 14 }, (_, i) => [SPIN + (STOP - SPIN) * (1 - (1 - i / 14) ** (1 / 3)), 'tick'] as const);
+
 export const bottleScene: PixelScene = {
   duration: END,
+  cues: [...TICKS, [STOP, 'ding'], [FLY, 'whoosh'], [FULL - .1, 'splash'], [DRAIN + .1, 'bubbles']],
   draw(t, theme) {
     if (t >= DRAIN) {
       glass(1, smooth(DRAIN, END - .15, t));

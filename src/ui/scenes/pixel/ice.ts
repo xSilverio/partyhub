@@ -165,6 +165,7 @@ function world(t: number, theme: ThemeId) {
 
 export const iceScene: PixelScene = {
   duration: END,
+  cues: [[HIT - .25, 'whoosh'], [HIT, 'hit'], [BREAK, 'iceBreak'], [THROW, 'whoosh'], [CRACK, 'crack'], [FALL, 'glass']],
   draw(t, theme) {
     const frame = () => {
       const at = Math.min(t, FALL);

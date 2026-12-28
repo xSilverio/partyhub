@@ -9,6 +9,8 @@ describe('pixel art sahneleri', () => {
     for (const key of Object.keys(GAME_NAMES) as ScoreKey[]) {
       expect(titleFor(key).join(' ').length).toBeGreaterThan(0);
       expect(SCENES[key].duration).toBeGreaterThan(3);
+      expect(SCENES[key].cues.length).toBeGreaterThan(0);
+      for (const [at] of SCENES[key].cues) expect(at >= 0 && at < SCENES[key].duration).toBe(true);
     }
   });
 });
