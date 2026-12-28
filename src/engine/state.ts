@@ -28,7 +28,7 @@ export interface Duel {
 
 export interface Track {
   id: string;
-  source: 'youtube' | 'spotify';
+  source: 'youtube' | 'spotify' | 'local';
   ref: string;
   label: string;
   by: string;
@@ -37,6 +37,8 @@ export interface Track {
 export interface FinalState {
   step: number;
   highlights: number[];
+  /** İşaretleri Gemini mi seçti. */
+  ai: boolean;
 }
 
 export interface HostState {
@@ -51,7 +53,7 @@ export interface HostState {
   summary: Summary | null;
   seq: number;
   final: FinalState | null;
-  jukebox: { queue: Track[]; current: Track | null };
+  jukebox: { queue: Track[]; current: Track | null; library: string[] };
   notice: string | null;
 }
 
@@ -68,7 +70,7 @@ export function newState(code: string): HostState {
     summary: null,
     seq: 0,
     final: null,
-    jukebox: { queue: [], current: null },
+    jukebox: { queue: [], current: null, library: [] },
     notice: null,
   };
 }
@@ -78,4 +80,6 @@ export interface Ctx {
   now: number;
   rng: Rng;
   draw(game: QuestionGame, kind?: TodKind): Promise<Question>;
+  /** Timeline'daki öne çıkan satır indeksleri; AI yoksa null. */
+  pickHighlights?(lines: string[]): Promise<number[] | null>;
 }
