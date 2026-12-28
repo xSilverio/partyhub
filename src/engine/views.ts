@@ -1,0 +1,97 @@
+// Gizli durumdan herkese açık ve oyuncuya özel görünümler.
+import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent } from '../types';
+import type { HostState, Summary, Track } from './state';
+
+export interface Reveal {
+  title: string;
+  lines: { label: string; names: string[]; win?: boolean }[];
+}
+
+export interface PublicGame {
+  id: GameId;
+  round: number;
+  phase: string;
+  title?: string;
+  prompt?: string;
+  source?: string;
+  activeId?: string;
+  /** Cevap veren / beklenen sayısı; seçim içeriği asla açıklanmaz. */
+  progress?: { done: number; total: number };
+  reveal?: Reveal;
+  deadline?: number;
+  alive?: string[];
+}
+
+export interface Action {
+  command: 'act' | 'duel_respond' | 'duel_pick';
+  title: string;
+  options: { value: string; label: string; icon?: string }[];
+  selected?: string;
+}
+
+export interface PrivateGame {
+  action?: Action;
+  role?: { name: string; desc: string };
+  info?: string[];
+}
+
+export interface PublicDuel {
+  id: string;
+  a: string;
+  b: string;
+  status: 'pending' | 'picking' | 'done';
+  winnerId: string | null;
+  picks?: Record<string, string>;
+}
+
+export interface PublicFinal {
+  step: number;
+  breakdowns: { game: ScoreKey; rows: { name: string; points: number }[] }[];
+  duels: { name: string; points: number }[];
+  timeline: TimelineEvent[];
+  podium: { name: string; score: number }[];
+}
+
+export interface PublicView {
+  code: string;
+  theme: ThemeId;
+  difficulty: Difficulty;
+  gmId: string | null;
+  players: { id: string; name: string; online: boolean }[];
+  game: PublicGame | null;
+  duels: PublicDuel[];
+  summary: Summary | null;
+  jukebox: { queue: Track[]; current: Track | null };
+  final: PublicFinal | null;
+  notice: string | null;
+}
+
+export interface PrivateView {
+  id: string;
+  name: string;
+  status: PlayerStatus;
+  isGm: boolean;
+  score: number;
+  breakdown: Partial<Record<ScoreKey, number>>;
+  game?: PrivateGame;
+  duel?: PrivateGame;
+}
+
+export function basePublic(s: HostState, presence: Record<string, number>, offlineAfter: number): PublicView {
+  return {
+    code: s.code,
+    theme: s.theme,
+    difficulty: s.difficulty,
+    gmId: s.gmId,
+    players: Object.values(s.players)
+      .filter((p) => p.status === 'active')
+      .sort((a, b) => a.joinedAt - b.joinedAt)
+      .map((p) => ({ id: p.id, name: p.name, online: (presence[p.id] ?? Infinity) < offlineAfter })),
+    game: null,
+    duels: [],
+    summary: s.summary,
+    jukebox: s.jukebox,
+    final: null,
+    notice: s.notice,
+  };
+}
