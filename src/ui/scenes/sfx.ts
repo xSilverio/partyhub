@@ -12,11 +12,26 @@ export const SOUNDS: Record<ScoreKey, string> = {
   ice_breaker: iceBreaker, truth_or_dare: truthOrDare, nhie, most_likely: mostLikely, vampire, know, duel,
 };
 
-const KEY = 'ph.sfx';
-export const sfxEnabled = () => localStorage.getItem(KEY) !== 'off';
-export const setSfxEnabled = (on: boolean) => localStorage.setItem(KEY, on ? 'on' : 'off');
+const KEY = 'ph.sfx.volume';
+/** Sahne sesi düzeyi, 0 (kapalı) – 100. */
+export function volume(): number {
+  const saved = localStorage.getItem(KEY);
+  // Eski "Sahne sesleri" kutusu kapatılmışsa kapalı kalsın.
+  if (saved === null) return localStorage.getItem('ph.sfx') === 'off' ? 0 : 70;
+  return clampVolume(Number(saved));
+}
+const clampVolume = (v: number) => (Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 70);
+/** Düzeyi saklar ve çalmakta olan sese de hemen uygular. */
+export function setVolume(next: number): number {
+  const level = clampVolume(next);
+  localStorage.setItem(KEY, String(level));
+  if (audio && master) master.gain.setTargetAtTime(level / 100, audio.currentTime, 0.02);
+  return level;
+}
 
 let audio: AudioContext | undefined;
+/** Bütün sahne seslerinin geçtiği düzey düğmesi. */
+let master: GainNode | undefined;
 const loaded = new Map<ScoreKey, Promise<AudioBuffer | null>>();
 // Tarayıcı, sayfaya dokunulmadan ses açtırmaz; ilk dokunuşta uyandır.
 if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => void audio?.resume(), true);
@@ -34,17 +49,26 @@ function load(ctx: AudioContext, game: ScoreKey) {
   return buffer;
 }
 
-const context = () => (typeof AudioContext === 'undefined' ? undefined : (audio ??= new AudioContext()));
+function context() {
+  if (typeof AudioContext === 'undefined') return undefined;
+  if (!audio) {
+    audio = new AudioContext();
+    master = audio.createGain();
+    master.gain.value = volume() / 100;
+    master.connect(audio.destination);
+  }
+  return audio;
+}
 
 /** Sesleri önceden indirir ki ilk sahne gecikmesin. */
 export function preloadSounds() {
-  const ctx = sfxEnabled() ? context() : undefined;
+  const ctx = context();
   if (ctx) for (const game of Object.keys(SOUNDS) as ScoreKey[]) void load(ctx, game);
 }
 
 /** Sahnenin sesini çalar; geç yüklenirse görüntüye yetişecek yerden başlar. Dönen işlev susturur. */
 export function playSound(game: ScoreKey): () => void {
-  const ctx = sfxEnabled() ? context() : undefined;
+  const ctx = volume() ? context() : undefined;
   if (!ctx) return () => {};
   void ctx.resume().catch(() => {});
   // Ses hâlâ kilitliyse çalma: kilit açılınca sonradan patlamasın.
@@ -52,8 +76,7 @@ export function playSound(game: ScoreKey): () => void {
   const asked = performance.now();
   const gain = ctx.createGain();
   let source: AudioBufferSourceNode | undefined, stopped = false;
-  gain.gain.value = 0.7;
-  gain.connect(ctx.destination);
+  gain.connect(master!);
   void load(ctx, game).then((buffer) => {
     const late = (performance.now() - asked) / 1000;
     if (stopped || !buffer || late >= buffer.duration) return;

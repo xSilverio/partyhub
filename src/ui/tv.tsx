@@ -10,7 +10,7 @@ import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
-import { setSfxEnabled, sfxEnabled } from './scenes/sfx';
+import { VolumeControl } from './scenes/VolumeControl';
 import { Stage } from './stage';
 import { TvExtras } from './tv-extras';
 
@@ -81,6 +81,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
             </button>
           ))}
         </div>
+        <VolumeControl />
         {error && <div class="card">⚠️ {error}</div>}
         <div class="card center">
           <div class="muted">Oda kodu</div>
@@ -113,10 +114,6 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
             <label class="row">
               <input type="checkbox" defaultChecked={introEnabled()} onChange={(e) => setIntroEnabled(e.currentTarget.checked)} />
               Giriş animasyonları
-            </label>
-            <label class="row">
-              <input type="checkbox" defaultChecked={sfxEnabled()} onChange={(e) => setSfxEnabled(e.currentTarget.checked)} />
-              Sahne sesleri
             </label>
             <input
               type="password"
