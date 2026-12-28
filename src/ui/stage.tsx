@@ -2,11 +2,13 @@
 import type { PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
 import { Countdown } from './countdown';
+import { FinalStage } from './final';
 
 export function Stage({ view }: { view: PublicView }) {
   const g = view.game;
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
 
+  if (view.final) return <FinalStage final={view.final} />;
   if (!g) {
     return (
       <div class="stage-inner">
