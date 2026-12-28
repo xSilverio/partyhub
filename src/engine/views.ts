@@ -16,6 +16,8 @@ export interface PublicGame {
   /** Herkese açık şıklar (kimin neyi seçtiği değil). */
   choices?: string[];
   source?: string;
+  /** Ekrandaki sorunun puan çarpanı. */
+  x?: number;
   activeId?: string;
   /** Cevap veren / beklenen sayısı; seçim içeriği asla açıklanmaz. */
   progress?: { done: number; total: number };
@@ -58,7 +60,7 @@ export interface PublicFinal {
 export interface PublicView {
   code: string;
   theme: ThemeId;
-  difficulty: Difficulty;
+  difficulties: Difficulty[];
   gmId: string | null;
   players: { id: string; name: string; online: boolean }[];
   game: PublicGame | null;
@@ -89,7 +91,7 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
   return {
     code: s.code,
     theme: s.theme,
-    difficulty: s.difficulty,
+    difficulties: s.difficulties,
     gmId: s.gmId,
     players: Object.values(s.players)
       .filter((p) => p.status === 'active')
