@@ -1,9 +1,7 @@
 // Ice Breaker girişi · Yılbaşı: şeker kamışı saplı tokmak buz bloğunu kırar.
 // Yalnızca hangi oyunun seçildiğini duyurur; soru göstermez.
 import { makeShards, type Point } from './shards';
-import './scenes.css';
-
-export const ICE_DURATION_MS = 5200;
+import { spread, Tree, XmasScene } from './xmas';
 
 const OUTLINE: Point[] = [
   [520, 350], [640, 305], [790, 322], [930, 298], [1060, 340], [1095, 470],
@@ -13,27 +11,9 @@ const IMPACT: Point = [925, 365];
 const { shards, cracks } = makeShards(OUTLINE, IMPACT);
 const path = (p: Point[]) => p.map((x) => x.join(',')).join(' ');
 
-/** Tohumlu, tekrarlanabilir dağılım. */
-const spread = (i: number, m: number) => ((i * 73 + 19) % m) / m;
-
-function Tree({ x, y, s }: { x: number; y: number; s: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <rect x="-14" y="0" width="28" height="40" fill="#3b2414" />
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(0 ${-i * 62})`}>
-          <path d="M-105 8 L0 -100 L105 8 Z" fill={['#0f4a2c', '#13593a', '#176744'][i]} />
-          <path d="M-42 -57 L0 -100 L42 -57 L22 -62 L8 -50 L-10 -64 L-24 -52 Z" fill="#f4fbff" />
-        </g>
-      ))}
-    </g>
-  );
-}
-
 export function IceChristmas() {
   return (
-    <div class="scene xmas-ice">
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <XmasScene game="ice_breaker" className="xmas-ice">
         <defs>
           <linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="500" y1="290" x2="1100" y2="750">
             <stop offset="0" stop-color="#e9fbff" />
@@ -43,19 +23,9 @@ export function IceChristmas() {
           </linearGradient>
         </defs>
 
-        <circle cx="240" cy="190" r="70" fill="#fff3c4" />
-        <path d="M0 700 Q300 610 640 700 T1600 660 V900 H0 Z" fill="#bcd7ea" />
-        <path d="M0 770 Q420 700 860 775 T1600 750 V900 H0 Z" fill="#eef7ff" />
         <Tree x={150} y={730} s={1.25} />
         <Tree x={320} y={715} s={0.8} />
         <Tree x={1450} y={725} s={1.15} />
-
-        <path d="M0 40 Q200 130 400 50 T800 50 T1200 50 T1600 50" fill="none" stroke="#1c3d2c" stroke-width="5" />
-        {Array.from({ length: 24 }, (_, i) => {
-          const x = 34 + i * 67;
-          const y = 66 + Math.round(Math.sin((i / 6) * Math.PI) ** 2 * 30);
-          return <circle key={i} class="bulb" cx={x} cy={y} r="13" fill={['#ff4d5a', '#ffd166', '#4ade80', '#60a5fa'][i % 4]} style={{ animationDelay: `${(i % 4) * 0.18}s` }} />;
-        })}
 
         <g class="quake">
           <ellipse class="ice-shadow" cx="800" cy="748" rx="330" ry="26" fill="#000" opacity=".22" />
@@ -98,25 +68,7 @@ export function IceChristmas() {
             return <circle key={i} cx={IMPACT[0]} cy={IMPACT[1]} r={4 + spread(i, 7) * 10} fill="#fff" style={{ '--dx': `${Math.cos(a) * r}px`, '--dy': `${Math.sin(a) * r}px` } as any} />;
           })}
         </g>
-
-        <text x="800" y="220" text-anchor="middle" class="scene-title">ICE BREAKER</text>
-      </svg>
-
-      <div class="snow" aria-hidden="true">
-        {Array.from({ length: 70 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: `${spread(i, 101) * 100}%`,
-              width: `${4 + spread(i, 13) * 8}px`,
-              height: `${4 + spread(i, 13) * 8}px`,
-              animationDuration: `${3 + spread(i, 29) * 4}s`,
-              animationDelay: `-${spread(i, 47) * 7}s`,
-            }}
-          />
-        ))}
-      </div>
-      <div class="flash" />
-    </div>
+      <rect class="flash" x="-200" y="-200" width="2000" height="1300" />
+    </XmasScene>
   );
 }
