@@ -10,6 +10,8 @@ export function Stage({ view }: { view: PublicView }) {
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
 
   if (view.final) return <FinalStage final={view.final} />;
+  // Ice Breaker'da TV yalnızca kimlerin oynadığını gösterir.
+  const ices = view.ices.map((s) => <div class="ice-pair" key={s.id}>🧊 {name(s.a)} & {name(s.b)}</div>);
   if (!g) {
     return (
       <>
@@ -32,6 +34,12 @@ export function Stage({ view }: { view: PublicView }) {
           </>
         )}
         {view.notice && <p class="card">{view.notice}</p>}
+        {ices.length > 0 && (
+          <div class="ice-pairs">
+            <p class="muted">Ice Breaker oynayanlar</p>
+            {ices}
+          </div>
+        )}
         </div>
       </div>
       </>
@@ -63,6 +71,7 @@ export function Stage({ view }: { view: PublicView }) {
         </div>
       )}
       {g.alive && <p class="muted">Hayatta: {g.alive.map(name).join(', ')}</p>}
+      {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
       {duel.map((d) => <p key={d.id}>⚔️ {name(d.a)} vs {name(d.b)}</p>)}
     </div>
   );
