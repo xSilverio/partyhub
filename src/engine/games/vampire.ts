@@ -37,11 +37,31 @@ export interface VampireData {
   winner: 'vampire' | 'village' | null;
 }
 
-export function dealRoles(ids: string[], rng: () => number): Record<string, Role> {
-  const n = ids.length;
-  const deck: Role[] = [...Array<Role>(Math.max(1, Math.floor(n / 4))).fill('vampire'), 'seer', 'judge'];
+/**
+ * Oyuncu sayısına göre roller: her 4 kişiye 1 vampir (en az 1), Gözlemci 2, Yargıç 4,
+ * Başkan 5 kişiden itibaren; kalanlar Düz Köylü.
+ */
+export function roleDeck(n: number): Role[] {
+  const deck: Role[] = Array<Role>(Math.max(1, Math.floor(n / 4))).fill('vampire');
+  if (n >= 2) deck.push('seer');
+  if (n >= 4) deck.push('judge');
   if (n >= 5) deck.push('mayor');
   while (deck.length < n) deck.push('villager');
+  return deck.slice(0, n);
+}
+
+/** "2 🧛 Vampir · 1 🔭 Gözlemci": yalnızca sayılar, kimin ne olduğu değil. */
+function composition(roles: Record<string, Role>): string {
+  const all = Object.values(roles);
+  return (Object.keys(ROLE_INFO) as Role[])
+    .map((r) => [all.filter((x) => x === r).length, ROLE_INFO[r].name] as const)
+    .filter(([count]) => count)
+    .map(([count, name]) => `${count} ${name}`)
+    .join(' · ');
+}
+
+export function dealRoles(ids: string[], rng: () => number): Record<string, Role> {
+  const deck = roleDeck(ids.length);
   const order = shuffle(ids, rng);
   return Object.fromEntries(order.map((id, i) => [id, deck[i]!]));
 }
@@ -155,7 +175,6 @@ const TITLES: Record<Phase, string> = {
 };
 
 export const vampire: GameModule<VampireData> = {
-  minPlayers: 4,
   async start(ctx) {
     const ids = activePlayers(ctx.state).map((p) => p.id);
     const data: VampireData = {
@@ -203,7 +222,7 @@ export const vampire: GameModule<VampireData> = {
   pub(state: HostState, d) {
     const name = (id: string) => nameOf(state, id);
     const prompt = {
-      roles: 'Telefonunda rolüne gizlice bak.',
+      roles: `Telefonunda rolüne gizlice bak. Bu oyunda: ${composition(d.roles)}`,
       night: 'Herkes telefonundan birini seçsin. Süre dolana kadar bekleyin.',
       dawn: d.news,
       day: `${d.news} Şüphelileri tartışın.`,
