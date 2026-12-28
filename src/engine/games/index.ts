@@ -3,7 +3,7 @@ import { duelExtension } from '../duel';
 import { finalExtension } from '../final';
 import type { Extension, GameModule } from '../engine';
 import type { GameId } from '../../types';
-import { iceBreaker } from './iceBreaker';
+import { iceBreakerExtension } from '../iceBreaker';
 import { know } from './know';
 import { mostLikely } from './mostLikely';
 import { nhie } from './nhie';
@@ -12,10 +12,9 @@ import { vampire } from './vampire';
 
 export const MODULES: Partial<Record<GameId, GameModule>> = {
   know,
-  ice_breaker: iceBreaker,
   nhie,
   truth_or_dare: truthOrDare,
   most_likely: mostLikely,
   vampire,
 };
-export const EXTENSIONS: Extension[] = [duelExtension, finalExtension, jukeboxExtension];
+export const EXTENSIONS: Extension[] = [duelExtension, iceBreakerExtension, finalExtension, jukeboxExtension];
