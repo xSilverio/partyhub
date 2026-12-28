@@ -32,6 +32,10 @@ export interface IceSession {
   b: string;
   q: string;
   round: number;
+  /** İstek henüz kabul edilmedi; `b` cevaplayacak. */
+  pending?: boolean;
+  /** İsteğin gönderildiği an. */
+  at?: number;
 }
 
 export interface Track {
