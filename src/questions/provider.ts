@@ -36,10 +36,14 @@ export function promptFor(game: QuestionGame, difficulty: Difficulty, kind: TodK
       ? 'Cinsel içerik olmasın.'
       : 'Bazıları (5 üründen 1-2 tanesi) açıkça cinsellik konulu olabilir; pornografik ayrıntı olmasın, herkes yetişkin ve her şey rızaya bağlı.' +
         (kind === 'dare' ? ' Görevlerde soyunma ya da istemeyen birine dokunma olmasın; cinsel temalı görevin sonuna "(istemezsen pas)" ekle.' : '');
+  const partner =
+    kind === 'dare' && game === 'truth_or_dare'
+      ? 'Görev başka bir oyuncuyu da içeriyorsa metni "@" ile başlat ve o kişiye "seçilen kişi" de. '
+      : '';
   return (
     `Yetişkin arkadaş grubu için Türkçe parti oyunu içeriği üret: ${count} adet ${what}. ` +
     `Zorluk: ${DIFFICULTY_NAMES[difficulty]} (${LEVEL_GUIDE[difficulty]}). Bu düzeyden daha basit soru yazma. ` +
-    `${sexual} Tehlikeli eylem, yasa dışı iş ve nefret söylemi olmasın. ` +
+    `${sexual} Tehlikeli eylem, yasa dışı iş ve nefret söylemi olmasın. ${partner}` +
     `Her biri için puan çarpanı "x" yaz: ${SCORE_GUIDE[difficulty]}. ` +
     `Yalnızca [{"text":"...","x":${LEVEL_TIERS[difficulty].at(-1)}}] biçiminde bir JSON dizisi döndür.`
   );
@@ -65,7 +69,7 @@ export function questionProvider(opts: {
     try {
       const items = await gen(promptFor(game, difficulty, kind, STOCK_SIZE), STOCK_SIZE);
       // Çarpan, istenen seviyenin kademelerinde tutulur.
-      return items.filter((q) => !used.has(q.text)).map((q) => ({ text: q.text, x: snap(q.x, LEVEL_TIERS[difficulty]) }));
+      return items.filter((q) => !used.has(q.text)).map((q) => ({ ...q, x: snap(q.x, LEVEL_TIERS[difficulty]) }));
     } catch (e) {
       console.warn('[ai]', e);
       return [];
@@ -112,7 +116,7 @@ export function questionProvider(opts: {
     }
     used.add(q.text);
     if (stock.size(slot) === 0) void prestack(game, difficulty, kind);
-    return { text: q.text, x: q.x, source };
+    return { text: q.text, x: q.x, source, ...(q.partner ? { partner: true } : {}) };
   }
 
   return { next, prestack };
