@@ -175,12 +175,12 @@ export function Particles({ theme }: { theme: ThemeId }) {
   );
 }
 
-/** TV lobisinin arka planı. */
-export function LobbyArt({ theme }: { theme: ThemeId }) {
+/** TV'nin arka planı. `inset` dar kutularda kenar dekorlarını içeri alır. */
+export function LobbyArt({ theme, inset = 220 }: { theme: ThemeId; inset?: number }) {
   return (
     <div class={`lobby-art bg-${theme}`}>
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <Backdrop theme={theme} inset={220} />
+        <Backdrop theme={theme} inset={inset} />
       </svg>
       <Particles theme={theme} />
     </div>
