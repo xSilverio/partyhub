@@ -87,6 +87,7 @@ export function Central({ pub, me, send }: ControlProps) {
       <Countdown deadline={g.deadline} />
       {me.game?.role && <RoleCard role={me.game.role} />}
       {g.prompt && <p class="prompt">{g.prompt}</p>}
+      {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
       {me.game && <ActionPanel data={me.game} send={send} />}
       {g.reveal && (
         <div class="card">
