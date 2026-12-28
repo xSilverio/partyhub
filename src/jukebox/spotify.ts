@@ -63,14 +63,21 @@ export async function handleRedirect(): Promise<void> {
   history.replaceState(null, '', `${location.pathname}#/tv`);
 }
 
+let refreshing: Promise<Token> | null = null;
+
 async function api(method: string, path: string, body?: unknown): Promise<Response> {
   let token = JSON.parse(localStorage.getItem(TOKEN) ?? 'null') as Token | null;
   if (!token) throw new Error('Spotify bağlı değil.');
-  if (Date.now() > token.expires) token = await requestToken({ grant_type: 'refresh_token', refresh_token: token.refresh }, token.refresh);
+  if (Date.now() > token.expires) {
+    // Yoklama ve arama aynı anda yenilemesin: PKCE refresh token tek kullanımlıktır.
+    refreshing ??= requestToken({ grant_type: 'refresh_token', refresh_token: token.refresh }, token.refresh).finally(() => (refreshing = null));
+    token = await refreshing;
+  }
   const res = await fetch(`https://api.spotify.com/v1${path}`, {
     method,
     headers: { Authorization: `Bearer ${token.access}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(6000),
   });
   if (res.status === 404) throw new Error('Açık bir Spotify cihazı yok. Spotify uygulamasında bir şarkı başlatıp tekrar deneyin.');
   if (res.status === 403) throw new Error('Spotify oynatma reddedildi (Premium gerekir).');
@@ -81,14 +88,31 @@ async function api(method: string, path: string, body?: unknown): Promise<Respon
 export const play = (trackId: string) => api('PUT', '/me/player/play', { uris: [`spotify:track:${trackId}`] });
 export const pause = () => api('PUT', '/me/player/pause').catch(() => undefined);
 
-export async function playback(): Promise<{ id?: string; title: string; playing: boolean; progress: number } | null> {
+interface ApiTrack {
+  id: string;
+  name: string;
+  duration_ms: number;
+  artists: { name: string }[];
+}
+
+const artistsOf = (t: ApiTrack) => t.artists.map((a) => a.name).join(', ');
+
+export async function search(query: string): Promise<{ ref: string; title: string; artist: string }[]> {
+  const q = new URLSearchParams({ q: query, type: 'track', limit: '8' });
+  const j = (await (await api('GET', `/search?${q}`)).json()) as { tracks?: { items: (ApiTrack | null)[] } };
+  return (j.tracks?.items ?? []).flatMap((t) => (t ? [{ ref: t.id, title: t.name, artist: artistsOf(t) }] : []));
+}
+
+export async function playback(): Promise<{ id?: string; title: string; artist: string; playing: boolean; progress: number; duration: number } | null> {
   const res = await api('GET', '/me/player');
   if (res.status === 204) return null;
-  const j = (await res.json()) as { is_playing: boolean; progress_ms: number; item?: { id: string; name: string; artists: { name: string }[] } };
+  const j = (await res.json()) as { is_playing: boolean; progress_ms: number; item?: ApiTrack | null };
   return {
     id: j.item?.id,
-    title: j.item ? `${j.item.name} – ${j.item.artists.map((a) => a.name).join(', ')}` : '',
+    title: j.item?.name ?? '',
+    artist: j.item?.artists ? artistsOf(j.item) : '',
     playing: j.is_playing,
-    progress: j.progress_ms,
+    progress: j.progress_ms ?? 0,
+    duration: j.item?.duration_ms ?? 0,
   };
 }
