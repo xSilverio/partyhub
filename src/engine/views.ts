@@ -13,6 +13,8 @@ export interface PublicGame {
   phase: string;
   title?: string;
   prompt?: string;
+  /** Herkese açık şıklar (kimin neyi seçtiği değil). */
+  choices?: string[];
   source?: string;
   activeId?: string;
   /** Cevap veren / beklenen sayısı; seçim içeriği asla açıklanmaz. */
