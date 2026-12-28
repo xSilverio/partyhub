@@ -123,3 +123,8 @@ button.song { display: flex; justify-content: space-between; align-items: center
 .reveal.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .6em; font-size: .85em; }
 .reveal.board h2 { grid-column: 1 / -1; margin: 0; }
 .reveal.board .card { margin: 0; padding: .6em; }
+
+.menu-head { margin: .8em 0 0; padding-top: .6em; border-top: 1px solid var(--muted); }
+.ice-pairs { display: flex; flex-wrap: wrap; gap: .6em; justify-content: center; margin-top: .8em; }
+.ice-pairs > p { flex-basis: 100%; margin: 0; }
+.ice-pair { background: var(--card); border-radius: 999px; padding: .4em 1em; }
