@@ -1,3 +1,5 @@
+import type { SongResult } from '../engine/state';
+
 // Spotify Authorization Code + PKCE (istemci sırrı yok). Oynatma için Premium ve açık bir Spotify cihazı gerekir.
 const TOKEN = 'ph.spotify';
 const PKCE = 'ph.spotify.pkce';
@@ -94,14 +96,24 @@ interface ApiTrack {
   name: string;
   duration_ms: number;
   artists: { name: string }[];
+  album?: { images?: { url: string }[] };
 }
 
 const artistsOf = (t: ApiTrack) => t.artists.map((a) => a.name).join(', ');
 
-export async function search(query: string): Promise<{ ref: string; title: string; artist: string }[]> {
+export async function search(query: string): Promise<SongResult[]> {
   const q = new URLSearchParams({ q: query, type: 'track', limit: '8' });
   const j = (await (await api('GET', `/search?${q}`)).json()) as { tracks?: { items: (ApiTrack | null)[] } };
-  return (j.tracks?.items ?? []).flatMap((t) => (t ? [{ ref: t.id, title: t.name, artist: artistsOf(t) }] : []));
+  // Aynı şarkının albüm/tekli kopyaları tek satır olur.
+  const seen = new Set<string>();
+  return (j.tracks?.items ?? []).flatMap((t) => {
+    if (!t) return [];
+    const key = `${t.name}|${artistsOf(t)}`.toLocaleLowerCase('tr');
+    if (seen.has(key)) return [];
+    seen.add(key);
+    // Görseller büyükten küçüğe gelir.
+    return [{ ref: t.id, title: t.name, artist: artistsOf(t), image: t.album?.images?.at(-1)?.url }];
+  });
 }
 
 export async function playback(): Promise<{ id?: string; title: string; artist: string; playing: boolean; progress: number; duration: number } | null> {

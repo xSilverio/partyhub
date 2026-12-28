@@ -122,6 +122,7 @@ audio, .card input[type='file'] { width: 100%; }
 .row.nowrap { flex-wrap: nowrap; }
 .grow { flex: 1; }
 button.song { display: flex; justify-content: space-between; align-items: center; gap: .6em; text-align: left; }
+button.song img { flex: none; }
 
 /* Lobi: tema dekoru sahnenin arkasında. */
 .stage { position: relative; }

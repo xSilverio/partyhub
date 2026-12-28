@@ -62,6 +62,8 @@ export interface SongResult {
   ref: string;
   title: string;
   artist: string;
+  /** Küçük albüm kapağı. */
+  image?: string;
 }
 
 export interface SongSearch {

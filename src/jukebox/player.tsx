@@ -129,6 +129,13 @@ export function TvJukebox({ current, host }: { current: Track | null; host: Host
       {localUrl && <audio key={current!.id} src={localUrl} autoplay controls onEnded={() => host.command('jb_ended', current!.id)} />}
       {error && <div>{error}</div>}
       {current && <button onClick={() => host.command('jb_next')}>Atla ⏭️</button>}
+      {connected ? (
+        <div class="muted">✅ Spotify bağlı: telefonlardan şarkı aranabilir.</div>
+      ) : client ? (
+        <button class="primary" onClick={() => void spotify.login()}>Spotify'a bağlan (telefondan şarkı ara)</button>
+      ) : (
+        <div class="muted">Telefondan şarkı aramak için "Kaynaklar" altına Spotify Client ID girin.</div>
+      )}
       <details>
         <summary>Kaynaklar</summary>
         <div class="col">
@@ -137,11 +144,7 @@ export function TvJukebox({ current, host }: { current: Track | null; host: Host
             <input type="file" accept="audio/*" multiple onChange={(e) => pick(e.currentTarget.files)} />
           </label>
           <input placeholder="Spotify Client ID" value={client} onChange={(e) => (spotify.setClientId(e.currentTarget.value), setClient(spotify.clientId()))} />
-          {connected ? (
-            <button onClick={() => (spotify.logout(), setConnected(false))}>Spotify bağlantısını kes</button>
-          ) : (
-            <button disabled={!client} onClick={() => void spotify.login()}>Spotify'a bağlan</button>
-          )}
+          {connected && <button onClick={() => (spotify.logout(), setConnected(false))}>Spotify bağlantısını kes</button>}
           <div class="muted">Redirect URI: {spotify.redirectUri()}</div>
         </div>
       </details>
