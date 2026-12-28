@@ -55,8 +55,21 @@ function YouTube({ track, host }: { track: Track; host: Host }) {
   return <div class="video" ref={box} />;
 }
 
-function Spotify({ track, host, onError }: { track: Track; host: Host; onError: (m: string) => void }) {
+/** Önceki duraklatma bitmeden yeni parça başlatılmasın. */
+let pausing: Promise<unknown> = Promise.resolve();
+
+/**
+ * Tek Spotify döngüsü: sıradaki parçayı başlatır, bitişini izler ve
+ * o an ne çalıyorsa (kuyruk dışı dahil) herkese yayınlar.
+ */
+function useSpotify(connected: boolean, current: Track | null, host: Host, onError: (m: string) => void) {
   useEffect(() => {
+    host.command('jb_spotify', connected ? '1' : '');
+  }, [connected]);
+
+  const queued = current?.source === 'spotify' ? current : null;
+  useEffect(() => {
+    if (!connected) return;
     let started = false;
     let dead = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -64,25 +77,28 @@ function Spotify({ track, host, onError }: { track: Track; host: Host; onError: 
       try {
         const s = await spotify.playback();
         if (dead) return;
-        if (s?.id === track.ref && s.playing) {
-          if (!started) host.command('jb_title', `${track.id}|${s.title}`);
-          started = true;
-        } else if (started && (!s || s.id !== track.ref || s.progress === 0)) {
-          return host.command('jb_ended', track.id);
+        host.command('jb_now', s?.title ? JSON.stringify({ title: s.title, artist: s.artist, progress: s.progress, duration: s.duration, playing: s.playing, at: Date.now() }) : '');
+        if (queued) {
+          if (s?.id === queued.ref && s.playing) started = true;
+          else if (started && (!s || s.id !== queued.ref || s.progress === 0)) return host.command('jb_ended', queued.id);
         }
+        onError('');
       } catch (e) {
         onError((e as Error).message);
       }
-      if (!dead) timer = setTimeout(watch, 4000);
+      if (!dead) timer = setTimeout(watch, 3000);
     };
-    spotify.play(track.ref).then(() => (onError(''), watch()), (e: Error) => onError(e.message));
+    if (queued) {
+      pausing.then(() => spotify.play(queued.ref)).then(() => (dead ? undefined : watch()), (e: Error) => onError(e.message));
+    } else {
+      void watch();
+    }
     return () => {
       dead = true;
       clearTimeout(timer);
-      void spotify.pause();
+      if (queued) pausing = spotify.pause();
     };
-  }, [track.id]);
-  return null;
+  }, [connected, queued?.id]);
 }
 
 export function TvJukebox({ current, host }: { current: Track | null; host: Host }) {
@@ -91,6 +107,7 @@ export function TvJukebox({ current, host }: { current: Track | null; host: Host
   const [client, setClient] = useState(spotify.clientId);
   const [connected, setConnected] = useState(spotify.isConnected);
   const localUrl = current?.source === 'local' ? files.current.get(current.ref) : undefined;
+  useSpotify(connected, current, host, setError);
 
   // Yenilemeden sonra dosyalar kaybolur; o parçayı atla.
   useEffect(() => {
@@ -109,7 +126,6 @@ export function TvJukebox({ current, host }: { current: Track | null; host: Host
       <b>🎵 {current ? current.label : 'Jukebox boş'}</b>
       {current && <div class="muted">İsteyen: {current.by}</div>}
       {current?.source === 'youtube' && <YouTube key={current.id} track={current} host={host} />}
-      {current?.source === 'spotify' && <Spotify key={current.id} track={current} host={host} onError={setError} />}
       {localUrl && <audio key={current!.id} src={localUrl} autoplay controls onEnded={() => host.command('jb_ended', current!.id)} />}
       {error && <div>{error}</div>}
       {current && <button onClick={() => host.command('jb_next')}>Atla ⏭️</button>}
