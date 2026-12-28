@@ -49,7 +49,7 @@ export const duelExtension: Extension = {
     }
     if (cmd.type === 'duel_pick') {
       const d = open(id);
-      if (d && d.status === 'picking' && BEATS[value] && !d.picks[id]) {
+      if (d && d.status === 'picking' && Object.hasOwn(BEATS, value) && !d.picks[id]) {
         d.picks[id] = value;
         if (d.picks[d.a] && d.picks[d.b]) resolve(ctx, d);
       }
