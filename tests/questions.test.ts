@@ -64,16 +64,23 @@ describe('kütüphane içe/dışa aktarma', () => {
   it('dışa aktarılan dosya düzenlenip geri yüklenir', () => {
     const store = libraryStore(memoryKV());
     const file = JSON.parse(store.export());
-    file.games.nhie.items.soft = [{ text: 'Ben hiç test yazmadım.', x: 0.8 }];
+    file.nhie.soft = { '0.8': ['Ben hiç test yazmadım.'] };
     store.import(JSON.stringify(file));
     expect(jsonPool('nhie', 'soft', 'truth', store)).toEqual([{ text: 'Ben hiç test yazmadım.', x: 0.8 }]);
     store.reset();
     expect(jsonPool('nhie', 'soft', 'truth', store).length).toBeGreaterThan(5);
   });
+  it('önceki sürümün dışa aktardığı dosya da okunur', () => {
+    const old = parseLibrary('{"games":{"nhie":{"items":{"soft":["düz soru",{"text":"çarpanlı","x":0.8}]}}},"know":[{"q":"s?","options":["a","b","c","d"]}]}');
+    expect(old.pools.nhie.soft.truth).toEqual([{ text: 'düz soru', x: 1 }, { text: 'çarpanlı', x: 0.8 }]);
+    expect(old.know).toEqual([{ q: 's?', options: ['a', 'b', 'c', 'd'] }]);
+  });
   it('bozuk dosya reddedilir, eksik bölümler hazır kütüphaneden gelir', () => {
     expect(() => parseLibrary('yanlış')).toThrow('JSON');
-    expect(() => parseLibrary('{"games":{"nhie":{"items":{"soft":[5]}}}}')).toThrow('nhie.soft');
-    expect(parseLibrary('{"games":{}}').know.length).toBeGreaterThan(40);
+    expect(() => parseLibrary('{"nhie":{"soft":{"1":[5]}}}')).toThrow('nhie.soft');
+    expect(() => parseLibrary('{"nhie":{"soft":{"kolay":["a"]}}}')).toThrow('nhie.soft');
+    expect(() => parseLibrary('{}')).toThrow('bölüm');
+    expect(parseLibrary('{"know":[]}').know.length).toBeGreaterThan(40);
   });
 });
 
