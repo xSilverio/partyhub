@@ -52,18 +52,18 @@ export function SideMenu({ pub, me, send }: ControlProps) {
       </button>
       {open && (
         <aside class={`gm-panel ${pos.side}`}>
-          <div class="row">
+          <div class="row between panel-head">
             <b>Ana menü</b>
-            <button onClick={() => setOpen(false)}>✕</button>
+            <button aria-label="Menüyü kapat" onClick={() => setOpen(false)}>✕</button>
           </div>
           {!pub.final && (
             <>
-              <div class="muted">İkili oyun aç: 🧊 Ice Breaker · ⚔️ 1v1</div>
+              <div class="muted">İkili oyun isteği: 🧊 Ice Breaker · ⚔️ 1v1</div>
               {others.map((p) => (
                 <div class="row between nowrap" key={p.id}>
                   <span class="grow">{p.name}</span>
-                  <button aria-label={`${p.name} ile Ice Breaker`} disabled={inIce.has(me.id) || inIce.has(p.id)} onClick={() => invite('ice_start', p.id)}>🧊</button>
-                  <button aria-label={`${p.name} ile 1v1`} disabled={inDuel.has(me.id) || inDuel.has(p.id)} onClick={() => invite('duel_challenge', p.id)}>⚔️</button>
+                  <button aria-label={`${p.name} kişisine Ice Breaker isteği`} disabled={inIce.has(me.id) || inIce.has(p.id)} onClick={() => invite('ice_start', p.id)}>🧊</button>
+                  <button aria-label={`${p.name} kişisine 1v1 isteği`} disabled={inDuel.has(me.id) || inDuel.has(p.id)} onClick={() => invite('duel_challenge', p.id)}>⚔️</button>
                 </div>
               ))}
               {!others.length && <div class="muted">Başka oyuncu yok.</div>}
@@ -73,21 +73,24 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           {me.isGm && (
           <>
           <h3 class="menu-head">GM</h3>
+          {/* İleri götüren düğme sağda, bitiren solda. */}
           {pub.game ? (
-            <>
-              <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
+            <div class="grid">
               <button onClick={() => send('end_game')}>Oyunu bitir</button>
-            </>
+              <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
+            </div>
           ) : pub.final ? (
-            <>
-              <button class="primary" onClick={() => send('final_next')}>Final: sonraki ▶</button>
+            <div class="grid">
               <button onClick={() => send('new_party')}>Yeni parti</button>
-            </>
+              <button class="primary" onClick={() => send('final_next')}>Final: sonraki ▶</button>
+            </div>
           ) : (
             <>
-              {GROUP_GAMES.map((g) => (
-                <button key={g} onClick={() => (send('start_game', g), setOpen(false))}>{GAME_NAMES[g]}</button>
-              ))}
+              <div class="grid">
+                {GROUP_GAMES.map((g) => (
+                  <button key={g} onClick={() => (send('start_game', g), setOpen(false))}>{GAME_NAMES[g]}</button>
+                ))}
+              </div>
               <button class="primary" onClick={() => send('final_start')}>Partiyi bitir 🏆</button>
             </>
           )}
@@ -101,8 +104,9 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           </div>
           <div class="muted">Oyuncular</div>
           {others.map((p) => (
-            <div class="row between" key={p.id}>
-              <span>{p.online ? '🟢' : '⚪'} {p.name}</span>
+            <div class="row between nowrap" key={p.id}>
+              <span class="grow">{p.online ? '🟢' : '⚪'} {p.name}</span>
+              <button onClick={() => confirm(`GM yetkisi ${p.name} kişisine devredilsin mi?`) && send('transfer_gm', p.id)}>👑 Devret</button>
               <button onClick={() => confirm(`${p.name} çıkarılsın mı?`) && send('kick', p.id)}>Çıkar</button>
             </div>
           ))}
