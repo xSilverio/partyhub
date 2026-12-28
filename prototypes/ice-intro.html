@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ice Breaker giriş sahnesi (örnek)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" />
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #050b1a; }
+  canvas { width: 100vw; height: 100vh; display: block; }
+  h1 { position: fixed; top: 5vh; left: 0; right: 0; margin: 0; text-align: center; pointer-events: none;
+    font: 400 clamp(36px, 9vw, 150px) 'Berkshire Swash', cursive; color: #fff6dc; opacity: 0;
+    text-shadow: 0 0 .12em #ffd166, 0 0 .45em #ff8c3b88, 0 .05em 0 #9b1c31, 0 .1em .18em #000c; }
+  button { position: fixed; right: 16px; bottom: 16px; font: 600 15px system-ui, sans-serif; color: #fff; cursor: pointer;
+    background: #ffffff1f; border: 1px solid #ffffff55; border-radius: 10px; padding: 10px 18px; }
+  p { position: fixed; inset: 45% 1em auto; text-align: center; color: #fff; font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<canvas></canvas>
+<h1>Ice Breaker</h1>
+<button>↻ Tekrar oynat</button>
+<script>
+const canvas = document.querySelector('canvas');
+const title = document.querySelector('h1');
+const gl = canvas.getContext('webgl2', { antialias: false });
+const fail = (msg) => { document.body.insertAdjacentHTML('beforeend', '<p>' + msg + '</p>'); throw new Error(msg); };
+if (!gl) fail('Bu cihaz WebGL2 desteklemiyor.');
+
+const vert = `#version 300 es
+void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0, 1); }`;
+
+const frag = `#version 300 es
+precision highp float;
+#define N 14
+uniform vec2 uRes;
+uniform float uTime, uBroken, uCrack, uShake, uFlash;
+uniform vec3 uPos[N], uSize[N];
+uniform mat3 uRot[N];
+uniform vec4 uCut[N];
+uniform vec3 uHead, uGrip;
+uniform mat3 uHeadRot;
+uniform vec4 uIceB, uHamB; // buz ve tokmağı saran küreler
+out vec4 outColor;
+
+float hash(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { return .5 * noise(p) + .25 * noise(p * 2.03) + .125 * noise(p * 4.01); }
+
+float box(vec3 p, vec3 b, float r) { vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float capsule(vec3 p, vec3 a, vec3 b, float r) { vec3 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
+
+const vec3 CUBE = vec3(0, 1.02, 0);
+mat3 yaw = mat3(.85, 0, -.527, 0, 1, 0, .527, 0, .85);
+
+float ice(vec3 p) {
+  if (uBroken < .5) {
+    vec3 q = yaw * (p - CUBE);
+    return box(q, vec3(1.0), .16) + (noise(q * 2.6) - .5) * .035;
+  }
+  float d = 1e5;
+  for (int i = 0; i < N; i++) {
+    vec3 w = p - uPos[i];
+    float bound = length(w) - length(uSize[i]);
+    if (bound > d) continue;
+    if (bound > 1.) { d = bound; continue; }
+    vec3 q = uRot[i] * w;
+    float s = max(box(q, uSize[i], .035), dot(q, uCut[i].xyz) - uCut[i].w);
+    d = min(d, s + (noise(q * 7.) - .5) * .02);
+  }
+  return d;
+}
+float headSdf(vec3 p) {
+  vec3 q = uHeadRot * (p - uHead);
+  float d = box(q, vec3(.36, .56, .4), .1);
+  return min(d, box(vec3(q.x, abs(q.y) - .43, q.z), vec3(.41, .07, .45), .03));
+}
+float handleSdf(vec3 p) { return capsule(p, uHead, uGrip, .11); }
+
+// 2: buz, 3: tokmak başı, 4: sap. Zemin düz olduğu için ayrıca, doğrudan hesaplanır.
+vec2 map(vec3 p) {
+  vec2 r = vec2(1e5, 0);
+  float b = length(p - uIceB.xyz) - uIceB.w;
+  if (b > 1.2) r = vec2(b, 0);
+  else { float d = ice(p); r = vec2(d, 2); }
+  b = length(p - uHamB.xyz) - uHamB.w;
+  if (b > 1.2) { if (b < r.x) r = vec2(b, 0); }
+  else {
+    float d = headSdf(p); if (d < r.x) r = vec2(d, 3);
+    d = handleSdf(p); if (d < r.x) r = vec2(d, 4);
+  }
+  return r;
+}
+// Işının küreye girip çıktığı mesafeler; ıskalarsa x > y.
+vec2 sphereHit(vec3 ro, vec3 rd, vec4 s) {
+  vec3 o = ro - s.xyz; float b = dot(o, rd), h = b * b - dot(o, o) + s.w * s.w;
+  if (h < 0.) return vec2(1e5, -1e5);
+  h = sqrt(h);
+  return vec2(-b - h, -b + h);
+}
+bool misses(vec3 ro, vec3 rd, vec4 s) { vec2 h = sphereHit(ro, rd, s); return h.y < 0. || h.x > h.y; }
+vec3 normalAt(vec3 p) {
+  const vec2 k = vec2(1, -1); const float e = .004;
+  return normalize(k.xyy * map(p + k.xyy * e).x + k.yyx * map(p + k.yyx * e).x + k.yxy * map(p + k.yxy * e).x + k.xxx * map(p + k.xxx * e).x);
+}
+float softShadow(vec3 ro, vec3 rd) {
+  if (misses(ro, rd, vec4(uIceB.xyz, uIceB.w + .5)) && misses(ro, rd, vec4(uHamB.xyz, uHamB.w + .5))) return 1.;
+  float res = 1., t = .06;
+  for (int i = 0; i < 24; i++) {
+    float h = map(ro + rd * t).x;
+    res = min(res, 9. * h / t);
+    t += clamp(h, .06, .6);
+    if (res < .01 || t > 8.) break;
+  }
+  return clamp(res, 0., 1.);
+}
+float occlusion(vec3 p, vec3 n) {
+  float o = 0., s = 1.;
+  for (int i = 1; i <= 3; i++) { float h = .11 * float(i); o += max(h - map(p + n * h).x, 0.) * s; s *= .72; }
+  return clamp(1. - 1.6 * o, 0., 1.);
+}
+
+const vec3 HAZE = vec3(.035, .085, .16);     // ufuk pusu
+const vec3 KEY = vec3(.6247, .6560, .4217);   // sıcak ana ışık
+const vec3 RIM = vec3(-.6172, .3086, -.7237); // soğuk ay ışığı
+
+vec3 bulbColor(float i) {
+  float m = mod(i, 4.);
+  return m < 1. ? vec3(1., .18, .2) : m < 2. ? vec3(1., .72, .22) : m < 3. ? vec3(.2, .95, .45) : vec3(.25, .55, 1.);
+}
+vec3 sky(vec3 d) {
+  vec3 c = mix(vec3(.045, .13, .24), vec3(.005, .012, .045), clamp(d.y * 2.4, 0., 1.));
+  c += vec3(.02, .06, .09) * exp(-abs(d.y) * 9.);
+  float a = atan(d.x, -d.z);
+  // çam siluetleri
+  float cell = floor(a * 9.), f = fract(a * 9.) - .5;
+  float h = .02 + .13 * hash(vec3(cell, 3, 7));
+  float tree = h * (1. - abs(f) * 2.1) + .012 * abs(fract(d.y * 55.) - .5);
+  c = mix(c, vec3(.004, .014, .022), smoothstep(.004, -.004, d.y - tree));
+  c = mix(c, HAZE, smoothstep(.012, -.03, d.y));
+  // yıldızlar
+  vec3 g = floor(d * 160.);
+  c += step(.9965, hash(g)) * smoothstep(.12, .3, d.y) * (.4 + .6 * sin(uTime * 3. + hash(g + 1.) * 40.)) * .6;
+  // bulanık yılbaşı ışıkları
+  for (int i = 0; i < 26; i++) {
+    float fi = float(i);
+    float x = (fi - 12.5) * .11;
+    float y = .2 + .055 * cos(fi * 1.05) + .012 * sin(fi * 3.7);
+    vec2 q = vec2(a - x, d.y - y);
+    float r = .011 + .008 * hash(vec3(fi, 1, 2));
+    float tw = .75 + .25 * sin(uTime * 4. + fi * 2.3);
+    c += bulbColor(fi) * tw * (smoothstep(r, r * .65, length(q)) * .85 + .00006 / (dot(q, q) + .00025) * .35);
+  }
+  // ay
+  float m = max(dot(d, normalize(vec3(-.55, .34, -.76))), 0.);
+  c += vec3(.75, .85, 1.) * (smoothstep(.99925, .9995, m) * .9 + pow(m, 180.) * .25);
+  return c;
+}
+
+vec3 snowShade(vec3 p, vec3 rd) {
+  vec2 e = vec2(.06, 0);
+  float h0 = fbm(p * 1.3);
+  vec3 n = normalize(vec3(h0 - fbm((p + e.xyy) * 1.3), .55, h0 - fbm((p + e.yyx) * 1.3)));
+  float sh = softShadow(p + n * .02, KEY);
+  float ao = occlusion(p, n);
+  vec3 albedo = vec3(.45, .55, .72);
+  vec3 c = albedo * vec3(1.25, .86, .56) * max(dot(n, KEY), 0.) * sh;
+  c += albedo * vec3(.07, .16, .34) * (.6 + .4 * n.y) * ao;
+  c += albedo * vec3(.12, .3, .55) * max(dot(n, RIM), 0.) * ao;
+  // buzun içinden süzülen ışık ve ampullerin yansıması
+  float near = exp(-dot(p.xz, p.xz) * .25);
+  c += vec3(.05, .28, .42) * near * (1. - uBroken * .6);
+  c += vec3(.5, .08, .1) * exp(-dot(p.xz - vec2(-3.4, -1.), p.xz - vec2(-3.4, -1.)) * .35) * .35;
+  c += vec3(.55, .35, .06) * exp(-dot(p.xz - vec2(3.6, -1.4), p.xz - vec2(3.6, -1.4)) * .3) * .35;
+  float spark = step(.985, hash(floor(p * 60.))) * pow(max(dot(reflect(rd, n), KEY), 0.), 3.);
+  c += spark * sh * 1.6;
+  return c * mix(.28, 1., exp(-dot(p.xz, p.xz) * .045));
+}
+
+// Buzun arkasında görünen: zemin ya da gökyüzü.
+vec3 behind(vec3 ro, vec3 rd) {
+  if (rd.y < -.02) {
+    float t = -ro.y / rd.y;
+    vec3 p = ro + rd * t;
+    if (t < 30.) {
+      float near = exp(-dot(p.xz, p.xz) * .25);
+      vec3 c = vec3(.09, .17, .3) + vec3(.55, .36, .2) * (.5 + .5 * fbm(p * 2.)) + vec3(.05, .28, .42) * near;
+      return mix(c * .55, HAZE, smoothstep(6., 24., t));
+    }
+    return HAZE;
+  }
+  return sky(rd);
+}
+
+float voronoiEdge(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  float a = 8., b = 8.;
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+    vec3 g = vec3(x, y, z);
+    vec3 o = g + vec3(hash(i + g), hash(i + g + 19.), hash(i + g + 47.)) - f;
+    float d = dot(o, o);
+    if (d < a) { b = a; a = d; } else if (d < b) b = d;
+  }
+  return sqrt(b) - sqrt(a);
+}
+
+vec3 iceShade(vec3 p, vec3 rd) {
+  vec3 n = normalAt(p);
+  vec3 bump = vec3(noise(p * 9.), noise(p * 9. + 31.), noise(p * 9. + 57.)) - .5;
+  n = normalize(n + bump * .09);
+  float fres = .03 + .97 * pow(1. - max(dot(-rd, n), 0.), 5.);
+  vec3 refl = sky(reflect(rd, n)) * 1.4;
+
+  // içeri kırılan ışın: kalınlığı ölç, çıkışta tekrar kır
+  vec3 inside = refract(rd, n, 1. / 1.31);
+  float t = .03;
+  for (int i = 0; i < 18; i++) {
+    float h = -ice(p + inside * t);
+    if (h < .006) break;
+    t += max(h, .03);
+  }
+  vec3 q = p + inside * t;
+  vec3 m = -normalAt(q);
+  vec3 ex = refract(inside, m, 1.31);
+  if (dot(ex, ex) < .01) ex = reflect(inside, m);
+  vec3 through = behind(q, ex);
+
+  vec3 absorb = exp(-vec3(.42, .13, .07) * t);
+  float cloud = smoothstep(.42, .85, fbm((p + inside * t * .45) * 2.3));
+  vec3 milk = vec3(.3, .62, .78) * (.35 + .65 * max(dot(n, KEY), 0.));
+  vec3 body = through * absorb * 1.15 + vec3(.015, .09, .15) * (1. - absorb.r);
+  body = mix(body, vec3(.07, .24, .36), smoothstep(.6, .0, q.y) * .55);
+  body = mix(body, milk, cloud * .42);
+  // içten geçen arka ışık
+  body += vec3(.1, .45, .6) * pow(max(dot(inside, RIM), 0.), 3.) * .7;
+
+  vec3 c = mix(body, refl, fres);
+  vec3 h = normalize(KEY - rd);
+  c += vec3(1., .86, .62) * pow(max(dot(n, h), 0.), 160.) * 2.6 * softShadow(p + n * .03, KEY);
+  c += vec3(.55, .8, 1.) * pow(max(dot(n, normalize(RIM - rd)), 0.), 40.) * 1.1;
+  c += vec3(.8, .92, 1.) * smoothstep(.55, .9, fbm(p * 7.)) * max(n.y, 0.) * .25; // kırağı
+
+  if (uCrack > 0. && uBroken < .5) {
+    vec3 local = yaw * (p - CUBE);
+    float reach = length(local - vec3(.1, 1., .1));
+    float grown = smoothstep(uCrack * 3.4, uCrack * 3.4 - .35, reach);
+    float e = voronoiEdge(local * 1.9 + noise(local * 6.) * .22);
+    c += vec3(.75, .95, 1.) * grown * (smoothstep(.055, .0, e) * 1.8 + smoothstep(.3, 0., e) * .25);
+  }
+  return c;
+}
+
+vec3 solidShade(vec3 p, vec3 rd, float id) {
+  vec3 n = normalAt(p);
+  float sh = softShadow(p + n * .02, KEY), ao = occlusion(p, n);
+  vec3 albedo; float gloss, metal;
+  if (id < 3.5) {
+    vec3 q = uHeadRot * (p - uHead);
+    bool band = abs(abs(q.y) - .43) < .1;
+    albedo = band ? vec3(.95, .66, .2) : vec3(.5, .02, .05);
+    gloss = band ? 40. : 90.; metal = band ? 1. : .35;
+  } else {
+    float stripe = step(.5, fract(dot(p - uGrip, normalize(uHead - uGrip)) * 3.2 + atan(p.z, p.x) * .0));
+    albedo = mix(vec3(.82, .82, .8), vec3(.55, .02, .06), stripe);
+    gloss = 50.; metal = .2;
+  }
+  vec3 c = albedo * (vec3(1.5, 1.05, .7) * max(dot(n, KEY), 0.) * sh + vec3(.1, .18, .36) * ao * (.7 + .3 * n.y));
+  vec3 refl = behind(p, reflect(rd, n));
+  float fres = pow(1. - max(dot(-rd, n), 0.), 5.);
+  c += refl * mix(vec3(.04 + fres), albedo, metal) * ao;
+  c += vec3(1., .9, .7) * pow(max(dot(n, normalize(KEY - rd)), 0.), gloss) * sh * 1.8;
+  c += vec3(.35, .65, 1.) * pow(1. - max(dot(-rd, n), 0.), 3.) * max(dot(n, RIM) + .4, 0.) * .9;
+  return c;
+}
+
+vec3 render(vec3 ro, vec3 rd) {
+  float tFloor = rd.y < -.001 ? -ro.y / rd.y : 1e5;
+  // Yalnızca nesnelerin bulunduğu aralıkta adım at.
+  vec2 a = sphereHit(ro, rd, uIceB), b = sphereHit(ro, rd, uHamB);
+  float near = min(a.x < a.y ? a.x : 1e5, b.x < b.y ? b.x : 1e5);
+  float far = min(max(a.y, b.y), tFloor);
+  float t = max(near, 0.), id = 0., glow = 0.;
+  for (int i = 0; i < 80; i++) {
+    if (t > far) break;
+    vec2 h = map(ro + rd * t);
+    if (h.y == 2.) glow += .0025 / (1. + h.x * h.x * 40.);
+    if (h.x < .0015 * t && h.y > 0.) { id = h.y; break; }
+    t += max(h.x * .85, .002);
+  }
+  vec3 c;
+  if (id == 2.) c = iceShade(ro + rd * t, rd);
+  else if (id > 2.) c = solidShade(ro + rd * t, rd, id);
+  else if (tFloor < 30.) c = mix(snowShade(ro + rd * tFloor, rd), HAZE, smoothstep(7., 24., tFloor));
+  else c = behind(ro, rd);
+  return c + vec3(.12, .4, .6) * glow * .35;
+}
+
+float snowfall(vec2 uv) {
+  float s = 0.;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i), k = 7. + fi * 6.;
+    vec2 q = uv * k + vec2(sin(uTime * .6 + fi + uv.y * 3.) * .4, uTime * (.9 + fi * .35));
+    vec2 id = floor(q), f = fract(q) - .5;
+    float r = hash(vec3(id, fi));
+    if (r > .72) s += smoothstep(.13 - fi * .018, 0., length(f - (vec2(hash(vec3(id, 5)), hash(vec3(id, 9))) - .5) * .6)) * (.55 - fi * .09);
+  }
+  return s;
+}
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy * 2. - uRes) / uRes.y;
+  float push = smoothstep(0., 5., uTime);
+  vec3 ro = vec3(-.5 + .5 * push, 2.55 - .2 * push, 7.3 - .7 * push);
+  vec3 target = vec3(.15, 1.55, 0);
+  vec2 shake = uShake * .06 * vec2(sin(uTime * 95.), cos(uTime * 77.));
+  vec3 f = normalize(target - ro), r = normalize(cross(f, vec3(0, 1, 0))), u = cross(r, f);
+  float zoom = 1.95 * min(1., uRes.x / uRes.y * .95); // dikey ekranda geri çekil
+  vec3 rd = normalize(f * zoom + r * (uv.x + shake.x) + u * (uv.y + shake.y));
+  vec3 c = render(ro, rd);
+
+  // darbe parıltısı
+  vec3 hit = vec3(.08, 2.05, .08) - ro;
+  vec2 sp = vec2(dot(hit, r), dot(hit, u)) / dot(hit, f) * zoom;
+  vec2 d = uv - sp;
+  c += vec3(.8, .93, 1.) * uFlash * (.07 / (dot(d, d) + .04) + .12 * pow(abs(sin(atan(d.y, d.x) * 7.)), 12.) / (length(d) + .25));
+
+  c += snowfall(uv) * vec3(.75, .85, 1.);
+  c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);      // ACES
+  c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+  c *= 1. - .28 * dot(uv * vec2(.5, .65), uv * vec2(.5, .65));     // köşe karartması
+  c += (hash(vec3(gl_FragCoord.xy, fract(uTime))) - .5) / 140.;    // bantlanmaya karşı
+  outColor = vec4(c, 1);
+}`;
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) fail(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) fail(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const U = (name) => gl.getUniformLocation(prog, name);
+const u = Object.fromEntries(['uRes', 'uTime', 'uBroken', 'uCrack', 'uShake', 'uFlash', 'uPos', 'uSize', 'uRot', 'uCut', 'uHead', 'uGrip', 'uHeadRot', 'uIceB', 'uHamB'].map((n) => [n, U(n)]));
+
+// ---- Parçalar: küpün 2×2×2 bölümü + 6 küçük kıymık ----
+const N = 14, HIT = 1.75, BREAK = 1.98, LENGTH = 5.6;
+let seed = 7;
+const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rotY = [0.85, 0.527]; // yaw ile aynı açı
+const shards = Array.from({ length: N }, (_, i) => {
+  const big = i < 8;
+  const local = big ? [(i & 1 ? 0.5 : -0.5), (i & 2 ? 0.5 : -0.5), (i & 4 ? 0.5 : -0.5)] : [rnd(-0.6, 0.6), rnd(0.3, 0.9), rnd(-0.2, 0.9)];
+  const size = big ? [rnd(0.36, 0.47), rnd(0.34, 0.47), rnd(0.36, 0.47)] : [rnd(0.08, 0.17), rnd(0.06, 0.12), rnd(0.08, 0.17)];
+  const start = [local[0] * rotY[0] - local[2] * rotY[1], 1.02 + local[1], local[0] * rotY[1] + local[2] * rotY[0]];
+  const dir = Math.atan2(start[2], start[0]);
+  const speed = big ? rnd(1.2, 2.5) : rnd(2.5, 4.2);
+  const vel = [Math.cos(dir) * speed, rnd(0.6, big ? 2.8 : 4.5), Math.sin(dir) * speed * 0.7];
+  const turns = [0, 1, 2].map(() => Math.round(rnd(-3, 3)) * Math.PI / 2);
+  const cut = [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)];
+  const len = Math.hypot(...cut);
+  return { start, size, vel, turns, cut: [...cut.map((c) => c / len), Math.min(...size) * rnd(0.15, 0.6)] };
+});
+
+/** Eksen dönüşlerinin tersi (dünya -> parça), sütun öncelikli mat3. */
+function rotation(ax, ay, az) {
+  const [cx, sx, cy, sy, cz, sz] = [Math.cos(ax), Math.sin(ax), Math.cos(ay), Math.sin(ay), Math.cos(az), Math.sin(az)];
+  return [
+    cy * cz, sx * sy * cz - cx * sz, cx * sy * cz + sx * sz,
+    cy * sz, sx * sy * sz + cx * cz, cx * sy * sz - sx * cz,
+    -sy, sx * cy, cx * cy,
+  ];
+}
+
+const pos = new Float32Array(N * 3), size = new Float32Array(N * 3), rot = new Float32Array(N * 9), cut = new Float32Array(N * 4);
+shards.forEach((s, i) => (size.set(s.size, i * 3), cut.set(s.cut, i * 4)));
+
+function placeShards(t) {
+  shards.forEach((s, i) => {
+    const rest = s.size[1] * 0.92;
+    // zemine değme anı
+    const land = (s.vel[1] + Math.sqrt(s.vel[1] ** 2 + 19.6 * Math.max(s.start[1] - rest, 0))) / 9.8;
+    const air = Math.min(t, land);
+    const slide = t > land ? (1 - Math.exp(-(t - land) * 4)) / 4 * 0.6 : 0;
+    pos.set([
+      s.start[0] + s.vel[0] * (air + slide),
+      Math.max(s.start[1] + s.vel[1] * air - 4.9 * air * air, rest),
+      s.start[2] + s.vel[2] * (air + slide),
+    ], i * 3);
+    const k = Math.min(t / land, 1);
+    rot.set(rotation(s.turns[0] * k, s.turns[1] * k + 0.555 * (1 - k), s.turns[2] * k), i * 9);
+  });
+}
+
+// ---- Tokmak ----
+const smooth = (a, b, t) => { const x = Math.min(Math.max((t - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); };
+const mix = (a, b, k) => a + (b - a) * k;
+function hammer(t) {
+  let angle = 128, px = mix(8, 2.75, smooth(0.15, 1.0, t));
+  if (t > 1.0) angle = mix(128, 92, smooth(1.0, 1.52, t));
+  if (t > 1.52) angle = mix(92, 164, Math.min((t - 1.52) / (HIT - 1.52), 1) ** 3);
+  if (t > HIT) angle = mix(164, 142, smooth(HIT, HIT + 0.4, t));
+  if (t > 2.5) { angle = mix(142, 100, smooth(2.5, 3.4, t)); px = mix(2.75, 8.5, smooth(2.6, 3.5, t)); }
+  const a = angle * Math.PI / 180, L = 2.75, py = 1.62;
+  const head = [px + Math.cos(a) * L, py + Math.sin(a) * L, 0.25];
+  // baş sapa dik: yerel y ekseni vuruş yönü
+  const c = Math.cos(a), s = Math.sin(a);
+  return { head, grip: [px, py, 0.25], rot: [s, c, 0, -c, s, 0, 0, 0, 1] };
+}
+
+let start = performance.now(), scale = Math.min(devicePixelRatio, 1), since0 = start, frames = 0;
+const frozen = new URLSearchParams(location.search).get('t');
+document.querySelector('button').onclick = () => (start = performance.now());
+
+function frame(now) {
+  const t = frozen !== null ? Number(frozen) : Math.min((now - start) / 1000, 60);
+  // Yavaş cihazda çözünürlüğü düşür: yarım saniyede bir ölç.
+  frames++;
+  if (now - since0 > 500) {
+    const ms = (now - since0) / frames;
+    // 250 ms üstü, arka plandaki sekmenin kısıtlamasıdır; yavaş cihaz sayılmaz.
+    if (ms > 30 && ms < 250 && scale > 0.35) scale = Math.max(0.35, scale * Math.max(0.6, Math.sqrt(30 / ms)));
+    since0 = now;
+    frames = 0;
+  }
+  const w = Math.round(innerWidth * scale), h = Math.round(innerHeight * scale);
+  if (canvas.width !== w || canvas.height !== h) (canvas.width = w), (canvas.height = h), gl.viewport(0, 0, w, h);
+
+  const broken = t >= BREAK;
+  if (broken) placeShards(t - BREAK);
+  const hm = hammer(t);
+  const since = t - HIT;
+  gl.uniform2f(u.uRes, w, h);
+  gl.uniform1f(u.uTime, t);
+  gl.uniform1f(u.uBroken, broken ? 1 : 0);
+  gl.uniform1f(u.uCrack, since > 0 ? Math.min(since / (BREAK - HIT), 1) : 0);
+  gl.uniform1f(u.uShake, since > 0 ? Math.exp(-since * 5) : 0);
+  gl.uniform1f(u.uFlash, since > 0 ? Math.exp(-since * 9) + (t > BREAK ? Math.exp(-(t - BREAK) * 6) : 0) : 0);
+  gl.uniform3fv(u.uPos, pos);
+  gl.uniform3fv(u.uSize, size);
+  gl.uniformMatrix3fv(u.uRot, false, rot);
+  gl.uniform4fv(u.uCut, cut);
+  gl.uniform3fv(u.uHead, hm.head);
+  let iceR = 2;
+  if (broken) for (let i = 0; i < N; i++) iceR = Math.max(iceR, Math.hypot(pos[i * 3], pos[i * 3 + 1] - 1, pos[i * 3 + 2]) + 0.8);
+  gl.uniform4f(u.uIceB, 0, 1, 0, iceR);
+  gl.uniform4f(u.uHamB, (hm.head[0] + hm.grip[0]) / 2, (hm.head[1] + hm.grip[1]) / 2, (hm.head[2] + hm.grip[2]) / 2, 2.2);
+  gl.uniform3fv(u.uGrip, hm.grip);
+  gl.uniformMatrix3fv(u.uHeadRot, false, hm.rot);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  const show = smooth(BREAK + 0.25, BREAK + 0.9, t);
+  title.style.opacity = show;
+  title.style.transform = `translateY(${(1 - show) * -30}px) scale(${0.9 + 0.1 * show})`;
+  // Sahne oturduktan sonra da kar ve ışıklar kıpırdasın.
+  if (frozen === null) requestAnimationFrame(frame);
+  else if (!frame.done) (frame.done = true), setTimeout(() => requestAnimationFrame(frame), 300);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
