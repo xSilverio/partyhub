@@ -118,3 +118,8 @@ button.song { display: flex; justify-content: space-between; align-items: center
 [data-theme='neon'] .lobby-panel h1 { font-family: 'Tilt Neon', sans-serif; text-shadow: 0 0 18px var(--accent); }
 [data-theme='halloween'] .lobby-panel h1 { font-family: 'Eater', fantasy; }
 [data-theme='obsidian'] .lobby-panel h1 { font-family: 'Cinzel', serif; }
+
+/* Tanıma sonuçları: kalabalık grupta da TV'ye sığsın. */
+.reveal.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .6em; font-size: .85em; }
+.reveal.board h2 { grid-column: 1 / -1; margin: 0; }
+.reveal.board .card { margin: 0; padding: .6em; }
