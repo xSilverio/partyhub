@@ -9,6 +9,7 @@ export const BASE_POINTS: Record<ScoreKey, number> = {
   most_likely: 10,
   vampire: 20,
   duel: 10,
+  know: 10,
 };
 
 /** taban * zorluk çarpanı; asla negatif değil. */
