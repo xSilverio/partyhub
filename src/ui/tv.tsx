@@ -18,13 +18,14 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
   const [device, setDevice] = useState<Device>(() => (localStorage.getItem('ph.device') as Device) ?? 'computer');
   const [qr, setQr] = useState('');
   const [hasKey, setHasKey] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let last = '';
     const h = startHost(transport, (v) => {
       const s = JSON.stringify(v);
       if (s !== last) (last = s), setView(v);
-    });
+    }, setError);
     host.current = h;
     setHasKey(!!h.aiKey.get());
     return () => h.stop();
@@ -39,7 +40,7 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
     if (joinUrl) void QRCode.toDataURL(joinUrl, { margin: 1, width: 320 }).then(setQr);
   }, [joinUrl]);
 
-  if (!view) return <main class="join"><p>Oda kuruluyor…</p></main>;
+  if (!view) return <main class="join"><p>Oda kuruluyor…</p>{error && <p class="card">{error}</p>}</main>;
   const h = host.current!;
   const pickDevice = (d: Device) => (localStorage.setItem('ph.device', d), setDevice(d));
 
@@ -56,6 +57,7 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
             </button>
           ))}
         </div>
+        {error && <div class="card">⚠️ {error}</div>}
         <div class="card center">
           <div class="muted">Oda kodu</div>
           <div class="code">{view.code}</div>
