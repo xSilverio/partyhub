@@ -1,20 +1,20 @@
-# Depo ayarları: Pages > Source = GitHub Actions.
-# Settings > Secrets and variables > Actions > Variables: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_SPOTIFY_CLIENT_ID
-name: Deploy Pages
+# Her dalda kontrol; yayın yalnızca main'de veya elle tetiklenince (Run workflow).
+# Kurulum adımları: DEPLOY.md
+name: CI ve Pages
 on:
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PUBLISH: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,17 +22,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm run typecheck
+      - run: npm test
+      - name: Yayın için Supabase değişkenleri gerekli
+        if: env.PUBLISH == 'true' && (vars.VITE_SUPABASE_URL == '' || vars.VITE_SUPABASE_ANON_KEY == '')
+        run: |
+          echo "::error::Actions değişkenleri VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY tanımlı değil (DEPLOY.md)."
+          exit 1
+      - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_SPOTIFY_CLIENT_ID: ${{ vars.VITE_SPOTIFY_CLIENT_ID }}
-      - uses: actions/upload-pages-artifact@v3
+      - if: env.PUBLISH == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
