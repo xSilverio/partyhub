@@ -49,6 +49,7 @@ export function Stage({ view }: { view: PublicView }) {
       {g.title && <h1>{g.title}</h1>}
       <Countdown deadline={g.deadline} />
       {g.prompt && <p class="prompt">{g.prompt}</p>}
+      {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
       {g.choices && (
         <div class="grid">
           {g.choices.map((c) => <div class="card" key={c}>{c}</div>)}
