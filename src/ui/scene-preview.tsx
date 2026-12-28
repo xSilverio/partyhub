@@ -1,9 +1,13 @@
 // Sahne önizlemesi: #/sahne — oyun kurmadan animasyonu tekrar tekrar izlemek için.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { ICE_DURATION_MS, IceChristmas } from './scenes/ice-christmas';
 
 export function ScenePreview() {
   const [run, setRun] = useState(1);
+  useEffect(() => {
+    const t = setTimeout(() => setRun(0), ICE_DURATION_MS);
+    return () => clearTimeout(t);
+  }, [run]);
   return (
     <main class="join col">
       <h1>Sahne önizleme</h1>
