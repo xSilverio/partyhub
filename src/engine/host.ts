@@ -1,4 +1,5 @@
 // TV üzerinde çalışan yetkili döngü: pull_commands -> motor -> publish.
+import { describeSyncError } from '../net/errors';
 import { roomCode, randomToken } from '../net/ids';
 import type { Transport } from '../net/transport';
 import { aiKeyStore, geminiJson, parseStrings } from '../questions/ai';
@@ -19,7 +20,7 @@ interface Saved {
   state: HostState;
 }
 
-export function startHost(transport: Transport<PublicView, PrivateView>, onView: (v: PublicView) => void) {
+export function startHost(transport: Transport<PublicView, PrivateView>, onView: (v: PublicView) => void, onStatus: (error: string) => void = () => {}) {
   const aiKey = aiKeyStore();
   const provider = questionProvider({
     ai: () => {
@@ -100,8 +101,15 @@ export function startHost(transport: Transport<PublicView, PrivateView>, onView:
     busy = true;
     try {
       await step();
+      onStatus('');
     } catch (e) {
       console.warn('[host]', e);
+      onStatus(describeSyncError(e));
+      // Oda sunucudan silinmişse (1 günlük temizlik, şemanın yeniden kurulması) yeniden kur.
+      if (String(e).includes('forbidden')) {
+        ready = false;
+        lastSent = '';
+      }
     }
     busy = false;
     if (stopped) return;
