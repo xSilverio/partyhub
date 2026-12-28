@@ -26,6 +26,14 @@ export interface Duel {
   at: number;
 }
 
+export interface IceSession {
+  id: string;
+  a: string;
+  b: string;
+  q: string;
+  round: number;
+}
+
 export interface Track {
   id: string;
   source: 'youtube' | 'spotify' | 'local';
@@ -82,6 +90,8 @@ export interface HostState {
   gmId: string | null;
   game: GameState | null;
   duels: Duel[];
+  /** Eski kayıtlı durumda bulunmayabilir. */
+  ices?: IceSession[];
   timeline: TimelineEvent[];
   summary: Summary | null;
   seq: number;
