@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
 import { applyTheme } from '../theme';
-import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, type ScoreKey } from '../types';
+import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
 import { usePhoneClient } from './client';
 import { Central, DuelMenu } from './controls';
 import { GmMenu } from './gm';
@@ -17,6 +17,13 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   const [popup, setPopup] = useState<'duel' | 'leave' | 'summary' | null>(null);
   const [drawer, setDrawer] = useState(false);
 
+  // Yeni QR/bağlantı başka bir odayı gösteriyorsa eski odaya otomatik dönülmez.
+  const [handledRoom, setHandledRoom] = useState('');
+  const moved = !!props.room && !!session && props.room !== session.code && handledRoom !== props.room;
+  useEffect(() => {
+    if (props.room) setCode(props.room);
+  }, [props.room]);
+
   useEffect(() => {
     if (pub) applyTheme(pub.theme);
   }, [pub?.theme]);
@@ -24,13 +31,14 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   // Oyun sonu skoru telefonda bir kez açılır.
   const seq = pub?.summary?.seq;
   useEffect(() => {
-    if (!seq) return;
+    // Yalnızca o oyunda yer alan oyuncuya gösterilir.
+    if (!seq || !pub!.summary!.rows.some((r) => r.id === me?.id)) return;
     const key = `ph.seen.${pub!.code}.${props.slot}`;
     if (localStorage.getItem(key) !== String(seq)) {
       localStorage.setItem(key, String(seq));
       setPopup('summary');
     }
-  }, [seq]);
+  }, [seq, me?.id]);
 
   // Gelen/süren düelloda 1v1 penceresi öne gelir.
   const duelAction = me?.duel?.action?.title;
@@ -38,12 +46,14 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
     if (duelAction) setPopup('duel');
   }, [duelAction]);
 
-  if (!session || !pub || !me) {
+  if (!session || moved || !pub || !me) {
+    const full = !!session && !me && (pub?.players.length ?? 0) >= MAX_PLAYERS;
     return (
       <main class="join col">
         <h1>Party Hub</h1>
         {client.message && <div class="card">{client.message}</div>}
-        {session ? (
+        {full && <div class="card">Parti dolu ({MAX_PLAYERS} oyuncu).</div>}
+        {session && !moved ? (
           <>
             <p class="muted">{session.code} odasına bağlanılıyor…</p>
             <button onClick={client.cancel}>Vazgeç</button>
@@ -53,12 +63,17 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
             class="col"
             onSubmit={(e) => {
               e.preventDefault();
-              if (code.trim() && name.trim()) client.join(code.trim().toUpperCase(), name.trim());
+              if (!code.trim() || !name.trim()) return;
+              setHandledRoom(props.room);
+              client.join(code.trim().toUpperCase(), name.trim());
             }}
           >
             <input placeholder="Oda kodu" value={code} maxLength={8} onInput={(e) => setCode(e.currentTarget.value)} />
             <input placeholder="Adın" value={name} maxLength={20} onInput={(e) => setName(e.currentTarget.value)} />
             <button class="primary">Katıl</button>
+            {moved && (
+              <button type="button" onClick={() => setHandledRoom(props.room)}>Eski odaya dön ({session!.code})</button>
+            )}
           </form>
         )}
       </main>
