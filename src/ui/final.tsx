@@ -1,0 +1,70 @@
+import type { PublicFinal } from '../engine/views';
+import { GAME_NAMES } from '../types';
+
+function Table({ rows }: { rows: { name: string; points: number }[] }) {
+  return (
+    <>
+      {rows.map((r) => (
+        <div class="summary-row" key={r.name}><span>{r.name}</span><b>{r.points}</b></div>
+      ))}
+    </>
+  );
+}
+
+export function FinalStage({ final }: { final: PublicFinal }) {
+  const time = (at: number) => new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  if (final.step === 0) {
+    return (
+      <div class="stage-inner">
+        <h1>Oyun kırılımları</h1>
+        <div class="grid">
+          {final.breakdowns.map((b) => (
+            <div class="card" key={b.game}><b>{GAME_NAMES[b.game]}</b><Table rows={b.rows} /></div>
+          ))}
+        </div>
+        {!final.breakdowns.length && <p class="muted">Grup oyunlarında puan çıkmadı.</p>}
+      </div>
+    );
+  }
+  if (final.step === 1) {
+    return (
+      <div class="stage-inner">
+        <h1>⚔️ 1v1</h1>
+        {final.duels.length ? <Table rows={final.duels} /> : <p class="muted">Düello puanı yok.</p>}
+      </div>
+    );
+  }
+  if (final.step === 2) {
+    return (
+      <div class="stage-inner">
+        <h1>Gecenin Hikâyesi</h1>
+        <p class="muted">{final.ai ? '✨ Öne çıkanları Gemini işaretledi' : '⭐ Öne çıkanlar'}</p>
+        <ol class="timeline">
+          {final.timeline.map((e, i) => (
+            <li key={i} class={e.highlight ? 'hl' : ''}>
+              <span class="muted">{time(e.at)}</span> {e.highlight && (final.ai ? '✨ ' : '⭐ ')}{e.text}
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+  const [first, second, third] = final.podium;
+  return (
+    <div class="stage-inner">
+      <h1>🏆 Podyum</h1>
+      <div class="podium">
+        {([[second, 2], [first, 1], [third, 3]] as const).map(
+          ([p, rank]) =>
+            p && (
+              <div class={`step rank${rank}`} key={rank}>
+                <div class="medal">{['🥇', '🥈', '🥉'][rank - 1]}</div>
+                <b>{p.name}</b>
+                <div>{p.score}</div>
+              </div>
+            ),
+        )}
+      </div>
+    </div>
+  );
+}
