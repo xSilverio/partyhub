@@ -1,4 +1,5 @@
-// Ice Breaker girişi · Yılbaşı: şeker kamışı saplı tokmak buz bloğunu kırar, soru içinden çıkar.
+// Ice Breaker girişi · Yılbaşı: şeker kamışı saplı tokmak buz bloğunu kırar.
+// Yalnızca hangi oyunun seçildiğini duyurur; soru göstermez.
 import { makeShards, type Point } from './shards';
 import './scenes.css';
 
@@ -29,7 +30,7 @@ function Tree({ x, y, s }: { x: number; y: number; s: number }) {
   );
 }
 
-export function IceChristmas({ prompt }: { prompt: string }) {
+export function IceChristmas() {
   return (
     <div class="scene xmas-ice">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -72,7 +73,6 @@ export function IceChristmas({ prompt }: { prompt: string }) {
           <g class="ice-shine">
             <polygon points={path(OUTLINE)} fill="none" stroke="#f4fdff" stroke-width="9" stroke-linejoin="round" />
             <path d="M560 400 L650 345 M555 470 L720 355 M1040 640 L985 700" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".75" />
-            <text x="800" y="560" text-anchor="middle" class="frozen">ICE BREAKER</text>
           </g>
           {cracks.map((c, i) => (
             <polyline key={i} class="crack" points={path(c)} />
@@ -98,6 +98,8 @@ export function IceChristmas({ prompt }: { prompt: string }) {
             return <circle key={i} cx={IMPACT[0]} cy={IMPACT[1]} r={4 + spread(i, 7) * 10} fill="#fff" style={{ '--dx': `${Math.cos(a) * r}px`, '--dy': `${Math.sin(a) * r}px` } as any} />;
           })}
         </g>
+
+        <text x="800" y="220" text-anchor="middle" class="scene-title">ICE BREAKER</text>
       </svg>
 
       <div class="snow" aria-hidden="true">
@@ -115,10 +117,6 @@ export function IceChristmas({ prompt }: { prompt: string }) {
         ))}
       </div>
       <div class="flash" />
-      <div class="scene-text">
-        <div class="scene-kicker">❄ Ice Breaker ❄</div>
-        <div class="scene-prompt">{prompt}</div>
-      </div>
     </div>
   );
 }
