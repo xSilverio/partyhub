@@ -72,3 +72,12 @@ input, select { border-radius: 12px; border: 1px solid var(--muted); background:
   padding: 1em; display: flex; flex-direction: column; gap: .6em; box-shadow: 0 0 30px #000a; }
 .gm-panel.left { left: 0; }
 .gm-panel.right { right: 0; }
+
+/* Oyunlar */
+button.choice { display: flex; flex-direction: column; align-items: center; gap: .3em; padding: 1.1em .6em; }
+button.choice .icon { font-size: 2.6rem; }
+.summary-row { display: flex; justify-content: space-between; max-width: 18em; margin: .4em auto; font-size: 1.5em; }
+.reveal { max-width: 34em; margin: 0 auto; display: flex; flex-direction: column; gap: .6em; }
+.reveal-line { animation: pop .5s both; }
+.reveal-line.win { outline: 3px solid var(--accent); }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
