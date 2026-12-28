@@ -14,7 +14,7 @@ export function party(names: string[]) {
   const ctx = (): Ctx => ({
     state,
     now,
-    rng: () => 0,
+    rng: () => self.roll,
     draw: async (game, kind) => ({ text: `${game}:${kind ?? ''}:${n++}`, source: 'json', x: ctxX(), partner: kind === 'dare' && self.partnerDares }),
   });
   const send = (playerId: string, type: string, value?: string) =>
@@ -28,6 +28,8 @@ export function party(names: string[]) {
   const self = {
     /** Cesaret görevleri ikinci oyuncu istesin. */
     partnerDares: false,
+    /** ctx.rng'nin döndürdüğü değer. */
+    roll: 0,
     state,
     engine,
     send,
