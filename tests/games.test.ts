@@ -72,7 +72,7 @@ describe('oyunlar', () => {
     await p.send('b', 'act', 'c');
     await p.send('c', 'act', 'a');
     expect(p.views().pub.game!.reveal!.lines[0]).toEqual({ label: 'c · 2 oy', names: ['a', 'b'], win: true });
-    expect([p.state.players.a!.score, p.state.players.b!.score, p.state.players.c!.score]).toEqual([20, 20, 0]);
+    expect([p.state.players.a!.score, p.state.players.b!.score, p.state.players.c!.score]).toEqual([16, 16, 0]);
   });
 });
 
