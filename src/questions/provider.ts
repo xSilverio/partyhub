@@ -1,5 +1,5 @@
 // Öncelik: Stok (5'er) -> AI -> JSON RNG.
-import { clampMultiplier, MULTIPLIERS } from '../score';
+import { MULTIPLIERS } from '../score';
 import { DIFFICULTY_NAMES, type Difficulty, type Question, type QuestionGame, type TodKind } from '../types';
 import { libraryStore } from './library';
 import { pickFresh, type Rng } from './rng';
@@ -16,12 +16,8 @@ export const LEVEL_GUIDE: Record<Difficulty, string> = {
 /** Ekstrem isteklerinin bu oranında tek bir cinsellik temalı soruya izin verilir (yaklaşık 17 soruda 1). */
 export const SPICY_CHANCE = 0.3;
 
-/** Kütüphanedeki havuz; çarpanı yazılmamış sorular seviye çarpanını alır. */
 export function jsonPool(game: QuestionGame, difficulty: Difficulty, kind: TodKind = 'truth', library = libraryStore()): Stocked[] {
-  const items = library.get().games[game].items[difficulty];
-  return (Array.isArray(items) ? items : items[kind]).map((i) =>
-    typeof i === 'string' ? { text: i, x: MULTIPLIERS[difficulty] } : { text: i.text, x: clampMultiplier(i.x ?? MULTIPLIERS[difficulty]) },
-  );
+  return library.get().pools[game][difficulty][kind];
 }
 
 export function promptFor(game: QuestionGame, difficulty: Difficulty, kind: TodKind, count: number, spicy = false): string {
@@ -84,10 +80,10 @@ export function questionProvider(opts: {
         const taken = new Set([...used, ...queued()]);
         const pool = jsonPool(game, difficulty, kind, library);
         while (stock.size(slot) < STOCK_SIZE) {
-          const text = pickFresh(pool.map((q) => q.text), taken, rng);
-          if (text === null || queued().includes(text)) break;
-          taken.add(text);
-          stock.push(slot, [pool.find((q) => q.text === text)!]);
+          const q = pickFresh(pool, taken, rng);
+          if (!q || queued().includes(q.text)) break;
+          taken.add(q.text);
+          stock.push(slot, [q]);
         }
       })().finally(() => filling.delete(slot));
       filling.set(slot, job);
@@ -106,9 +102,7 @@ export function questionProvider(opts: {
         source = 'ai';
         stock.push(slot, rest);
       } else {
-        const pool = jsonPool(game, difficulty, kind, library);
-        const text = pickFresh(pool.map((p) => p.text), used, rng);
-        q = pool.find((p) => p.text === text) ?? { text: 'Soru bulunamadı.', x: MULTIPLIERS[difficulty] };
+        q = pickFresh(jsonPool(game, difficulty, kind, library), used, rng) ?? { text: 'Soru bulunamadı.', x: MULTIPLIERS[difficulty] };
         source = 'json';
       }
     }
