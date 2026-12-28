@@ -79,7 +79,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
           {transport.kind === 'local' && <p class="muted">Yerel mod: telefonlar yalnızca bu tarayıcıdaki sekmeler.</p>}
         </div>
         <div class="card">
-          <div class="muted">Oyuncular · {DIFFICULTY_NAMES[view.difficulty]}</div>
+          <div class="muted">Oyuncular · {view.difficulties.map((d) => DIFFICULTY_NAMES[d]).join(' + ')}</div>
           {view.players.map((p) => (
             <div key={p.id}>{p.online ? '🟢' : '⚪'} {p.name}{p.id === view.gmId ? ' 👑' : ''}</div>
           ))}
@@ -91,9 +91,14 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
             <select value={view.theme} onChange={(e) => h.command('set_theme', e.currentTarget.value)}>
               {THEMES.map((t) => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}
             </select>
-            <select value={view.difficulty} onChange={(e) => h.command('set_difficulty', e.currentTarget.value)}>
-              {DIFFICULTIES.map((d) => <option key={d} value={d}>{DIFFICULTY_NAMES[d]}</option>)}
-            </select>
+            <div class="muted">Zorluk (birden fazla seçilebilir)</div>
+            <div class="row">
+              {DIFFICULTIES.map((d) => (
+                <button key={d} class={view.difficulties.includes(d) ? 'on' : ''} aria-pressed={view.difficulties.includes(d)} onClick={() => h.command('toggle_difficulty', d)}>
+                  {DIFFICULTY_NAMES[d]}
+                </button>
+              ))}
+            </div>
             <label class="row">
               <input type="checkbox" defaultChecked={introEnabled()} onChange={(e) => setIntroEnabled(e.currentTarget.checked)} />
               Giriş animasyonları
