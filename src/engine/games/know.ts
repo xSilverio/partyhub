@@ -98,7 +98,6 @@ function goTo(ctx: Ctx, data: Data, index: number) {
 }
 
 export const know: GameModule<Data> = {
-  minPlayers: 2,
   async start(ctx) {
     const pool = [...KNOW_QUESTIONS];
     const take = () => {
