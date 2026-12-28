@@ -3,6 +3,7 @@ import type { ThemeId } from '../../../types';
 import { backdrop, foreground } from './backdrop';
 import { dropTitle, shake } from './common';
 import { H, W, clamp, disc, g, line, lerp, oval, outlined, poly, rect, round, smooth, stamp, twinkle } from './kit';
+import { vampire } from './props';
 import type { PixelScene } from './types';
 
 const RISE = 1.4, LEAP = 3.0, BITE = 3.45, SHUT = 4.1, OPEN = 4.6, END = 5.6;
@@ -27,36 +28,6 @@ function bat(x: number, y: number, t: number, size: number) {
   const flap = Math.floor(t * 10 + x) % 2 ? -5 : 2;
   poly([[x, y], [x - 6 * size, y + flap * size], [x - 11 * size, y + 2], [x - 6 * size, y + 2], [x - 3, y + 5], [x, y + 3], [x + 3, y + 5], [x + 6 * size, y + 2], [x + 11 * size, y + 2], [x + 6 * size, y + flap * size]], '#12081e');
   rect(x - 2, y + 1, 1, 1, '#ff4050'); rect(x + 1, y + 1, 1, 1, '#ff4050');
-}
-
-/** (0,0) merkezli vampir; `gape` ağız açıklığı 0..1. */
-function vampire(gape: number, t: number) {
-  const sway = Math.round(Math.sin(t * 5) * 2);
-  // pelerin ve yakalar
-  poly([[-34 - sway, 46], [-20, 6], [20, 6], [34 + sway, 46], [18, 40], [8, 48], [-8, 48], [-18, 40]], '#2a0f2e');
-  poly([[-16, 14], [-30, -20], [-8, 6]], '#c4243c');
-  poly([[16, 14], [30, -20], [8, 6]], '#c4243c');
-  poly([[-10, 8], [10, 8], [5, 46], [-5, 46]], '#f4ecff');
-  poly([[-4, 9], [4, 9], [1, 16], [-1, 16]], '#c4243c');
-  // yüz
-  oval(0, -10, 18, 21, '#e8def8');
-  oval(5, -8, 11, 17, '#d6c8ee');
-  oval(-2, -10, 14, 19, '#e8def8');
-  // saç: sivri tepe
-  poly([[-20, -12], [-19, -29], [-8, -35], [10, -35], [19, -28], [20, -12], [15, -22], [6, -27], [0, -17], [-6, -27], [-15, -22]], '#161028');
-  line([-10, -32], [2, -33], '#4a3a78', 2);
-  poly([[-18, -12], [-24, -20], [-17, -4]], '#e8def8');
-  poly([[18, -12], [24, -20], [17, -4]], '#e8def8');
-  // kaşlar ve gözler
-  line([-13, -19], [-4, -14], '#161028', 2);
-  line([12, -19], [3, -14], '#161028', 2);
-  for (const x of [-8, 7]) { oval(x, -10, 4, 3, '#ff2f48'); rect(x - 1, -11, 2, 3, '#ffe0a0'); }
-  rect(-1, -7, 2, 6, '#c4b4e0');
-  // ağız ve dişler
-  const m = Math.round(2 + gape * 9);
-  oval(0, 4, 8 + Math.round(gape * 3), m, '#5a0a22');
-  for (const x of [-6, 3]) poly([[x, 4 - m], [x + 4, 4 - m], [x + 2, 8 - m + gape * 2]], '#fff');
-  if (gape > .4) for (const x of [-4, 2]) poly([[x, 4 + m], [x + 3, 4 + m], [x + 1.5, 1 + m]], '#fff');
 }
 
 /** Ağzın içi: `k` 0 → küçük elips, 1 → tüm ekranı yutar. `split` çenelerin açılması. */
@@ -108,7 +79,7 @@ function world(t: number, theme: ThemeId) {
   // topraktan yükselen vampir
   if (t > RISE && t < LEAP) {
     const k = smooth(RISE, RISE + .7, t);
-    stamp(() => vampire(smooth(2.5, LEAP, t), t), 160, lerp(196, 112, k), 1.1);
+    stamp(() => vampire(smooth(2.5, LEAP, t), Math.sin(t * 5)), 160, lerp(196, 112, k), 1.1);
     if (k < 1) for (let i = 0; i < 14; i++) disc(130 + ((i * 41) % 62), 150 - ((t * 60 + i * 13) % 24), 2, '#8a7ab0');
     else twinkle(152, 100, Math.floor(t * 8) % 2 ? 3 : 1, '#fff');
   }
@@ -121,7 +92,7 @@ function world(t: number, theme: ThemeId) {
       const a = i / 30 * Math.PI * 2 + Math.floor(t * 15) * .1;
       line([160 + Math.cos(a) * 80, 90 + Math.sin(a) * 60], [160 + Math.cos(a) * 240, 90 + Math.sin(a) * 180], '#ffd8e0', i % 3 ? 1 : 2);
     }
-    stamp(() => vampire(1, t), 160, lerp(112, 66, k), lerp(1.1, 6.5, k * k));
+    stamp(() => vampire(1, Math.sin(t * 5)), 160, lerp(112, 66, k), lerp(1.1, 6.5, k * k));
   }
 }
 

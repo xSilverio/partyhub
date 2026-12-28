@@ -1,25 +1,32 @@
-// En Çok Kim: ışık kalabalıkta gezip birinde durur; dev parmak ekrana dokunur, pikseller dağılır.
+// En Çok Kim: ışık kalabalıkta gezip birinde durur; resmi damga ekrana basılır, pikseller dağılır.
 import type { ThemeId } from '../../../types';
 import { backdrop, foreground } from './backdrop';
 import { dropTitle, impact, shake, sparks } from './common';
-import { H, W, clamp, dither, erase, g, hash, lerp, outlined, poly, rect, round, smooth, stamp, disc, oval, twinkle } from './kit';
+import { H, W, clamp, dither, erase, g, hash, lerp, outlined, poly, rect, smooth, stamp, disc, oval, twinkle } from './kit';
 import { CAST, person } from './people';
+import { stamper } from './props';
+import { textAt } from './title';
 import type { PixelScene } from './types';
 
 const LOCK = 2.6, POKE = 3.4, TAP = 3.85, END = 5.6;
 const XS = [62, 102, 142, 182, 222, 262];
 const CHOSEN = 3;
 
-/** (0,0) parmak ucu kameraya bakan yumruk. */
-function finger() {
-  round(-30, 2, 60, 46, 18, '#e89a7c');
-  for (const x of [-30, 12]) round(x, 4, 18, 26, 8, '#ffc9a0');
-  round(-22, 14, 18, 30, 8, '#ffc9a0');
-  disc(0, 0, 15, '#ffc9a0');
-  disc(-1, -1, 10, '#ffe3c8');
-  oval(0, -5, 6, 4, '#ffb0b8');
-  rect(-3, -7, 4, 2, '#fff');
-  rect(-24, 46, 48, 14, '#c56bff');
+/** Resmi mühür: kâğıt madalyon üstüne kırmızı mürekkep; mürekkepte küçük boşluklar kalır. */
+function seal() {
+  const red = '#d0203c', paper = '#fff4dc';
+  // tırtıklı kenar
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; disc(Math.cos(a) * 66, Math.sin(a) * 50, 5, red); }
+  oval(0, 0, 66, 50, red);
+  oval(0, 0, 61, 45, paper);
+  oval(0, 0, 55, 40, red);
+  oval(0, 0, 52, 37, paper);
+  textAt('RESMİ', 0, -25, 1, red);
+  rect(-48, -13, 97, 2, red);
+  textAt('SEÇİLDİ', 0, -7, 2, red);
+  rect(-48, 12, 97, 2, red);
+  for (const x of [-18, 0, 18]) { twinkle(x, 24, x ? 4 : 5, red); disc(x, 24, x ? 1 : 2, red); }
+  for (let i = 0; i < 90; i++) rect(hash(i, 61) * 110 - 55, hash(i, 62) * 76 - 38, 1, 1, paper);
 }
 
 function world(t: number, theme: ThemeId) {
@@ -57,13 +64,9 @@ export const mostLikelyScene: PixelScene = {
     g.translate(sx, sy);
     world(Math.min(t, TAP), theme);
     impact(160, 92, t - TAP, 1.4);
+    // basılan mühür ekranda kalır
+    if (t >= TAP) stamp(seal, 160, 96, lerp(1.25, 1.1, smooth(TAP, TAP + .2, t)), -.14, '#5a0a1c');
     g.restore();
-    // dokunuş halkaları ve dokunulan yerden dağılan piksel blokları
-    const since = t - TAP;
-    if (since > 0) for (let n = 0; n < 3; n++) {
-      const r = (since - n * .14) * 240;
-      if (r > 0 && r < 240) for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2; rect(160 + Math.cos(a) * r, 92 + Math.sin(a) * r, 3, 3, '#fff'); }
-    }
     const spread = (t - TAP - .35) / (END - TAP - .55);
     if (spread > 0) {
       const size = 10;
@@ -73,9 +76,11 @@ export const mostLikelyScene: PixelScene = {
         else if (spread > at) rect(x + 1, y + 1, size - 2, size - 2, ['#fff', '#ffd45c', '#c56bff'][(x + y) % 3]!);
       }
     }
-    if (t > POKE && since < .5) {
-      const k = clamp((t - POKE) / (TAP - POKE)), back = smooth(TAP + .1, TAP + .5, t);
-      stamp(finger, lerp(250, 160, k), lerp(230, 96, k) + back * 180, lerp(1, 2.5, k));
+    // damga yukarıdan iner, basıp geri kalkar
+    const since = t - TAP;
+    if (t > POKE && since < .55) {
+      const k = clamp((t - POKE) / (TAP - POKE)), back = smooth(TAP + .12, TAP + .55, t);
+      stamp(stamper, lerp(190, 160, k) + back * 60, lerp(-30, 112, k * k) - back * 230, lerp(1.6, 1.25, k), back * .5);
     }
   },
 };

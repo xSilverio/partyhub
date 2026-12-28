@@ -43,6 +43,11 @@ function cellsFor(text: string, y: number, size: number): Cell[] {
   return cells;
 }
 
+/** `cx` merkezli tek satır düz pixel yazı. */
+export function textAt(line: string, cx: number, y: number, size: number, color: string) {
+  for (const [x, cy] of cellsFor(line, y, size)) rect(x - W / 2 + cx, cy, size, size, color);
+}
+
 /** Ortalanmış, en fazla iki satırlık başlık. */
 export function title(lines: string[], y: number, colors: TitleColors) {
   const widest = Math.max(...lines.map((l) => [...l].reduce((n, c) => n + (c === ' ' ? 4 : 6), -1)));
