@@ -21,7 +21,1975 @@
      "Ben hiç bir diziyi bir gecede bitirmedim.",
      "Ben hiç kapıyı itmem gerekirken çekmedim.",
      "Ben hiç yemek yaparken mutfakta duman alarmı öttürmedim.",
-     "Ben hiç bana el sallandığını sanıp boşa el sallamadım."
+     "Ben hiç bana el sallandığını sanıp boşa el sallamadım.",
+     {
+      "text": "Ben hiç çayımı soğutup baştan doldurmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç alarmı erteleyip tekrar uyumadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç telefonumu ararken elimde olduğunu fark etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çorabımın tekini kaybetmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç otobüste cam kenarına oturmak için acele etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç buzdolabını açıp ne alacağımı unutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir şarkıyı arka arkaya on kez dinlemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç duşta şarkı söylemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç şemsiyemi bir yerde unutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yatakta telefonu yüzüme düşürmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kulaklığımın kablosunu çözmekle uğraşmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç dondurmayı üstüme damlatmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç tişörtümü ters giymedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çayla dilimi yakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç ayağımı sehpaya çarpıp sehpaya kızmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç evden çıkıp ocağı kapattım mı diye düşünmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bisküviyi çaya batırırken düşürmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kumandayı koltuk arasında kaybetmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç internette kedi videosu izlemeye dalmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yağmurda hazırlıksız yakalanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç hapşırığımı tutmaya çalışmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç gülmekten içtiğimi püskürtmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç marketten bir şey almaya gidip onu almadan dönmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç şifremi unutup sıfırlamak zorunda kalmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç pijamayla bütün gün evde oturmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yemeği fotoğraflamadan yemeye başlayıp pişman olmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir diziyi izlerken uyuyakalmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç gözlüğüm başımdayken gözlüğümü aramadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç aynada kendime göz kırpmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç asansörde yanlış kata basmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç tuzla şekeri karıştırmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç patlamış mısırı film başlamadan bitirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç makarnayı fazla haşlamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç tost makinesinde bir şey yakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç uyanıp günü yanlış sanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç şarjım yüzde birken priz aramadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çamaşır makinesinde peçete unutup her yeri beyaza boyamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir kapının önünde hangi anahtar diye hepsini denemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bardağı devirip hemen etrafa bakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sakızımı yanlışlıkla yutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yolda yürürken telefona bakıp bir direğe yaklaşmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç hıçkırık tutunca garip yöntemler denemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç battaniyenin altından ayağımı çıkarıp uyumadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir kelimeyi ısrarla yanlış söylemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç film izlerken ağlayıp gözüme bir şey kaçtı demedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yemeğin tadına bakarken yarısını bitirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kendi kendime konuşurken yakalanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç saçımı kendim kesmeye kalkmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir bitkiyi sulamayı unutup kurutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç fermuarımı açık unutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç elimdeki kahveyi üstüme dökmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç toplu taşımada başkasının telefon konuşmasını dinlemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç dersin ya da toplantının ortasında esneme krizine girmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir şeyi güvenli yere koyup yerini unutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sabah yanlış ayakkabı çiftiyle çıkmaya yaklaşmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kulaklık takılı değilken yüksek sesle bir şey açmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç toplu taşımada tanımadığım birinin omzunda uyuklamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bana el sallandığını sanıp başkasına el sallamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir kapıya, camını açık sanıp toslamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç birine \"sen de\" diye alakasız bir cevap vermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç garsona afiyet olsun dediğinde \"sana da\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç telefonda konuşur gibi yapıp birinden kaçmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç duymadığım bir şeye gülerek karşılık vermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yanlış arabaya binmeye çalışmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç birine yanlış isimle seslenmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir doğum gününü hatırlatma olmadan unutmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sosyal medyada çok eski bir fotoğrafımı görüp utanmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç görüntülü aramada önce kendi görüntüme bakmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sesli mesajımı göndermeden önce üç kez dinlemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir mesaja cevap yazdığımı sanıp göndermeden bırakmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir diziyi izlemediğim halde izlemiş gibi yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hesabı ödemeye kalkıp kartımın evde olduğunu fark etmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç indirimde diye gereksiz bir şey almadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç aldığım kıyafeti etiketiyle dolapta unutmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç spor salonuna yazılıp gitmeyi bırakmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yeni bir hobiye başlayıp bir haftada vazgeçmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir kitabı yarıda bırakıp bitirmiş gibi anlatmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç diyet pazartesi başlayacak demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç gece yarısı buzdolabına baskın yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kahvaltıda akşamdan kalan yemeği yemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yemeksepetinde seçemeyip vazgeçmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir tarifi deneyip bambaşka bir şey yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç pastanın mumlarını başkasının yerine üflemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hediyemin paketini gizlice açıp geri kapatmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bulaşığı yıkamamak için suda bekletiyorum demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç odayı toplamak yerine her şeyi dolaba tıkmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç misafir geleceği zaman son dakika temizliği yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç komşunun interneti kaç çubuk çekiyor diye bakmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sınavdan önceki gece her şeyi ezberlemeye çalışmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç derse kamera kapalı yataktan katılmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç toplantıda mikrofonum kapalıyken uzun uzun konuşmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç ekran paylaşırken alakasız sekmelerim açık kalmadı diye telaşlanmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir e-postayı eki koymadan göndermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç işe ya da derse terlikle gitmeye yaklaşmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç trafikte yanımdaki araçtakiyle göz göze gelip şarkımı kesmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç park ettiğim yeri unutmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yanlış yöne giden bir araca binmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç haritaya bakmama rağmen kaybolmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç tatile gerekenden iki kat fazla eşyayla gitmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç tatilde güneş kremini unutup kıpkırmızı olmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç havaalanına ya da otogara son dakikada koşmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç otelden küçük şampuanları çantama atmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir müzede ya da sergide anlıyormuş gibi kafa sallamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç konserde sözlerini bilmediğim şarkıyı bağıra bağıra söylemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç düğünde halayın ortasında adımları şaşırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç dans ederken birinin ayağına basmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bowlingde topu kanala üst üste göndermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir oyunda kaybedince \"zaten oynamıyordum\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç masa oyununda kuralı kendi lehime yorumlamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç telefonumu başkasına verirken galeriye bakma diye dua etmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın anlattığı hikâyeyi ikinci kez dinlerken ilk kezmiş gibi yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç birinin adını telefonuma sadece meslek ya da yer olarak kaydetmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir planı iptal olunca gizlice sevinmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç gitmek istemediğim bir buluşma için \"yoldayım\" deyip evden çıkmamış olmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir mesajı görüp sonra cevaplarım deyip günlerce unutmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç kapıya gelen kargocuyu pijamayla karşılamadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç yolda tanıdığımı görmemek için vitrine bakmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç birinin yemeğinden izinsiz bir çatal almadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç ortak buzdolabından başkasının atıştırmalığını yemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir hediyeyi beğenmiş gibi yapmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç yemeği kötü olduğu halde \"çok güzel olmuş\" demedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir şakayı anlamadan en yüksek sesle gülmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bilmediğim bir konuda uzman gibi konuşmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir şarkıyı herkesten önce ben keşfettim havasına girmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç kendi paylaşımımı beğeni sayısına bakmak için defalarca açmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir fotoğrafı az beğeni aldı diye silmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç selfie çekmek için aynı pozu yirmi kez denemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir videoyu hızlandırılmış izleyip \"izledim\" demedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç kullanım koşullarını okumadan \"okudum\" demedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir uygulamayı sırf ücretsiz denemesi için indirip aboneliği unutmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç online sepeti doldurup hiçbir şey almadan kapatmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç telefonuma bakıyormuş gibi yapıp bir sohbetten kaçmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç birine \"beş dakikaya oradayım\" deyip yarım saatte gitmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç evde olduğum halde kapıyı açmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç tanımadığım bir numarayı açmamak için telefonu sessize alıp beklemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir grubun bildirimlerini sessize almadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç aile grubundaki bir mesaja bakmadan emoji göndermedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir toplu fotoğrafta sadece kendim güzel çıktım diye o fotoğrafı seçmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç arkadaşımdan aldığım bir şeyi geri vermeyi unutmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç ödünç verdiğim bir şeyi istemeye utanmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç çekilişten ya da yarışmadan bir şey kazanmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir ünlüyle karşılaşınca hiçbir şey söyleyemeden kalmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir filmin sonunu başından tahmin ettiğimi iddia etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç merdiven çıkarken son basamağı sayamayıp boşluğa basmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç döner kapıda sıkışma korkusu yaşamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yürüyen merdivende ters yöne adım atmaya kalkmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kışın dışarıda nefesimle duman çıkarma oyunu yapmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç balonlu naylon patlatmaktan kendimi alamamazlık etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir kediyle ya da köpekle uzun uzun sohbet etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sokakta gördüğüm bir hayvanı eve götürmek istemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç lunaparkta bindiğim oyuncakta çığlık atmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kar topu savaşında gafil avlanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç denizde yosuna değince canavar sanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç karanlıkta merdivenden koşarak çıkmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç korku filminden sonra ışığı açık bırakıp uyumadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yatağın altına bakma ihtiyacı duymadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir rüyayı gerçek sanıp birine kızmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç uykuda konuştuğumu başkasından öğrenmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sandalyede sallanırken düşme tehlikesi atlatmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç salıncakta en yükseğe çıkmaya çalışmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir çizgi filmi yetişkinken keyifle izlemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç oyuncağıma ya da eşyama isim takmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kendi kendime hayali bir röportaj vermedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç hayali bir tartışmada muhteşem cevaplar hazırlamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç piyango çıkarsa ne yapacağımı uzun uzun planlamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç ev ilanlarına alamayacağımı bile bile bakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir burç yorumunu okuyup günümü ona yormadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kahve falı baktırmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kirpiğim düşünce dilek tutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç saat 11.11 olunca dilek tutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç tahtaya vurup kulağımı çekmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç uğurlu saydığım bir eşyayı yanımda taşımadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın saçını beğenmediğim halde beğendim demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir sunumdan önce tuvalete saklanıp prova yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç öğretmene ya da müdüre yanlışlıkla \"anne\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kalabalıkta birini annem sanıp koluna girmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir mağazada müşteriyken çalışan sanılmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç vitrindeki mankeni insan sanıp özür dilemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç otomatik kapı açılmayınca el kol hareketi yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç \"çekiniz\" yazan kapıyı ısrarla itmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç telefonun fenerini açık unutup cebimde gezmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç ön kamera açılınca irkilmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç birinin fotoğrafını yakınlaştırırken yanlışlıkla beğenmekten korkmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir arama motoruna çok basit bir şeyi nasıl yapılır diye yazmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hesap makinesi olmadan bölme yapamayıp telefona sarılmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sağımı solumu karıştırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir adresi tarif ederken eliyle ters yönü göstermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç akrep yelkovanlı saati okumakta zorlanmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yeni tanıştığım birinin adını bir dakikada unutmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç tokalaşmak için el uzatıp havada kalmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sarılayım mı tokalaşayım mı derken garip bir hareket yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç vedalaşıp sonra aynı yöne yürümek zorunda kalmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç telefonu kapatırken arka arkaya beş kez \"bay bay\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir asansörde yalnızım sanıp dans etmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç aynalı bir camın önünde diğer tarafta kimse yok sanıp poz vermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sandığımdan yüksek sesle bir şey söyleyip herkesi bana baktırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sessiz bir ortamda karnım guruldayınca öksürmüş gibi yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sandalyenin sesini başka bir ses sanmasınlar diye tekrar çıkarmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir kuyrukta yanlış sırada dakikalarca beklemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç numaratik fişini kaybedip yeniden sıra almadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç berbere ya da kuaföre beğenmediğim halde \"harika\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç taksiciye ya da servisçiye bilmediğim konuda hak vermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yoğurt kapağını yalamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kek hamurunun tadına bakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç dondurmayı kutusundan kaşıkla yemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç cipsin kırıntılarını kafama dikmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çikolatayı kimse görmeden saklamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç pizzanın kenarını bırakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç karpuzun ortasını kendime ayırmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç menemene soğan tartışmasına girmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sofrada son köfteyi gözüme kestirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç limonatayı ya da ayranı içerken bıyık yapmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çekirdek çitlemeye başlayıp duramamazlık etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç fındık ezmesini ekmeksiz yemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç gece acıkıp kuru ekmek kemirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç acıyı severim deyip sonra gözümden yaş gelmedi.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir yemeği sırf güzel göründüğü için sipariş edip beğenmemezlik etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç restoranda başkasının yemeğini görüp kendi siparişime pişman olmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç menüdeki yemeğin adını yanlış telaffuz etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yemek çubuklarıyla savaşıp sonunda çatal istemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç ketçabı sıkarken tabağı kırmızıya boyamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kola şişesini sallandığını bilmeden açmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir şey kırıp yerini değiştirerek saklamadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç kardeşimin ya da ev arkadaşımın üstüne küçük bir suç atmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç tuvalet kâğıdı bitince yenisini takmadan çıkmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç boş kutuyu dolaba geri koymadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç telefonun şarj aletini sahibinden habersiz alıp götürmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç klimanın ya da pencerenin ayarını kimse görmeden değiştirmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç sıranın bende olduğu bir ev işini unutmuş gibi yapmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir işi başkası yapsın diye bilerek beceriksiz davranmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç uyuyor numarası yapmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç çok meşgulüm deyip aslında uzanmış olmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç şarjım bitti bahanesini şarjım doluyken kullanmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç internetim kötü deyip bir görüşmeden çıkmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç alarmım çalmadı deyip aslında kapatmış olmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç trafik vardı deyip geç çıktığımı saklamadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç mesajını yeni gördüm deyip saatler önce görmüş olmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir davete \"işim var\" deyip evde dizi izlemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın çektiği fotoğrafları beğenmeyip yeniden çektirmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir tartışmada yanıldığımı anlayıp konuyu değiştirmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bilgiyi internetten bakıp kendim biliyormuş gibi söylemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir şeyi yapacağım deyip aylarca ertelemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir konser biletini ya da etkinliği son anda hatırlamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sinemada yanlış koltuğa oturup kaldırılmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kütüphanede ya da sinemada telefonumu çaldırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir şarkıyı yanlış sözlerle yıllarca söylemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç eski bir oyuncağımı ya da defterimi bulup saatlerce dalmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç çocukluk fotoğraflarıma bakıp saç modelimi sorgulamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir kıyafetimi sadece evde giyilir diye yıllarca saklamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç aynı yemeği üç gün üst üste yemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hafta sonunu hiç dışarı çıkmadan geçirmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir bölüm daha deyip sabahı etmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç telefonda ekran süremi görüp şaşırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç uyumadan önce utanç verici bir anımı hatırlayıp yorganı başıma çekmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir eşyayı tamir etmeye çalışıp daha beter yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç mobilya kurarken parça artırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kullanım kılavuzuna ancak her şey bozulunca bakmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir cihazı kapatıp açarak tamir edince kendimle gurur duymadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bisiklete ya da scootere binerken dengemi kaybetmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yürürken kendi ayağıma takılmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç ıslak zeminde artistik bir kayma yaşamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç düşer gibi olup koşuya başlamış gibi yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç klavyenin üstüne bir şey dökmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç fareyi masadan kaldırıp havada sallamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bilgisayarda onlarca sekmeyi aylarca açık tutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç masaüstümü \"yeni klasör\" isimli klasörlerle doldurmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç telefonumda binlerce okunmamış bildirim biriktirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç hafıza doldu uyarısını görmezden gelmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç ekran koruyucusu çatlak telefonla aylarca gezmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç powerbank taşıyıp onu şarj etmeyi unutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bluetooth hoparlöre yanlışlıkla bağlanıp herkese bir şey dinletmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç komşunun ya da arkadaşımın televizyonuna telefonumdan bir şey yansıtmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir oyunda \"son bir el\" deyip saatlerce devam etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç telefonda bir oyunun reklamına kanıp indirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bulmacanın cevap kısmına gizlice bakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yapbozun son parçasını kaybetmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç iskambilde birinin kâğıdına göz atmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç tabu oynarken yasak kelimeyi söylemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sessiz sinemada bambaşka bir şey anlatmış olmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç isim şehir oyununda uydurma bir hayvan yazmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç saklambaçta uyuyakalacak kadar uzun saklanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çocuklarla oynadığım bir oyunda fazla hırslanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir maçı izlerken televizyona taktik vermedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç takımı sırf forması güzel diye tutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç ofsaytın ne olduğunu biliyormuş gibi yapmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç koşmaya başlayıp ikinci dakikada yürümeye geçmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç spor aletini askılık olarak kullanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç internetteki egzersiz videosunu sadece izlemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yogada dengemi kaybedip yuvarlanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç havuza atlarken karın üstü çakılmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bisikletin zinciri çıkınca çaresiz bakmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç dağ yürüyüşünden sonra iki gün merdiven inememezlik etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç derste kopya kâğıdı hazırlayıp kullanmaya cesaret edemediğim olmadı.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç okulda ya da işte masanın altında bir şey yemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hoca soru sormasın diye defterime gömülmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç ödevi teslim saatinden bir dakika önce göndermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç grup ödevinde son gün ortaya çıkmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç staj ya da iş görüşmesinde İngilizcemi abartmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç özgeçmişime hobi olarak yapmadığım bir şey yazmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç toplantıyı dinlemeyip \"bence de\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç iş yerinde meşgul görünmek için hızlı hızlı yazmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç mesai bitmeden çantamı sessizce hazırlamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç pazartesi sabahı hasta olmayı dilemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç öğle arasını biraz fazla uzatmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç ortak yazıcıda kişisel bir şey bastırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç herkese yanıtla tuşuna yanlışlıkla basmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir iş e-postasını \"sevgiler\" mi \"saygılar\" mı diye on dakika düşünmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hocanın ya da patronun şakasına zorla gülmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir derse sırf yoklama için girip çıkmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç sınavda son soruyu atlayıp boş kâğıt verdiğimi unutmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç okul gezisinde ya da şirket etkinliğinde kaybolmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kantinde ya da yemekhanede tepsiyi düşürmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kargomun nerede olduğuna günde on kez bakmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç online aldığım bir şey bambaşka gelince gülmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç beden tahmini yapmadan alışveriş edip pişman olmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç iade süresini kaçırıp kıyafeti kabullenmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kasada poşet istemeyip her şeyi kucağımda taşımadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç tüm poşetleri tek seferde taşımak için kendimi zorlamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir kokuyu denerken mağazada fazla sıkmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç mobilya mağazasında sergideki yatağa uzanmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç markette tekerleği bozuk arabayla sonuna kadar gezmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç market arabasıyla hız yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir çiçeğe ya da ağaca yanlış isimle hava atmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kuş seslerini taklit etmeye çalışmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bulutları bir şeye benzetmeye dalmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç dolunayın fotoğrafını çekip nokta gibi çıkınca silmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç gün batımını kaçırmamak için koşmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kampta çadır kurmayı başaramamazlık etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç mangalı yakamayıp işi başkasına devretmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç piknikte karıncalara yenilmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sivrisinek avlamak için gece ışığı açıp nöbet tutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç evde örümcek görünce yardım çağırmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir arıdan kaçarken dans eder gibi görünmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç güvercinlerden kaçmak için yolumu değiştirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kaz ya da horoz tarafından kovalanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sokak köpeği sandığım şeyin poşet olduğunu sonradan anlamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç karanlıkta montumu insan sanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kış günü \"bir şey olmaz\" deyip ince giyinmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yazın klimanın önünden kalkmamak için plan iptal etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kar tatili haberi için sabaha kadar beklemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç su birikintisine bile bile basmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç rüzgârda ters dönen şemsiyeyle mücadele etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın hikâyesini kendi başıma gelmiş gibi anlatmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir anıyı her anlatışımda biraz daha büyütmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç izlemediğim bir film hakkında yorum yapmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç okumadığım bir yazıyı sadece başlığına bakıp paylaşmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç birinin paylaşımını görmeden beğenmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir sohbette adını hatırlamadığım kişiyi tanıyormuş gibi sürdürmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç \"hatırladım tabii\" deyip hiçbir şey hatırlamamazlık etmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir yemeği ben yaptım deyip dışarıdan söylemiş olmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç hazır keki ev yapımı gibi sunmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir hediyeyi son dakikada benzinlikten ya da marketten almadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir kutlama mesajını kopyalayıp herkese göndermedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç kopyaladığım mesajda başkasının adını unutmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir sürpriz planını yanlışlıkla belli etmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir sır tutacağım deyip en az bir kişiye anlatmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç birinin telefonunda gezinirken izin verilenden fazlasına bakmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın mesajlarına omzunun üstünden göz atmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç yan masanın dedikodusuna kulak kesilmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç komşuyu kapı deliğinden izlemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir şeyi görmemiş gibi yapıp işten sıyrılmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç sofrayı toplama zamanı gelince tuvalete gitmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç taksimetreye bakmaktan yolculuğun keyfini kaçırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir durakta beklerken pes edip yürüdükten hemen sonra aracın geçtiğini görmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kapanan kapıya yetişemeyip bunu umursamıyormuş gibi yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yolculukta mola yerinde aracı karıştırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç uzun yolda \"geldik mi\" diye defalarca sormadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç arabada şarkı seçme yetkisini kimseye bırakmamazlık etmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yolcu koltuğunda navigasyon görevindeyken uyumadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç direksiyon sınavında ya da pratikte aracı stop ettirmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç paralel park yapamayıp başka yer aramadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç uçakta ya da otobüste ikramın sırası bana gelsin diye uyanık beklemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bavulumu başkasınınkiyle karıştırmaya yaklaşmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yurt dışında ya da başka şehirde yanlış bir kelime kullanıp güldürmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç turist sanılıp yol tarifi sorulunca uydurmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç tatil dönüşü valizi bir hafta açmadan bekletmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç tatil planı yapıp hiç gitmemiş olmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir şehirde sırf tek bir yemeği yemek için yol gitmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç fotoğraf çektirmek için yabancıdan yardım isteyip kötü çıkınca ses edememezlik etmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir manzarayı izlemek yerine sadece telefondan bakmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hediyelik eşya alıp kimseye vermeden evde tutmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç gezide \"bu kestirme\" deyip yolu iki katına çıkarmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir şarkıyı alarm yapıp ondan nefret etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kahve içmeden konuşmayacağım havasına girmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç yataktan kalkmadan perdeyi ya da ışığı kapatmaya çalışmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kapattığım ışığa ikinci kez bakmak için geri dönmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kapıyı kilitledim mi diye yoldan geri gelmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç ütüyü fişte mi bıraktım diye tüm gün huzursuz olmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç evde terliğin tekini saatlerce aramadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çöpü çıkarmayı kapının önüne kadar yapıp unutmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç çamaşırı makinede unutup tekrar yıkamak zorunda kalmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç temiz çamaşırları sandalyede bir hafta bekletmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç nevresim takarken yorganın içinde kaybolmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir kavanozu açamayıp herkese denetmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç konserve açacağıyla başarısız bir savaş vermedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç ampul değiştirirken yanlış olanı almadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç duşta suyun sıcaklığını ayarlayamayıp zıplamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç şampuanla duş jelini karıştırmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç diş macunu yerine başka bir tüpü sıkmaya yaklaşmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sabah aceleyle iki farklı çorap giymedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kıyafetimin etiketiyle dışarı çıkmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç gömleğimin düğmelerini kaydırarak iliklemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın evinde tuvaletin yerini sormaya çekinmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç misafirlikte sifon sesi duyulmasın diye strateji kurmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç misafirlikte bir şey devirip kimse görmeden düzeltmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç ikram edilen yemeği sevmeyip peçeteye saklamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç \"yok almayayım\" deyip sonra ikinci tabağı yemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir davetten en erken nasıl kalkarım diye hesap yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kapıda vedalaşmayı yarım saat uzatmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç düğünde takı sırasında ne yapacağımı şaşırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bayramda el öpeceğim kişiyi karıştırmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir akrabayı tanımadığım halde \"nasıl unuturum\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç aile toplantısında \"evlilik ne zaman\" tarzı bir sorudan kaçmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bayram harçlığını cebime atıp \"gerek yoktu\" demedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir çocuğa yaşını sorduktan sonra söyleyecek şey bulamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bebek fotoğrafı gösterilince kime benzediğini uydurmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın annesine yakalanınca hemen kibarlaşmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç toplu bir hesapta az yediğim halde eşit ödemeye ses çıkaramadım olmadı.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hesap gelince bir anda telefonuma dalmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bozuk param yok diye bir borcu unutturmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir kafede sadece tek çayla saatlerce oturmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç garsonu çağırmak için el kaldırıp görülmemezlik yaşamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir restoranda yan masanın siparişini kendime sanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kafede söylenen adımı yanlış yazılmış bulmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç pipeti kâğıdından üfleyerek fırlatmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç peçeteye bir şeyler karalamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sandviçin içini önce yemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kremalı bisküviyi ayırıp yemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç jelibonları renklerine göre ayırmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç şekerin son tanesini kimseye söylemeden almadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç dolaba \"kimse dokunmasın\" diye not bırakmayı düşünmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir yemeği soğuk soğuk ayakta yemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç tencereden yemek yemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kahvaltıda reçel kaşığını bala sokmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç poğaçanın peynirli olanını bulmak için hepsini süzmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç simidin susamlarını parmağımla toplamadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kebabın yanındaki biberi acı değil sanıp yanmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç turşu suyu içmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sütlü tatlının üstünü önce sıyırmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç dondurma külahının altından akmasıyla yarışmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sakızla kocaman balon yapıp yüzüme patlatmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç portakalı ya da mandalinayı soyarken gözüme sıkmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç aynı bahaneyi aynı kişiye iki kez söyleyip yakalanmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın beni beklediğini tamamen unutmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç yanlış güne randevu yazmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir buluşmayı yanlış mekânda beklemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç birine cevap vermemek için uçak moduna almadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir sesli aramayı açmayıp ardından \"ne oldu\" diye yazmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç uzun bir sesli mesajı dinlemeden \"tamam\" demedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir sohbette anlatılanı kaçırıp rastgele \"yok artık\" demedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir arkadaşımın yeni eşyasını fark etmemezlikten sonradan özür dilemedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç birine verdiğim tavsiyeyi kendim hiç uygulamamazlık etmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç erken yatacağım deyip sabaha karşı uyumadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bu ay para biriktireceğim deyip ilk hafta harcamadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç su içmeyi hatırlatan uyarıyı kapatıp su içmemezlik etmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir yapılacaklar listesine zaten yaptığım bir şeyi sırf çizmek için yazmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç yeni aldığım defteri kıyamayıp hiç kullanmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç güzel bardakları misafire saklayıp kendim hiç kullanmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir kutuyu belki lazım olur diye yıllarca saklamadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç çekmecemde ne işe yaradığını bilmediğim kablolar biriktirmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bozuk bir eşyayı tamir ederim diye aylarca bekletmedim.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir şeyi kaybettim sanıp yenisini alınca eskisini bulmadım.",
+      "x": 1.2
+     },
+     {
+      "text": "Ben hiç bir karaoke ya da sahne anından kaçmak için ortadan kaybolmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç doğum günümde bana şarkı söylenirken ne yapacağımı bilememezlik yaşamadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir sürprizi önceden öğrenip şaşırmış numarası yapmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç kendi fotoğrafımın altına yorum bekleyip gelmeyince bozulmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç birine etiketlendiğim kötü bir fotoğrafı sildirmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç profil fotoğrafı seçmek için arkadaşlarıma danışmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir akımı \"saçma\" deyip sonra gizlice denemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç bir filtreyle çektiğim fotoğrafı filtresiz diye paylaşmaya yaklaşmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç eski paylaşımlarımı gece oturup temizlemedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç internette tanımadığım biriyle yorumlarda tartışmaya girmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç gece lambasının gölgesini bir şeye benzetip ürkmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç sandalyenin koluna kıyafetimi takıp sandalyeyi sürüklemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kapı koluna montumun cebini takmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kulaklığımı bir yere takıp kafamı geri çektirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç şarj kablosuna takılıp telefonu uçurmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kalemin arkasını kemirmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç tükenmez kalemle elime not yazmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç post-it'e yazdığım notu sonradan okuyamamazlık etmedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç kendi el yazımı çözemedim demek zorunda kalmadım.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir kâğıt uçağı hâlâ yapabiliyor muyum diye denemedim.",
+      "x": 0.8
+     },
+     {
+      "text": "Ben hiç bir arkadaşıma yazacağım mesajı onun hakkında konuşurken ona göndermeye yaklaşmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç otomatik düzeltme yüzünden komik bir şey göndermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç yanlış gruba fotoğraf atıp hemen silmedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç gece gönderdiğim bir emojiyi sabah açıklamak zorunda kalmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç \"kimdi bu\" dediğim bir numarayla samimi samimi yazışmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç birinin durumuna yanlışlıkla tepki göndermedim.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç görüntülü aramayı yanlışlıkla başlatıp panikle kapatmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç cebimdeyken birini aramadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç hoparlör açık olduğunu bilmeden birinin yanında konuşturmadım.",
+      "x": 1.0
+     },
+     {
+      "text": "Ben hiç konuşurken telefonun şarjı bitince kapattığımı sanmasınlar diye telaşlanmadım.",
+      "x": 1.0
+     }
     ],
     "medium": [
      "Ben hiç hasta numarası yapıp bir plandan kaçmadım.",
