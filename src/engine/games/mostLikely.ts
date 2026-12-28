@@ -1,0 +1,88 @@
+import type { Question } from '../../types';
+import type { GameModule } from '../engine';
+import { activePlayers, give, isGm, log, nameOf } from '../helpers';
+import type { Ctx, HostState } from '../state';
+
+interface Data {
+  q: Question;
+  phase: 'vote' | 'reveal';
+  votes: Record<string, string>;
+}
+
+function tally(state: HostState, data: Data) {
+  return activePlayers(state)
+    .map((p) => ({ id: p.id, voters: Object.keys(data.votes).filter((v) => data.votes[v] === p.id) }))
+    .filter((r) => r.voters.length)
+    .sort((a, b) => b.voters.length - a.voters.length);
+}
+
+function reveal(ctx: Ctx, data: Data) {
+  data.phase = 'reveal';
+  const rows = tally(ctx.state, data);
+  const top = rows[0]?.voters.length ?? 0;
+  const winners = rows.filter((r) => r.voters.length === top);
+  winners.forEach((w) => w.voters.forEach((v) => give(ctx, v, 'most_likely')));
+  if (!top) return;
+  const names = winners.map((w) => nameOf(ctx.state, w.id)).join(', ');
+  log(ctx, 'most_likely', `“${data.q.text}” → ${names} (${top} oy)`, top > 1);
+}
+
+const allVoted = (ctx: Ctx, data: Data) => activePlayers(ctx.state).every((p) => data.votes[p.id]);
+
+export const mostLikely: GameModule<Data> = {
+  minPlayers: 3,
+  async start(ctx) {
+    return { q: await ctx.draw('most_likely'), phase: 'vote', votes: {} };
+  },
+  act(ctx, data, id, value) {
+    if (data.phase !== 'vote' || ctx.state.players[value]?.status !== 'active') return;
+    data.votes[id] = value;
+    if (allVoted(ctx, data)) reveal(ctx, data);
+  },
+  async next(ctx, data, id) {
+    if (!isGm(ctx.state, id)) return true;
+    if (data.phase === 'vote') reveal(ctx, data);
+    else {
+      Object.assign(data, { q: await ctx.draw('most_likely'), phase: 'vote', votes: {} });
+      ctx.state.game!.round++;
+    }
+    return true;
+  },
+  gone(ctx, data, id) {
+    delete data.votes[id];
+    for (const [voter, target] of Object.entries(data.votes)) if (target === id) delete data.votes[voter];
+    if (data.phase === 'vote' && allVoted(ctx, data)) reveal(ctx, data);
+  },
+  pub(state, data) {
+    const players = activePlayers(state);
+    const rows = data.phase === 'reveal' ? tally(state, data) : [];
+    return {
+      phase: data.phase,
+      prompt: data.q.text,
+      source: data.q.source,
+      progress: { done: players.filter((p) => data.votes[p.id]).length, total: players.length },
+      reveal:
+        data.phase === 'reveal'
+          ? {
+              title: 'İfşa!',
+              lines: rows.map((r) => ({
+                label: `${nameOf(state, r.id)} · ${r.voters.length} oy`,
+                names: r.voters.map((v) => nameOf(state, v)),
+                win: r.voters.length === rows[0]!.voters.length,
+              })),
+            }
+          : undefined,
+    };
+  },
+  priv(state, data, id) {
+    if (data.phase !== 'vote') return {};
+    return {
+      action: {
+        command: 'act',
+        title: 'Oyunu ver',
+        options: activePlayers(state).map((p) => ({ value: p.id, label: p.name })),
+        selected: data.votes[id],
+      },
+    };
+  },
+};
