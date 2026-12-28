@@ -1,6 +1,8 @@
 // #/tv: kayıtlı bir partiye dön ya da yeni parti aç.
 import { useState } from 'preact/hooks';
 import { partyStore } from '../engine/parties';
+import { currentTheme } from '../theme';
+import { SceneBg } from './scenes/scene-bg';
 
 export function PartyPicker({ slot }: { slot: string }) {
   const [store] = useState(() => partyStore());
@@ -10,9 +12,9 @@ export function PartyPicker({ slot }: { slot: string }) {
 
   return (
     <main class="join col">
-      <a href="#/"><button>← Geri</button></a>
+      <SceneBg theme={currentTheme()} fixed />
+      <a class="back" href="#/"><button>← Geri</button></a>
       <h1>Partiler</h1>
-      <button class="primary" onClick={create}>➕ Yeni parti</button>
       {parties.map((p) => {
         const names = Object.values(p.state.players).filter((x) => x.status === 'active').map((x) => x.name);
         return (
@@ -33,6 +35,7 @@ export function PartyPicker({ slot }: { slot: string }) {
           </div>
         );
       })}
+      <button class="primary" onClick={create}>➕ Yeni parti</button>
     </main>
   );
 }
