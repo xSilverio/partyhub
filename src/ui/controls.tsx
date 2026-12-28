@@ -10,7 +10,7 @@ export interface ControlProps {
   send: (type: string, value?: string) => void;
 }
 
-function ActionPanel({ data, send }: { data: PrivateGame; send: ControlProps['send'] }) {
+export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlProps['send'] }) {
   const a = data.action;
   return (
     <>
@@ -62,48 +62,63 @@ function IceCard({ me, send }: Pick<ControlProps, 'me' | 'send'>) {
     <div class="card col">
       <b>🧊 {ice.partner} ile Ice Breaker · {ice.round}. soru</b>
       <p class="prompt">{ice.question}</p>
-      <button class="primary" onClick={() => send('ice_next', String(ice.round))}>Sonraki soru ▶</button>
-      <button onClick={() => send('ice_end')}>Bitir</button>
+      <div class="popup-actions">
+        <button onClick={() => send('ice_end')}>Bitir</button>
+        <button class="primary" onClick={() => send('ice_next', String(ice.round))}>Sonraki soru ▶</button>
+      </div>
     </div>
   );
 }
 
+// Bilgi ortada (.stack), o an basılacak düğmeler altta, başparmağın yanında (.dock).
 export function Central({ pub, me, send }: ControlProps) {
   const g = pub.game;
+  const invite = me.iceInvite && <ActionPanel data={me.iceInvite} send={send} />;
   if (!g) {
     return (
       <>
-        <p class="muted">Hoş geldin {me.name}. Oyun bekleniyor…</p>
-        {!pub.final && !me.ice && <p class="muted">Menüden birini seçip Ice Breaker ya da 1v1 açabilirsin.</p>}
-        <IceCard me={me} send={send} />
-        {pub.final && <div class="card">Parti bitti! Toplam puanın: <b>{me.score}</b></div>}
+        <div class="stack">
+          <p class="muted">Hoş geldin {me.name}. Oyun bekleniyor…</p>
+          {!pub.final && !me.ice && !me.iceInvite && <p class="muted">Menüden birini seçip Ice Breaker ya da 1v1 isteği gönderebilirsin.</p>}
+          {pub.final && <div class="card">Parti bitti! Toplam puanın: <b>{me.score}</b></div>}
+        </div>
+        <div class="dock">
+          {invite}
+          <IceCard me={me} send={send} />
+        </div>
       </>
     );
   }
   return (
     <>
-      <div class="muted">{GAME_NAMES[g.id]}</div>
-      {g.title && <h2>{g.title}</h2>}
-      <Countdown deadline={g.deadline} />
-      {me.game?.role && <RoleCard role={me.game.role} />}
-      {g.prompt && <p class="prompt">{g.prompt}</p>}
-      {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
-      {me.game && <ActionPanel data={me.game} send={send} />}
-      {g.reveal && (
-        <div class="card">
-          <b>{g.reveal.title}</b>
-          {g.reveal.lines.map((l) => <div key={l.label}>{l.label}: {l.names.join(', ') || '—'}</div>)}
-        </div>
-      )}
-      {g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id && (
-        <button class="primary" onClick={() => send('next')}>Sırayı ver ▶</button>
-      )}
-      <IceCard me={me} send={send} />
+      <div class="stack">
+        <div class="muted">{GAME_NAMES[g.id]}</div>
+        {g.title && <h2>{g.title}</h2>}
+        <Countdown deadline={g.deadline} />
+        {me.game?.role && <RoleCard role={me.game.role} />}
+        {g.prompt && <p class="prompt">{g.prompt}</p>}
+        {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
+        {g.reveal && (
+          <div class="card">
+            <b>{g.reveal.title}</b>
+            {g.reveal.lines.map((l) => <div key={l.label}>{l.label}: {l.names.join(', ') || '—'}</div>)}
+          </div>
+        )}
+      </div>
+      <div class="dock">
+        {me.game && <ActionPanel data={me.game} send={send} />}
+        {g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id && (
+          <button class="primary" onClick={() => send('next')}>Sırayı ver ▶</button>
+        )}
+        {invite}
+        <IceCard me={me} send={send} />
+      </div>
     </>
   );
 }
 
 export function DuelMenu({ pub, me, send, close }: ControlProps & { close: () => void }) {
+  // Cevap bekleyen istekler de meşgul sayılır.
   const busy = new Set(pub.duels.filter((d) => d.status !== 'done').flatMap((d) => [d.a, d.b]));
   const rivals = pub.players.filter((p) => p.id !== me.id);
   return (
