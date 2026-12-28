@@ -1,88 +1,130 @@
-// Tüm soru kütüphanesi tek dosyada (data/questions.base.json). TV'den dışa aktarılıp düzenlenmiş hali içe alınabilir.
+// Soru kütüphanesi (data/questions.base.json). TV'den dışa aktarılıp düzenlenmiş hali içe alınabilir.
+//
+// Dosya biçimi: oyun -> seviye -> { "puan çarpanı": [sorular] }
+//   "nhie": { "soft": { "0.8": ["Ben hiç ..."], "1.2": ["..."] } }
+// truth_or_dare'de seviyenin altında ayrıca "truth" ve "dare" vardır.
+// "know" satırları: "soru|seçenek 1|seçenek 2|seçenek 3|seçenek 4"
 import base from '../../data/questions.base.json';
 import type { KV } from '../net/local';
+import { clampMultiplier, MULTIPLIERS } from '../score';
 import { DIFFICULTIES, type Difficulty, type QuestionGame, type TodKind } from '../types';
 import type { KnowQuestion } from './know';
 
-/** `x` sorunun puan çarpanı; yoksa zorluk seviyesinin çarpanı geçerlidir. */
-export type Item = string | { text: string; x?: number };
-type Pool = Item[] | Record<TodKind, Item[]>;
+export interface Entry {
+  text: string;
+  x: number;
+}
 
 export interface Library {
-  schemaVersion: string;
-  locale: string;
-  difficulties: string[];
-  games: Record<QuestionGame, { basePoints?: number; items: Record<Difficulty, Pool> }>;
+  /** Cesaret dışındaki her şey "truth" altındadır. */
+  pools: Record<QuestionGame, Record<Difficulty, Record<TodKind, Entry[]>>>;
   know: KnowQuestion[];
 }
 
 const KEY = 'ph.library';
-export const BASE_LIBRARY = base as unknown as Library;
-const BASE = BASE_LIBRARY;
-const GAMES: QuestionGame[] = ['nhie', 'truth_or_dare', 'most_likely', 'ice_breaker'];
+const GAMES: QuestionGame[] = ['nhie', 'most_likely', 'ice_breaker', 'truth_or_dare'];
 
-const isItem = (v: unknown) =>
-  typeof v === 'string'
-    ? !!v.trim()
-    : !!v && typeof (v as { text?: unknown }).text === 'string' && !!(v as { text: string }).text.trim() && ['number', 'undefined'].includes(typeof (v as { x?: unknown }).x);
+type Node = Record<string, unknown>;
+const node = (v: unknown): Node | undefined => (v && typeof v === 'object' ? (v as Node) : undefined);
 
-function list(value: unknown, fallback: Item[], where: string): Item[] {
-  if (value === undefined) return fallback;
-  if (!Array.isArray(value) || !value.every(isItem)) throw new Error(`${where}: soru listesi hatalı.`);
-  return value.length ? (value as Item[]) : fallback;
+/** Gruplu biçimi (ya da eski sürümün düz listesini) soru listesine açar. */
+function entries(value: unknown, level: Difficulty, where: string): Entry[] {
+  const fail = () => new Error(`${where}: soru listesi hatalı.`);
+  const entry = (text: unknown, x: unknown): Entry => {
+    if (typeof text !== 'string' || !text.trim() || !Number.isFinite(x)) throw fail();
+    return { text: text.trim(), x: clampMultiplier(x as number) };
+  };
+  if (value === undefined) return [];
+  if (Array.isArray(value)) return value.map((i) => (typeof i === 'string' ? entry(i, MULTIPLIERS[level]) : entry(node(i)?.text, node(i)?.x ?? MULTIPLIERS[level])));
+  if (!node(value)) throw fail();
+  return Object.entries(value as Node).flatMap(([x, list]) => {
+    if (!Array.isArray(list)) throw fail();
+    return list.map((text) => entry(text, Number(x)));
+  });
 }
 
-/** Dosyada olmayan ya da boş listeler hazır kütüphaneden tamamlanır; bozuk içerik reddedilir. */
+function knowQuestion(line: unknown): KnowQuestion {
+  const [q, ...options] = typeof line === 'string' ? line.split('|') : [node(line)?.q, ...((node(line)?.options as unknown[] | undefined) ?? [])];
+  if (typeof q !== 'string' || !q || options.length !== 4 || new Set(options).size !== 4 || !options.every((o) => typeof o === 'string' && o))
+    throw new Error('know: her satır "soru|4 farklı seçenek" biçiminde olmalı.');
+  return { q, options: options as string[] };
+}
+
+/** Dosyada olmayan ya da boş listeler `fallback`ten tamamlanır; bozuk içerik reddedilir. */
+function read(raw: unknown, fallback?: Library): Library {
+  const root = node(raw) ?? {};
+  const old = node(root.games);
+  if (!old && !root.know && !GAMES.some((g) => root[g])) throw new Error('Dosyada tanınan bir soru bölümü yok.');
+  const pools = {} as Library['pools'];
+  for (const g of GAMES) {
+    pools[g] = {} as Record<Difficulty, Record<TodKind, Entry[]>>;
+    for (const d of DIFFICULTIES) {
+      const level = old ? node(node(old[g])?.items)?.[d] : node(root[g])?.[d];
+      const list = (kind: TodKind, value: unknown) => {
+        const found = entries(value, d, `${g}.${d}`);
+        return found.length ? found : (fallback?.pools[g][d][kind] ?? []);
+      };
+      pools[g][d] =
+        g === 'truth_or_dare' ? { truth: list('truth', node(level)?.truth), dare: list('dare', node(level)?.dare) } : { truth: list('truth', level), dare: [] };
+    }
+  }
+  const know = Array.isArray(root.know) ? root.know.map(knowQuestion) : [];
+  return { pools, know: know.length ? know : (fallback?.know ?? []) };
+}
+
+export const BASE_LIBRARY = read(base);
+
 export function parseLibrary(text: string): Library {
-  let raw: Partial<Library>;
+  let raw: unknown;
   try {
-    raw = JSON.parse(text) as Partial<Library>;
+    raw = JSON.parse(text);
   } catch {
     throw new Error('Dosya geçerli bir JSON değil.');
   }
-  if (!raw || typeof raw !== 'object' || (!raw.games && !raw.know)) throw new Error('Dosyada "games" ya da "know" bölümü yok.');
-  const games = {} as Library['games'];
-  for (const g of GAMES) {
-    const items = {} as Record<Difficulty, Pool>;
-    for (const d of DIFFICULTIES) {
-      const given = raw.games?.[g]?.items?.[d];
-      const def = BASE.games[g].items[d];
-      items[d] = Array.isArray(def)
-        ? list(given, def, `${g}.${d}`)
-        : {
-            truth: list((given as Record<TodKind, unknown> | undefined)?.truth, def.truth, `${g}.${d}.truth`),
-            dare: list((given as Record<TodKind, unknown> | undefined)?.dare, def.dare, `${g}.${d}.dare`),
-          };
-    }
-    games[g] = { basePoints: BASE.games[g].basePoints, items };
-  }
-  const know = raw.know ?? BASE.know;
-  const valid = (k: KnowQuestion) => typeof k?.q === 'string' && Array.isArray(k.options) && k.options.length === 4 && new Set(k.options).size === 4 && k.options.every((o) => typeof o === 'string');
-  if (!Array.isArray(know) || !know.every(valid)) throw new Error('know: her soru "q" ve 4 farklı "options" içermeli.');
-  return { ...BASE, games, know: know.length ? know : BASE.know };
+  return read(raw, BASE_LIBRARY);
 }
 
-/** Tarayıcı dışında (testler) yüklenmiş kütüphane yoktur. */
-const NONE: Pick<KV, 'getItem' | 'setItem' | 'removeItem'> = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+/** Dosya biçimine geri çevirir. */
+export function serializeLibrary({ pools, know }: Library): string {
+  const group = (list: Entry[]) => {
+    const out: Record<string, string[]> = {};
+    for (const { text, x } of list) (out[x] ??= []).push(text);
+    return out;
+  };
+  const file: Node = { schemaVersion: '2.0.0' };
+  for (const g of GAMES)
+    file[g] = Object.fromEntries(DIFFICULTIES.map((d) => [d, g === 'truth_or_dare' ? { truth: group(pools[g][d].truth), dare: group(pools[g][d].dare) } : group(pools[g][d].truth)]));
+  file.know = know.map((k) => [k.q, ...k.options].join('|'));
+  return JSON.stringify(file, null, 1);
+}
 
-export function libraryStore(kv: Pick<KV, 'getItem' | 'setItem' | 'removeItem'> = typeof localStorage === 'undefined' ? NONE : localStorage) {
+type Store = Pick<KV, 'getItem' | 'setItem' | 'removeItem'>;
+/** Tarayıcı dışında (testler) yüklenmiş kütüphane yoktur. */
+const NONE: Store = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+
+export function libraryStore(kv: Store = typeof localStorage === 'undefined' ? NONE : localStorage) {
+  // Yüklenen dosya her soruda yeniden ayrıştırılmasın.
+  let cache: { text: string; library: Library } | null = null;
   const get = (): Library => {
-    const saved = kv.getItem(KEY);
-    if (!saved) return BASE;
-    try {
-      return parseLibrary(saved);
-    } catch {
-      return BASE;
+    const text = kv.getItem(KEY);
+    if (!text) return BASE_LIBRARY;
+    if (cache?.text !== text) {
+      try {
+        cache = { text, library: parseLibrary(text) };
+      } catch {
+        return BASE_LIBRARY;
+      }
     }
+    return cache.library;
   };
   return {
     get,
     custom: () => !!kv.getItem(KEY),
     /** Hatalı dosyada açıklamalı hata fırlatır ve hiçbir şeyi değiştirmez. */
     import(text: string): void {
-      kv.setItem(KEY, JSON.stringify(parseLibrary(text)));
+      kv.setItem(KEY, serializeLibrary(parseLibrary(text)));
     },
-    export: () => JSON.stringify(get(), null, 1),
+    export: () => serializeLibrary(get()),
     reset: () => kv.removeItem(KEY),
   };
 }
