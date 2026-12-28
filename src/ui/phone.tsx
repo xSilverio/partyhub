@@ -6,7 +6,7 @@ import { applyTheme } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
 import { usePhoneClient } from './client';
 import { Central, DuelMenu } from './controls';
-import { GmMenu } from './gm';
+import { SideMenu } from './gm';
 import { JukeboxDrawer } from './jukebox';
 import { NowBar } from './now-bar';
 
@@ -136,7 +136,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
         <div class="drawer-body"><JukeboxDrawer {...controls} /></div>
         {pub.jukebox.now && <NowBar now={pub.jukebox.now} />}
       </section>
-      <GmMenu {...controls} />
+      <SideMenu {...controls} />
     </div>
   );
 }
