@@ -1,0 +1,31 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { createTransport } from '../net';
+import type { PrivateView, PublicView } from '../engine/views';
+import { Phone } from './phone';
+import { Tv } from './tv';
+
+function parseHash() {
+  const [path = '', query = ''] = location.hash.replace(/^#/, '').split('?');
+  const q = new URLSearchParams(query);
+  return { path, room: (q.get('room') ?? '').toUpperCase(), slot: q.get('p') ?? '' };
+}
+
+export function App() {
+  const transport = useMemo(() => createTransport<PublicView, PrivateView>(), []);
+  const [route, setRoute] = useState(parseHash);
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash());
+    addEventListener('hashchange', onHash);
+    return () => removeEventListener('hashchange', onHash);
+  }, []);
+
+  if (route.path === '/tv') return <Tv transport={transport} slot={route.slot} />;
+  if (route.path === '/phone') return <Phone transport={transport} room={route.room} slot={route.slot} />;
+  return (
+    <main class="join col">
+      <h1>Party Hub</h1>
+      <a href="#/tv"><button class="primary">📺 Bu ekran TV</button></a>
+      <a href="#/phone"><button>📱 Telefonla katıl</button></a>
+    </main>
+  );
+}
