@@ -1,0 +1,124 @@
+// Telefon kabuğu: üst 1v1 menü, ara zorluk bandı, orta alan, popup, alt Jukebox çekmecesi.
+import { useEffect, useState } from 'preact/hooks';
+import type { Transport } from '../net/transport';
+import type { PrivateView, PublicView } from '../engine/views';
+import { applyTheme } from '../theme';
+import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, type ScoreKey } from '../types';
+import { usePhoneClient } from './client';
+import { Central, DuelMenu } from './controls';
+import { GmMenu } from './gm';
+import { JukeboxDrawer } from './jukebox';
+
+export function Phone(props: { transport: Transport<PublicView, PrivateView>; room: string; slot: string }) {
+  const client = usePhoneClient(props.transport, props.slot);
+  const { session, pub, me, send } = client;
+  const [code, setCode] = useState(props.room || session?.code || '');
+  const [name, setName] = useState(session?.name ?? '');
+  const [popup, setPopup] = useState<'duel' | 'leave' | 'summary' | null>(null);
+  const [drawer, setDrawer] = useState(false);
+
+  useEffect(() => {
+    if (pub) applyTheme(pub.theme);
+  }, [pub?.theme]);
+
+  // Oyun sonu skoru telefonda bir kez açılır.
+  const seq = pub?.summary?.seq;
+  useEffect(() => {
+    if (!seq) return;
+    const key = `ph.seen.${pub!.code}.${props.slot}`;
+    if (localStorage.getItem(key) !== String(seq)) {
+      localStorage.setItem(key, String(seq));
+      setPopup('summary');
+    }
+  }, [seq]);
+
+  // Gelen/süren düelloda 1v1 penceresi öne gelir.
+  const duelAction = me?.duel?.action?.title;
+  useEffect(() => {
+    if (duelAction) setPopup('duel');
+  }, [duelAction]);
+
+  if (!session || !pub || !me) {
+    return (
+      <main class="join col">
+        <h1>Party Hub</h1>
+        {client.message && <div class="card">{client.message}</div>}
+        {session ? (
+          <>
+            <p class="muted">{session.code} odasına bağlanılıyor…</p>
+            <button onClick={client.cancel}>Vazgeç</button>
+          </>
+        ) : (
+          <form
+            class="col"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (code.trim() && name.trim()) client.join(code.trim().toUpperCase(), name.trim());
+            }}
+          >
+            <input placeholder="Oda kodu" value={code} maxLength={8} onInput={(e) => setCode(e.currentTarget.value)} />
+            <input placeholder="Adın" value={name} maxLength={20} onInput={(e) => setName(e.currentTarget.value)} />
+            <button class="primary">Katıl</button>
+          </form>
+        )}
+      </main>
+    );
+  }
+
+  const mine = pub.summary?.rows.find((r) => r.id === me.id);
+  const controls = { pub, me, send };
+  return (
+    <div class="phone">
+      <header class="topbar">
+        <button onClick={() => setPopup('duel')}>⚔️ 1v1</button>
+        <b>{me.name}</b>
+        <button onClick={() => setPopup('leave')}>Ayrıl</button>
+      </header>
+      <nav class="band">
+        {DIFFICULTIES.map((d) => (
+          <button key={d} disabled={!me.isGm} class={pub.difficulty === d ? 'active' : ''} onClick={() => send('set_difficulty', d)}>
+            {DIFFICULTY_NAMES[d]}
+          </button>
+        ))}
+      </nav>
+      <main class="central">
+        {pub.notice && <div class="card">{pub.notice}</div>}
+        <Central {...controls} />
+      </main>
+
+      {popup && (
+        <div class="overlay" onClick={(e) => e.target === e.currentTarget && setPopup(null)}>
+          <div class="card col popup">
+            {popup === 'duel' && <DuelMenu {...controls} close={() => setPopup(null)} />}
+            {popup === 'summary' && pub.summary && (
+              <>
+                <h2>{GAME_NAMES[pub.summary.game]} bitti</h2>
+                <div class="big">+{mine?.points ?? 0}</div>
+                <p>Toplam puanın: <b>{me.score}</b></p>
+              </>
+            )}
+            {popup === 'leave' && (
+              <>
+                <h2>Partiden ayrıl</h2>
+                <p>Skorun: <b>{me.score}</b></p>
+                {Object.entries(me.breakdown).map(([k, v]) => (
+                  <div class="row between" key={k}><span>{GAME_NAMES[k as ScoreKey]}</span><b>{v}</b></div>
+                ))}
+                <button class="primary" onClick={() => void client.leave()}>Ayrıl</button>
+              </>
+            )}
+            <button onClick={() => setPopup(null)}>Kapat</button>
+          </div>
+        </div>
+      )}
+
+      <section class={`drawer ${drawer ? 'open' : ''}`}>
+        <button class="drawer-handle" onClick={() => setDrawer(!drawer)}>
+          🎵 Jukebox {drawer ? '▼' : '▲'}
+        </button>
+        <div class="drawer-body"><JukeboxDrawer {...controls} /></div>
+      </section>
+      <GmMenu {...controls} />
+    </div>
+  );
+}
