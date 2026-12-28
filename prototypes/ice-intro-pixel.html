@@ -89,27 +89,35 @@ for (let y = -13; y <= 13; y++) for (let x = -13; x <= 13; x++)
   if (x * x + y * y <= 178 && (x - 7) ** 2 + (y + 5) ** 2 > 130) rect(66 + x, 58 + y, 1, 1, '#fff1c4');
 function cloud(x, y, k, c, shade) {
   const puffs = [[-18, 2, 9], [-7, -4, 12], [8, -7, 15], [22, -1, 10]];
-  for (const [px, py, r] of puffs) disc(x + px * k, y + py * k + 3, Math.round(r * k), shade);
-  for (const [px, py, r] of puffs) disc(x + px * k - 1, y + py * k, Math.round(r * k) - 1, c);
-  round(x - 28 * k, y + 3 * k, 60 * k, 10 * k, 4, shade);
+  for (const [px, py, r] of puffs) disc(x + Math.round(px * k), y + Math.round(py * k) + 3, Math.round(r * k), shade);
+  for (const [px, py, r] of puffs) disc(x + Math.round(px * k) - 1, y + Math.round(py * k), Math.round(r * k) - 1, c);
+  round(x - Math.round(28 * k), y + Math.round(3 * k), Math.round(60 * k), Math.round(10 * k), 4, shade);
 }
-cloud(30, 110, 1.1, '#f6d4ee', '#b99adf');
-cloud(286, 100, 1.3, '#f6d4ee', '#b99adf');
-cloud(150, 118, .8, '#ffdbe6', '#d3a0d0');
-
-function pine(x, base, h, body, dark, snow) {
+/** Rüzgâr: soldan sağa ilerleyen dalgalar ve ara ara sert esinti. -0.3 .. 1.4 */
+function wind(t, x) {
+  const gust = Math.max(0, Math.sin(t * 1.1 - x * .012)) ** 4;
+  return .25 + .3 * Math.sin(t * 2.3 - x * .03) + .12 * Math.sin(t * 6.1 - x * .09) + gust * .75;
+}
+/** Tepesi en çok, dibi hiç eğilmeyen çam. */
+function pine(x, base, h, body, dark, snow, lean) {
+  const bend = (p) => p.map(([px, py]) => [px + lean * clamp((base - py) / h) ** 1.6, py]);
   rect(x - 1, base - 4, 3, 5, '#5a3a68');
   for (let i = 2; i >= 0; i--) {
     const top = base - h + i * h * .22, bottom = base - h * .46 + i * h * .2, half = h * (.19 + i * .075);
-    poly([[x, top], [x + half, bottom], [x - half, bottom]], body);
-    poly([[x + 1, top + 2], [x + half, bottom], [x + half * .35, bottom]], dark);
-    poly([[x, top], [x + half * .42, top + h * .14], [x, top + h * .1], [x - half * .42, top + h * .15]], snow);
+    const flap = Math.round(lean * .25) * (i % 2 ? 1 : 0); // dal uçları gecikmeli kıpırdar
+    poly(bend([[x, top], [x + half + flap, bottom], [x - half + flap, bottom]]), body);
+    poly(bend([[x + 1, top + 2], [x + half + flap, bottom], [x + half * .35, bottom]]), dark);
+    poly(bend([[x, top], [x + half * .42, top + h * .14], [x, top + h * .1], [x - half * .42, top + h * .15]]), snow);
   }
 }
-for (let x = -4; x < 330; x += Math.round(rnd(17, 26))) pine(x, 124, Math.round(rnd(20, 34)), '#6a74c4', '#5861b0', '#e6dcff');
+const farPines = [];
+for (let x = -4; x < 330; x += Math.round(rnd(17, 26))) farPines.push([x, Math.round(rnd(20, 34))]);
+const bigPines = [[18, 143, 82], [52, 135, 56], [80, 130, 38], [245, 131, 40], [276, 136, 60], [308, 145, 86]];
+const hills = layer();
+g = hills;
 poly([[0, 119], [55, 110], [130, 120], [215, 111], [320, 114], [320, 180], [0, 180]], '#a9a8e8');
-for (const [x, base, h] of [[18, 143, 82], [52, 135, 56], [80, 130, 38], [245, 131, 40], [276, 136, 60], [308, 145, 86]])
-  outlined(() => pine(x, base, h, '#2f7f8f', '#1f5a72', '#f4fbff'));
+const ground = layer();
+g = ground;
 // zemin
 const hill = [[0, 133], [50, 126], [120, 128], [180, 132], [250, 128], [320, 130], [320, 180], [0, 180]];
 poly(hill, '#f4f7ff');
@@ -269,9 +277,50 @@ function draw(time) {
   g.drawImage(back.canvas, 0, 0);
   g.setTransform(1, 0, 0, 1, f % 2 ? shake : -shake, f % 4 < 2 ? shake : -shake);
   for (const s of stars) if (Math.sin(t * 2 + s.p) > -.4) twinkle(s.x, s.y, Math.sin(t * 2 + s.p) > .5 ? s.r : 0, '#fff');
+  // kayan yıldız
+  const meteor = (t + 2.6) % 4.5;
+  if (meteor < .6) {
+    const mx = 95 + meteor * 190, my = 12 + meteor * 55;
+    line([mx - 22, my - 6], [mx, my], '#8a9be8');
+    line([mx - 9, my - 3], [mx, my], '#fff');
+    twinkle(Math.round(mx), Math.round(my), 2, '#fff');
+  }
+  // sürüklenen bulutlar (ekrandan çıkan soldan geri gelir)
+  const drift = (x, v) => Math.round((x + v * t + 60) % 440) - 60;
+  cloud(drift(30, 7), 108, 1.1, '#f6d4ee', '#b99adf');
+  cloud(drift(286, 7), 98, 1.3, '#f6d4ee', '#b99adf');
+  cloud(drift(160, 11), 117, .8, '#ffdbe6', '#d3a0d0');
+  cloud(drift(380, 4), 76, .55, '#7f8fdc', '#5a68bd');
+  for (const [x, h] of farPines) pine(x, 124, h, '#6a74c4', '#5861b0', '#e6dcff', Math.round(wind(t, x) * h * .1));
+  g.drawImage(hills.canvas, 0, 0);
+  outlined(() => bigPines.forEach(([x, base, h]) => pine(x, base, h, '#2f7f8f', '#1f5a72', '#f4fbff', wind(t, x) * h * .11)));
+  // dallardan savrulan kar
+  bigPines.forEach(([x, base, h], i) => {
+    for (let n = 0; n < 5; n++) {
+      const k = (t * .9 + n * .2 + i * .37) % 1;
+      if (wind(t, x) > .35) rect(x + wind(t, x) * h * .11 + k * 34, base - h * .7 + n * 5 + k * 18 + Math.sin(k * 9 + n) * 3, k < .5 ? 2 : 1, 1, '#fff');
+    }
+  });
+  g.drawImage(ground.canvas, 0, 0);
+  // rüzgâr çizgileri: ucu kıvrılan pixel şeritler
+  for (let i = 0; i < 4; i++) {
+    const cycle = 2.6, k = ((t + i * .83) % cycle) / 1.5;
+    if (k > 1) continue;
+    const y0 = [62, 100, 126, 80][i], x0 = [-30, 40, -60, 150][i];
+    const at = (u) => {
+      const curl = clamp((u - .72) / .28) * Math.PI * 1.7, r = 7;
+      return [x0 + Math.min(u, .72) * 190 + Math.sin(curl) * r, y0 + Math.sin(u * 8) * 3 - (1 - Math.cos(curl)) * r];
+    };
+    for (let u = Math.max(0, k * 1.4 - .4); u < Math.min(1, k * 1.4); u += .008) rect(...at(u), 1, 1, '#e6ecff');
+  }
+  // zeminde sürüklenen kar tozu
+  for (let i = 0; i < 28; i++) {
+    const v = 45 + (i * 29) % 60, x = ((i * 53) % 340 + v * t) % 340 - 10;
+    rect(x, 132 + (i * 17) % 44 + Math.sin(t * 4 + i) * 1.5, 3 + (i % 4), 1, i % 3 ? '#fff' : '#b4bff0');
+  }
   // ışık dizileri
   for (const [x0, x1] of [[-12, 70], [250, 332]]) {
-    const at = (k) => [lerp(x0, x1, k), 4 + Math.sin(k * Math.PI) * 24];
+    const at = (k) => [lerp(x0, x1, k) + Math.sin(k * Math.PI) * wind(t, x0) * 5, 4 + Math.sin(k * Math.PI) * (24 + Math.sin(t * 3 + x0) * 2.5)];
     for (let i = 0; i < 16; i++) line(at(i / 16), at((i + 1) / 16), INK);
     for (let i = 1; i < 8; i++) {
       const [x, y] = at(i / 8).map(Math.round), c = ['#ff4d5e', '#ffc23d', '#3ee08a', '#4da6ff'][i % 4];
@@ -305,7 +354,7 @@ function draw(time) {
   outlined(() => {
     for (const [x, y, r] of [[2, 190, 20], [30, 192, 17], [70, 196, 19], [248, 196, 18], [292, 193, 18], [322, 188, 20]]) disc(x, y, r, '#fff');
   });
-  for (const s of flakes) rect((s.x + Math.sin(t + s.p) * 4 + W) % W, (s.y + s.v * t) % H, s.s, s.s, '#fff');
+  for (const s of flakes) rect((s.x + s.v * 1.4 * t + Math.sin(t * 2 + s.p) * 4 + wind(t, s.x) * 6 + W) % W, (s.y + s.v * t) % H, s.s, s.s, '#fff');
 
   if (t > BREAK + .2) {
     const k = smooth(BREAK + .2, BREAK + .7, t);
