@@ -21,9 +21,9 @@ function seal() {
   oval(0, 0, 61, 45, paper);
   oval(0, 0, 55, 40, red);
   oval(0, 0, 52, 37, paper);
-  textAt('RESMİ', 0, -25, 1, red);
+  twinkle(0, -23, 6, red); disc(0, -23, 2, red);
   rect(-48, -13, 97, 2, red);
-  textAt('SEÇİLDİ', 0, -7, 2, red);
+  textAt('SENSİN', 0, -7, 2, red);
   rect(-48, 12, 97, 2, red);
   for (const x of [-18, 0, 18]) { twinkle(x, 24, x ? 4 : 5, red); disc(x, 24, x ? 1 : 2, red); }
   for (let i = 0; i < 90; i++) rect(hash(i, 61) * 110 - 55, hash(i, 62) * 76 - 38, 1, 1, paper);
