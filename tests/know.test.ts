@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { KNOW_QUESTIONS } from '../src/questions/know';
+import { libraryStore } from '../src/questions/library';
+import { memoryKV } from './helpers';
 import { party } from './engine';
 
 async function start(names = ['Ada', 'Bora', 'Cem']) {
@@ -12,8 +13,8 @@ const data = (p: Awaited<ReturnType<typeof start>>) => p.state.game!.data;
 
 describe('Beni Tanıyor musun?', () => {
   it('havuz 16 oyuncuya yetecek kadar ve şıklar benzersiz', () => {
-    expect(KNOW_QUESTIONS.length).toBeGreaterThanOrEqual(48);
-    for (const q of KNOW_QUESTIONS) expect(new Set(q.options).size).toBe(4);
+    expect(libraryStore(memoryKV()).get().know.length).toBeGreaterThanOrEqual(48);
+    for (const q of libraryStore(memoryKV()).get().know) expect(new Set(q.options).size).toBe(4);
   });
 
   it('yalnızca GM başlatır; kişi başı 3 soru, sırayla', async () => {
