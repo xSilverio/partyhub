@@ -95,3 +95,16 @@ audio, .card input[type='file'] { width: 100%; }
 .podium .rank2 { min-height: 9em; animation-delay: .7s; }
 .podium .rank3 { min-height: 7.5em; }
 .medal { font-size: 2em; }
+
+/* Şu an çalıyor */
+.now-bar { padding: .5em 1em; background: var(--bg2); min-width: 0; }
+.now-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.now-row { display: flex; align-items: center; gap: .6em; font-size: .85em; font-variant-numeric: tabular-nums; }
+.now-track { flex: 1; height: 6px; border-radius: 3px; background: var(--card); overflow: hidden; }
+.now-fill { height: 100%; background: var(--accent2); transition: width .5s linear; }
+.tv.playing { grid-template-rows: minmax(0, 1fr) auto; }
+.tv .now-bar { grid-column: 1 / -1; border-radius: 16px; }
+.phone.playing { padding-bottom: 8.5rem; }
+.row.nowrap { flex-wrap: nowrap; }
+.grow { flex: 1; }
+button.song { display: flex; justify-content: space-between; align-items: center; gap: .6em; text-align: left; }
