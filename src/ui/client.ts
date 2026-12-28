@@ -1,5 +1,6 @@
 // Telefon tarafı: oturum, heartbeat, yoklama ve komut gönderme.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { describeSyncError } from '../net/errors';
 import { sessionStore, startHeartbeat, type Session } from '../net/session';
 import { poll, type Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
@@ -24,15 +25,28 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     setMe(null);
     if (!session) return;
     let dead = false;
+    let syncError = '';
     const { code, sessionToken, name } = session;
     let lastJoin = 0;
     let lastPub = '';
     let lastMe = '';
     const stopBeat = startHeartbeat(transport as Transport, code, sessionToken);
     const stopPoll = poll(async () => {
-      const [p, mine] = await Promise.all([transport.getPublic(code), transport.getPrivate(code, sessionToken)]);
+      let p: PublicView | null;
+      let mine: PrivateView | null;
+      try {
+        [p, mine] = await Promise.all([transport.getPublic(code), transport.getPrivate(code, sessionToken)]);
+      } catch (e) {
+        if (!dead) setMessage((syncError = describeSyncError(e)));
+        throw e;
+      }
       // Durdurulmuş döngüden geç gelen yanıt yeni oturumu bozmasın.
       if (dead) return;
+      if (syncError) {
+        const old = syncError;
+        setMessage((m) => (m === old ? '' : m));
+        syncError = '';
+      }
       if (store.settle(mine?.status)) {
         drop(mine!.status === 'kicked' ? 'GM seni partiden çıkardı.' : 'Partiden ayrıldın.');
         return;
@@ -77,7 +91,13 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     /** Ayrılma: komutu gönderir ve oturumu sıfırlar. */
     async leave() {
       if (!session) return;
-      await transport.send(session.code, session.sessionToken, 'leave', {});
+      try {
+        await transport.send(session.code, session.sessionToken, 'leave', {});
+      } catch (e) {
+        // Gönderilemediyse oturum korunur; oyuncu tekrar deneyebilir.
+        setMessage(describeSyncError(e));
+        return;
+      }
       store.settle('left');
       drop('Partiden ayrıldın.');
     },
