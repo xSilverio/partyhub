@@ -34,6 +34,39 @@ export interface Track {
   by: string;
 }
 
+/** TV'nin Spotify'dan okuduğu anlık durum; `at` anındaki konum. */
+export interface NowPlaying {
+  title: string;
+  artist: string;
+  progress: number;
+  duration: number;
+  playing: boolean;
+  at: number;
+}
+
+export interface SongResult {
+  ref: string;
+  title: string;
+  artist: string;
+}
+
+export interface SongSearch {
+  q: string;
+  results: SongResult[];
+  error?: string;
+}
+
+export interface JukeboxState {
+  queue: Track[];
+  current: Track | null;
+  library: string[];
+  /** Aşağıdakiler eski kayıtlı durumda bulunmayabilir. */
+  now?: NowPlaying | null;
+  /** TV Spotify'a bağlı mı (arama açık mı). */
+  spotify?: boolean;
+  searches?: Record<string, SongSearch>;
+}
+
 export interface FinalState {
   step: number;
   highlights: number[];
@@ -53,7 +86,7 @@ export interface HostState {
   summary: Summary | null;
   seq: number;
   final: FinalState | null;
-  jukebox: { queue: Track[]; current: Track | null; library: string[] };
+  jukebox: JukeboxState;
   notice: string | null;
 }
 
@@ -82,4 +115,5 @@ export interface Ctx {
   draw(game: QuestionGame, kind?: TodKind): Promise<Question>;
   /** Timeline'daki öne çıkan satır indeksleri; AI yoksa null. */
   pickHighlights?(lines: string[]): Promise<number[] | null>;
+  searchTracks?(query: string): Promise<SongResult[]>;
 }
