@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dealRoles, DURATIONS, type Role, type VampireData } from '../src/engine/games/vampire';
+import { dealRoles, DURATIONS, roleDeck, type Role, type VampireData } from '../src/engine/games/vampire';
 import { party } from './engine';
 
 async function game(names = ['a', 'b', 'c', 'd', 'e']) {
@@ -16,6 +16,20 @@ describe('vampir köylü', () => {
     const roles = Object.values(dealRoles(['1', '2', '3', '4', '5', '6', '7', '8'], Math.random));
     expect(roles.filter((r) => r === 'vampire')).toHaveLength(2);
     for (const r of ['seer', 'judge', 'mayor'] as const) expect(roles.filter((x) => x === r)).toHaveLength(1);
+  });
+
+  it('roller oyuncu sayısına göre değişir', () => {
+    const count = (n: number, r: Role) => roleDeck(n).filter((x) => x === r).length;
+    for (let n = 1; n <= 16; n++) expect(roleDeck(n)).toHaveLength(n);
+    expect(roleDeck(3)).toEqual(['vampire', 'seer', 'villager']);
+    expect(roleDeck(4)).toEqual(['vampire', 'seer', 'judge', 'villager']);
+    expect([count(4, 'mayor'), count(5, 'mayor')]).toEqual([0, 1]);
+    expect([count(7, 'vampire'), count(8, 'vampire'), count(12, 'vampire'), count(16, 'vampire')]).toEqual([1, 2, 3, 4]);
+  });
+
+  it('roller aşamasında TV yalnızca dağılımı gösterir', async () => {
+    const { p } = await game(['a', 'b', 'c']);
+    expect(p.views().pub.game!.prompt).toContain('1 🧛 Vampir · 1 🔭 Gözlemci · 1 🧑‍🌾 Düz Köylü');
   });
 
   it('gece herkes aynı görünümü alır, süre sabit, sahte seçimler etkisiz', async () => {
