@@ -1,5 +1,5 @@
 // #/tv: kayıtlı bir partiye dön ya da yeni parti aç.
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { partyStore } from '../engine/parties';
 
 export function PartyPicker({ slot }: { slot: string }) {
@@ -8,13 +8,9 @@ export function PartyPicker({ slot }: { slot: string }) {
   const link = (code: string) => `#/tv?oda=${code}${slot ? `&p=${slot}` : ''}`;
   const create = () => location.replace(link(store.create()));
 
-  // İlk kullanım: seçecek bir şey yoksa doğrudan yeni parti.
-  useEffect(() => {
-    if (!store.list().length) create();
-  }, []);
-
   return (
     <main class="join col">
+      <a href="#/"><button>← Geri</button></a>
       <h1>Partiler</h1>
       <button class="primary" onClick={create}>➕ Yeni parti</button>
       {parties.map((p) => {
