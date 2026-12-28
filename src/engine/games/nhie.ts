@@ -20,7 +20,6 @@ function reveal(ctx: Ctx, data: Data) {
 const allAnswered = (ctx: Ctx, data: Data) => activePlayers(ctx.state).every((p) => data.answers[p.id]);
 
 export const nhie: GameModule<Data> = {
-  minPlayers: 2,
   async start(ctx) {
     return { q: await ctx.draw('nhie'), phase: 'answer', answers: {} };
   },
