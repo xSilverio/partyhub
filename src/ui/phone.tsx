@@ -8,6 +8,7 @@ import { usePhoneClient } from './client';
 import { Central, DuelMenu } from './controls';
 import { GmMenu } from './gm';
 import { JukeboxDrawer } from './jukebox';
+import { NowBar } from './now-bar';
 
 export function Phone(props: { transport: Transport<PublicView, PrivateView>; room: string; slot: string }) {
   const client = usePhoneClient(props.transport, props.slot);
@@ -83,7 +84,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   const mine = pub.summary?.rows.find((r) => r.id === me.id);
   const controls = { pub, me, send };
   return (
-    <div class="phone">
+    <div class={`phone ${pub.jukebox.now ? 'playing' : ''}`}>
       <header class="topbar">
         <button onClick={() => setPopup('duel')}>⚔️ 1v1</button>
         <b>{me.name}</b>
@@ -133,6 +134,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
           🎵 Jukebox {drawer ? '▼' : '▲'}
         </button>
         <div class="drawer-body"><JukeboxDrawer {...controls} /></div>
+        {pub.jukebox.now && <NowBar now={pub.jukebox.now} />}
       </section>
       <GmMenu {...controls} />
     </div>
