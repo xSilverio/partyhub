@@ -9,7 +9,7 @@ export const HOW: Record<GameId, string[]> = {
   vampire: ['Telefonundaki rolünü gizli tut.', 'Gece herkes birini seçer; vampirlerin seçimi ölüm getirir.', 'Gündüz tartışıp bir şüpheliyi oylayın.', 'Köylüler tüm vampirleri, vampirler köyün yarısını hedefler.'],
   know: ['Her soru gruptan bir kişi hakkındadır.', 'O kişi doğrusunu, diğerleri tahminini seçer.', 'Doğru tahmin puan getirir.'],
   lookalike: ['Kimin karakteri gerçeğine en çok benziyor?', 'Kendin dışında birine oy ver.', 'En çok oyu alan puan kazanır.'],
-  taboo: ['İki takım sırayla anlatır.', 'Anlatan, kelimeyi yasaklı sözcükleri kullanmadan anlatır; takımı 60 saniyede tahmin eder.', 'Rakip takım da kartı görür; yasaklı söylenirse “Yasak!” der.', 'Bilinen her kelime takımdaki herkese puan getirir.'],
+  taboo: ['İki takım sırayla anlatır.', 'Anlatan, kelimeyi yasaklı sözcükleri kullanmadan anlatır; takımı süre dolmadan tahmin eder.', 'Rakip takım da kartı görür; yasaklı söylenirse “Yasak!” der.', 'Bilinen her kelime takımdaki herkese puan getirir.'],
   wavelength: ['Herkes aynı kategoriye gizlice bir cevap yazar.', 'Takım arkadaşlarınla aynı cevabı yazarsan puan alırsın.', 'Küçük yazım hataları sayılır; GM eşleşmeleri düzeltebilir.'],
   charades: ['Sırası gelen, telefonundaki filmi ya da eylemi sözsüz anlatır.', 'Herkes yüksek sesle tahmin eder; takım yok.', 'Anlatan ilk bilenin adına dokunur: o kazanır, anlatan yarım puan alır.'],
   twotruths: ['Herkes telefonuna kendisi hakkında iki doğru, bir yalan yazar.', 'Cümleler karışık gösterilir; hangisinin yalan olduğunu seç.', 'Yalanı bulan puan alır; yazan, kandırdığı her kişi için yarım puan alır.'],

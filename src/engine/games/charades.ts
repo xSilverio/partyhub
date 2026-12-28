@@ -2,10 +2,10 @@
 import { MULTIPLIERS } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { timeOf } from '../times';
 import type { Ctx } from '../state';
 import { pickLine, type Pick } from './party';
 
-export const CHARADES_MS = 90000;
 /** Anlatan, bilinen her tur için yarım puan alır. */
 const ACTOR_SHARE = 0.5;
 
@@ -46,7 +46,7 @@ export const charades: GameModule<Data> = {
   act(ctx, data, id, value) {
     if (id !== data.actor) return;
     if (data.phase === 'ready') {
-      if (value === 'start') Object.assign(data, { phase: 'play', deadline: ctx.now + CHARADES_MS });
+      if (value === 'start') Object.assign(data, { phase: 'play', deadline: ctx.now + timeOf(ctx.state, 'charades') * 1000 });
       else if (value === 'change') data.card = pickLine(ctx, 'charades', data.used);
       return;
     }

@@ -1,6 +1,7 @@
 // Sürüklenebilir sağ/sol kenar menüsü: herkese "Ana menü", GM'e ayrıca "GM" bölümü.
 // Yalnızca herkese açık durumu kullanır; gizli rol/seçim gösteremez.
 import { useRef, useState } from 'preact/hooks';
+import { TIMERS, type TimerId } from '../engine/times';
 import { THEME_NAMES } from '../theme';
 import { GAME_NAMES, THEMES, type GameId } from '../types';
 import type { ControlProps } from './controls';
@@ -99,6 +100,18 @@ export function SideMenu({ pub, me, send }: ControlProps) {
               <button class="primary" onClick={() => confirm('Parti bitirilip finale geçilsin mi?') && send('final_start')}>Partiyi bitir 🏆</button>
             </>
           )}
+          {me.undo && (
+            <button onClick={() => confirm(`Şu puanlar geri alınsın mı?\n${me.undo}`) && send('undo_points')}>↩️ Son puanı geri al: {me.undo}</button>
+          )}
+          <div class="muted">Süreler (sıradaki turdan itibaren)</div>
+          {(Object.keys(TIMERS) as TimerId[]).map((t) => (
+            <label class="row between nowrap" key={t}>
+              <span class="grow">{TIMERS[t].label}</span>
+              <select value={String(pub.times[t])} onChange={(e) => send('set_time', `${t}:${e.currentTarget.value}`)}>
+                {TIMERS[t].choices.map((s) => <option key={s} value={String(s)}>{s} sn</option>)}
+              </select>
+            </label>
+          ))}
           <div class="muted">Tema</div>
           <div class="grid">
             {THEMES.map((t) => (

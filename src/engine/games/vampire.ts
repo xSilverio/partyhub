@@ -2,6 +2,7 @@
 import { shuffle } from '../../questions/rng';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
+import { timeOf } from '../times';
 import type { Ctx, HostState } from '../state';
 
 export type Role = 'vampire' | 'seer' | 'judge' | 'mayor' | 'villager';
@@ -68,7 +69,7 @@ export function dealRoles(ids: string[], rng: () => number): Record<string, Role
 
 function enter(ctx: Ctx, d: VampireData, phase: Exclude<Phase, 'end'>) {
   d.phase = phase;
-  d.deadline = ctx.now + DURATIONS[phase];
+  d.deadline = ctx.now + (phase === 'day' ? timeOf(ctx.state, 'day') * 1000 : DURATIONS[phase]);
   d.picks = {};
 }
 

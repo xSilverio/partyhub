@@ -97,6 +97,8 @@ export interface Playlist {
 export type MusicControl = 'toggle' | 'next' | 'prev' | 'shuffle' | 'pause';
 
 import type { ReactionEvent } from '../reactions';
+import type { TimerId } from './times';
+import type { Award } from './undo';
 import type { ListName } from '../questions/library';
 
 export interface FinalState {
@@ -129,6 +131,10 @@ export interface HostState {
   reactedAt?: Record<string, number>;
   /** GM süreyi durdurduysa sayaçların en son ötelendiği an. */
   pausedAt?: number | null;
+  /** Son puan hamleleri (geri almak için). */
+  awards?: Award[];
+  /** GM'in değiştirdiği süreler, saniye. */
+  times?: Partial<Record<TimerId, number>>;
 }
 
 export function newState(code: string): HostState {

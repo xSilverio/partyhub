@@ -2,6 +2,7 @@ import { perkBonus } from '../perks';
 import { award, levelMultiplier, points } from '../score';
 import type { Player, ScoreKey, Stat } from '../types';
 import type { Ctx, HostState } from './state';
+import { record } from './undo';
 
 /** TV'deki host arayüzünden gelen komutların kimliği (GM yetkili). */
 export const HOST_ID = 'host';
@@ -34,6 +35,7 @@ export function give(ctx: Ctx, id: string, key: ScoreKey, multiplier = levelMult
     player.breakdown[key]! += bonus;
     p += bonus;
   }
+  if (p) record(ctx, { id, key, points: p });
   const game = ctx.state.game;
   if (p && game && game.id === key) game.gained[id] = (game.gained[id] ?? 0) + p;
 }

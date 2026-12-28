@@ -5,6 +5,8 @@ import type { Ctx, HostState } from './state';
 import { isAvatar } from '../avatar';
 import { isPerk, perkLocked } from '../perks';
 import { REACTIONS, REACT_COOLDOWN_MS, REACT_KEEP, type Reaction } from '../reactions';
+import { setTime } from './times';
+import { describeLast, undoLast } from './undo';
 import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
 
 export interface GameModule<D = any> {
@@ -161,6 +163,12 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         log(ctx, 'game_start', `${GAME_NAMES[game.id]} başladı${id === HOST_ID ? '' : ` (${nameOf(state, id)})`}.`);
         return;
       }
+      case 'undo_points':
+        if (isGm(state, id)) undoLast(ctx);
+        return;
+      case 'set_time':
+        if (isGm(state, id)) setTime(state, value);
+        return;
       case 'end_game':
         if (isGm(state, id)) endGame(ctx);
         return;
@@ -226,6 +234,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         perkLocked: perkLocked(state, p),
         breakdown: p.breakdown,
       };
+      if (view.isGm) view.undo = describeLast(state) || undefined;
       if (p.status === 'active') {
         if (game && mod) view.game = mod.priv(state, game.data, p.id);
         extensions.forEach((e) => e.priv?.(state, p.id, view));

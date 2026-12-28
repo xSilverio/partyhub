@@ -2,10 +2,9 @@
 import { MULTIPLIERS } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
+import { timeOf } from '../times';
 import type { Ctx, HostState } from '../state';
 import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, type Pick, type Teams } from './party';
-
-export const TABOO_MS = 60000;
 
 interface Data {
   teams: Teams;
@@ -56,7 +55,7 @@ export const taboo: GameModule<Data> = {
     if (data.phase === 'ready') {
       if (id !== data.describer || value !== 'start') return;
       data.phase = 'play';
-      data.deadline = ctx.now + TABOO_MS;
+      data.deadline = ctx.now + timeOf(ctx.state, 'taboo') * 1000;
       return draw(ctx, data);
     }
     if (data.phase !== 'play' || ctx.now >= data.deadline) return;

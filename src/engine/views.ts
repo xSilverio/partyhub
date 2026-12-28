@@ -2,6 +2,7 @@
 import type { ReactionEvent } from '../reactions';
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent } from '../types';
 import type { PerkId } from '../perks';
+import { timeOf, type TimerId } from './times';
 import type { HostState, NowPlaying, Playlist, SongSearch, Summary, Track } from './state';
 
 export interface Reveal {
@@ -82,6 +83,8 @@ export interface PublicView {
   final: PublicFinal | null;
   notice: string | null;
   reactions: ReactionEvent[];
+  /** Geçerli süreler, saniye. */
+  times: Record<TimerId, number>;
   /** Yayınlandığı anda TV saati. */
   at?: number;
 }
@@ -97,6 +100,8 @@ export interface PrivateView {
   /** Parti başladıktan sonra avantaj değiştirilemez. */
   perkLocked?: boolean;
   breakdown: Partial<Record<ScoreKey, number>>;
+  /** Yalnızca GM: geri alınabilecek son puanlar. */
+  undo?: string;
   game?: PrivateGame;
   duel?: PrivateGame;
   ice?: { partner: string; question: string; round: number };
@@ -132,5 +137,6 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     final: null,
     notice: s.notice,
     reactions: s.reactions ?? [],
+    times: { taboo: timeOf(s, 'taboo'), charades: timeOf(s, 'charades'), day: timeOf(s, 'day') },
   };
 }
