@@ -60,7 +60,8 @@ export async function handleRedirect(): Promise<void> {
   } catch (e) {
     console.warn(e);
   }
-  history.replaceState(null, '', `${location.pathname}#/tv`);
+  const party = sessionStorage.getItem('ph.lastParty');
+  history.replaceState(null, '', `${location.pathname}#/tv${party ? `?oda=${party}` : ''}`);
 }
 
 let refreshing: Promise<Token> | null = null;
