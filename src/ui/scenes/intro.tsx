@@ -18,12 +18,12 @@ export function GameIntro({ view }: { view: PublicView }) {
   const game = view.game?.id ?? null;
   // İlk görünümde oyun zaten sürüyorsa (TV yenilendi) sahne tekrar oynamaz.
   const previous = useRef(game);
-  const [playing, setPlaying] = useState<{ game: GameId; theme: ThemeId; prompt: string } | null>(null);
+  const [playing, setPlaying] = useState<{ game: GameId; theme: ThemeId } | null>(null);
 
   useEffect(() => {
     if (game === previous.current) return;
     previous.current = game;
-    setPlaying(game && SCENES[game]?.[view.theme] && introEnabled() ? { game, theme: view.theme, prompt: view.game?.prompt ?? '' } : null);
+    setPlaying(game && SCENES[game]?.[view.theme] && introEnabled() ? { game, theme: view.theme } : null);
   }, [game]);
 
   const scene = playing && SCENES[playing.game]?.[playing.theme];
@@ -36,7 +36,7 @@ export function GameIntro({ view }: { view: PublicView }) {
   if (!scene) return null;
   return (
     <div onClick={() => setPlaying(null)}>
-      <scene.Scene prompt={playing.prompt} />
+      <scene.Scene />
     </div>
   );
 }
