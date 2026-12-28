@@ -1,6 +1,11 @@
 import type { Difficulty, Player, ScoreKey } from './types';
 
-export const MULTIPLIERS: Record<Difficulty, number> = { soft: 1, medium: 1.5, bold: 2, extreme: 3 };
+/** Puan kademeleri: çok basit genel, normal genel, hafif kişisel, utandırıcı, çok kişisel. */
+export const TIERS = [0.8, 1, 1.2, 1.6, 2] as const;
+/** Her zorluk düğmesinin kapsadığı kademeler. */
+export const LEVEL_TIERS: Record<Difficulty, readonly number[]> = { soft: [0.8, 1], medium: [1.2], bold: [1.6], extreme: [2] };
+/** Sorudan bağımsız puanlarda (ve çarpanı yazılmamış sorularda) seviyenin çarpanı. */
+export const MULTIPLIERS: Record<Difficulty, number> = { soft: 1, medium: 1.2, bold: 1.6, extreme: 2 };
 
 export const BASE_POINTS: Record<ScoreKey, number> = {
   ice_breaker: 0,
@@ -12,9 +17,8 @@ export const BASE_POINTS: Record<ScoreKey, number> = {
   know: 10,
 };
 
-export const MIN_MULTIPLIER = 0.8;
-export const MAX_MULTIPLIER = 3;
-export const clampMultiplier = (x: number) => Math.round(Math.min(MAX_MULTIPLIER, Math.max(MIN_MULTIPLIER, x)) * 10) / 10;
+/** En yakın kademe. */
+export const snap = (x: number, tiers: readonly number[] = TIERS) => tiers.reduce((best, t) => (Math.abs(t - x) < Math.abs(best - x) ? t : best));
 
 /** Soruya bağlı olmayan puanlar için seçili seviyelerin ortalaması. */
 export const levelMultiplier = (levels: readonly Difficulty[]) => levels.reduce((sum, d) => sum + MULTIPLIERS[d], 0) / (levels.length || 1);
