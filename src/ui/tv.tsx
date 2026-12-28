@@ -1,4 +1,4 @@
-// TV kabuğu: 2/3 ana sahne + 1/3 durum sütunu (Bilgisayar/Tablet seçici).
+// TV kabuğu: 2/3 ana sahne + 1/3 durum sütunu (Bilgisayar/Tablet seçici Ayarlar içinde).
 import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { startHost, type Host } from '../engine/host';
@@ -79,13 +79,6 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
         </div>
       </section>
       <aside class="status">
-        <div class="row">
-          {(['computer', 'tablet'] as const).map((d) => (
-            <button key={d} class={device === d ? 'on' : ''} onClick={() => pickDevice(d)}>
-              {d === 'computer' ? '🖥️ Bilgisayar' : '📱 Tablet'}
-            </button>
-          ))}
-        </div>
         <VolumeControl />
         {error && <div class="card">⚠️ {error}</div>}
         <div class="card center">
@@ -108,6 +101,14 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
             <select value={view.theme} onChange={(e) => h.command('set_theme', e.currentTarget.value)}>
               {THEMES.map((t) => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}
             </select>
+            <div class="muted">Bu ekran</div>
+            <div class="row">
+              {(['computer', 'tablet'] as const).map((d) => (
+                <button key={d} class={device === d ? 'on' : ''} aria-pressed={device === d} onClick={() => pickDevice(d)}>
+                  {d === 'computer' ? '🖥️ Bilgisayar' : '📱 Tablet'}
+                </button>
+              ))}
+            </div>
             <div class="muted">Zorluk (birden fazla seçilebilir)</div>
             <div class="row">
               {DIFFICULTIES.map((d) => (
