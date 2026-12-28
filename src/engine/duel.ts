@@ -81,7 +81,7 @@ export const duelExtension: Extension = {
     if (d.status === 'pending') {
       view.duel =
         d.b === id
-          ? { action: { command: 'duel_respond', title: `${other} sana meydan okuyor!`, options: [{ value: 'accept', label: 'Kabul', icon: '⚔️' }, { value: 'decline', label: 'Reddet', icon: '🙅' }] } }
+          ? { action: { command: 'duel_respond', title: `${other} sana meydan okuyor!`, options: [{ value: 'decline', label: 'Reddet', icon: '🙅' }, { value: 'accept', label: 'Kabul', icon: '⚔️' }] } }
           : { action: { command: 'duel_respond', title: `${other} bekleniyor…`, options: [{ value: 'decline', label: 'Vazgeç', icon: '✖️' }] } };
     } else if (d.status === 'picking') {
       view.duel = d.picks[id]
