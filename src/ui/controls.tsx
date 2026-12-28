@@ -1,4 +1,5 @@
 // Telefon orta alanı ve 1v1 penceresi.
+import { useState } from 'preact/hooks';
 import type { PrivateGame, PrivateView, PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
 import { Countdown } from './countdown';
@@ -35,6 +36,24 @@ function ActionPanel({ data, send }: { data: PrivateGame; send: ControlProps['se
   );
 }
 
+/** Rol varsayılan gizli: yan yana otururken ekrandan okunmasın. */
+function RoleCard({ role }: { role: NonNullable<PrivateGame['role']> }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <button class="card role" onClick={() => setShown(!shown)}>
+      {shown ? (
+        <>
+          <b>{role.name}</b>
+          <div class="muted">{role.desc}</div>
+          {role.info?.map((line) => <div key={line}>{line}</div>)}
+        </>
+      ) : (
+        '🎭 Rolünü görmek için dokun'
+      )}
+    </button>
+  );
+}
+
 export function Central({ pub, me, send }: ControlProps) {
   const g = pub.game;
   if (!g) {
@@ -53,9 +72,7 @@ export function Central({ pub, me, send }: ControlProps) {
       <div class="muted">{GAME_NAMES[g.id]}</div>
       {g.title && <h2>{g.title}</h2>}
       <Countdown deadline={g.deadline} />
-      {me.game?.role && (
-        <div class="card"><b>Rolün: {me.game.role.name}</b><div class="muted">{me.game.role.desc}</div></div>
-      )}
+      {me.game?.role && <RoleCard role={me.game.role} />}
       {g.prompt && <p class="prompt">{g.prompt}</p>}
       {me.game && <ActionPanel data={me.game} send={send} />}
       {g.reveal && (
