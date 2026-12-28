@@ -15,6 +15,8 @@ export interface Question {
   source: 'stock' | 'ai' | 'json';
   /** Bu sorunun puan çarpanı. */
   x: number;
+  /** Görev başka bir oyuncuyu içerir; GM kim olacağını seçer. */
+  partner?: boolean;
 }
 
 export const MAX_PLAYERS = 16;
