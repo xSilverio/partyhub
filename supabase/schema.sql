@@ -39,7 +39,7 @@ create or replace function ph_pid(p_token text) returns text language sql immuta
 $$ select substr(encode(sha256(convert_to(p_token, 'UTF8')), 'hex'), 1, 16) $$;
 
 create or replace function ph_assert_host(p_code text, p_host_token text) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if not exists (select 1 from ph_rooms where code = p_code and host_hash = ph_pid(p_host_token)) then
     raise exception 'forbidden';
@@ -47,7 +47,7 @@ begin
 end $$;
 
 create or replace function create_room(p_code text, p_host_token text) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if p_code !~ '^[A-Z0-9]{4,8}$' or length(p_host_token) < 32 then raise exception 'bad_request'; end if;
   delete from ph_rooms where updated_at < now() - interval '1 day';
@@ -58,7 +58,7 @@ begin
 end $$;
 
 create or replace function push_command(p_code text, p_token text, p_type text, p_payload jsonb) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if not exists (select 1 from ph_rooms where code = p_code) then raise exception 'no_room'; end if;
   if length(p_token) < 32 or length(p_type) > 32 or length(p_payload::text) > 2000 then
@@ -71,7 +71,7 @@ begin
 end $$;
 
 create or replace function heartbeat(p_code text, p_token text) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if length(p_token) < 32 or not exists (select 1 from ph_rooms where code = p_code) then return; end if;
   insert into ph_presence (code, player_id) values (p_code, ph_pid(p_token))
@@ -79,7 +79,7 @@ begin
 end $$;
 
 create or replace function pull_commands(p_code text, p_host_token text) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare cmds jsonb; pres jsonb;
 begin
   perform ph_assert_host(p_code, p_host_token);
@@ -94,7 +94,7 @@ begin
 end $$;
 
 create or replace function publish_state(p_code text, p_host_token text, p_public jsonb, p_privates jsonb) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   perform ph_assert_host(p_code, p_host_token);
   update ph_rooms set public_state = p_public, updated_at = now() where code = p_code;
@@ -104,11 +104,11 @@ begin
 end $$;
 
 create or replace function get_public(p_code text) returns jsonb
-language sql security definer set search_path = public as
+language sql security definer set search_path = public, pg_temp as
 $$ select public_state from ph_rooms where code = p_code $$;
 
 create or replace function get_private(p_code text, p_token text) returns jsonb
-language sql security definer set search_path = public as
+language sql security definer set search_path = public, pg_temp as
 $$ select state from game_private_states where code = p_code and player_id = ph_pid(p_token) $$;
 
 revoke execute on function ph_assert_host(text, text) from public, anon, authenticated;
