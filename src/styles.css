@@ -20,7 +20,7 @@ html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--te
 button, input, select { font: inherit; }
 button { cursor: pointer; border: 0; border-radius: 12px; padding: .7em 1.1em;
   background: var(--card); color: var(--text); }
-button.primary { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+button.primary { background-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 button.on { outline: 3px solid var(--accent2); }
 button:disabled { opacity: .45; cursor: default; }
 input, select { border-radius: 12px; border: 1px solid var(--muted); background: var(--bg2);
@@ -57,7 +57,7 @@ input, select { border-radius: 12px; border: 1px solid var(--muted); background:
 .band { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3em; padding: .4em .7em; background: var(--bg2); }
 .band button { padding: .5em .2em; font-size: .9rem; }
 .band button:disabled { opacity: .6; }
-.band button.active { background: var(--accent); color: var(--on-accent); opacity: 1; font-weight: 700; }
+.band button.active { background-color: var(--accent); color: var(--on-accent); opacity: 1; font-weight: 700; }
 .central { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1em; padding: 1em; text-align: center; }
 .overlay { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; z-index: 30; padding: 1em; }
 .popup { width: min(24rem, 100%); max-height: 85dvh; overflow: auto; text-align: center; }
@@ -128,3 +128,31 @@ button.song { display: flex; justify-content: space-between; align-items: center
 .ice-pairs { display: flex; flex-wrap: wrap; gap: .6em; justify-content: center; margin-top: .8em; }
 .ice-pairs > p { flex-basis: 100%; margin: 0; }
 .ice-pair { background: var(--card); border-radius: 999px; padding: .4em 1em; }
+
+/* Düğmeler: kabarık, parlak yüzey. Renk `background-color`dan gelir; yansıma ve kenar üstüne biner. */
+button {
+  --edge: color-mix(in srgb, var(--card) 45%, #000);
+  position: relative; overflow: clip; /* hidden olursa flex sütununda düğme ezilir */
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .2), rgb(255 255 255 / .06) 49%, rgb(255 255 255 / 0) 50%, rgb(0 0 0 / .18));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 0 0 1px rgb(255 255 255 / .1), 0 4px 0 var(--edge), 0 8px 14px rgb(0 0 0 / .4);
+  text-shadow: 0 1px 1px rgb(0 0 0 / .3);
+  transition: transform .08s, box-shadow .08s, filter .15s;
+}
+button.primary, button.active, .gm-tab { --edge: color-mix(in srgb, var(--accent) 55%, #000); text-shadow: none; }
+.gm-tab { --edge: color-mix(in srgb, var(--accent2) 55%, #000); position: fixed; }
+/* Üzerine gelince yüzeyden geçen ışık. */
+button::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .28), transparent); transform: skewX(-20deg); }
+@media (hover: hover) {
+  button:not(:disabled):hover { filter: brightness(1.12); }
+  button:not(:disabled):hover::after { left: 130%; transition: left .5s ease-out; }
+}
+button:not(:disabled):active { transform: translateY(3px); filter: brightness(.95);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / .35), 0 1px 0 var(--edge), 0 2px 5px rgb(0 0 0 / .35); }
+button:disabled { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+/* Çekmece tutamacı düz kalır. */
+.drawer-handle, .drawer-handle:not(:disabled):active { background-image: none; box-shadow: none; }
+.drawer-handle::after { display: none; }
+/* Kenar payı: alttaki gölge komşu düğmeye binmesin. */
+.col > button, .grid > button { margin-bottom: 3px; }
+@media (prefers-reduced-motion: reduce) { button::after { display: none; } }
