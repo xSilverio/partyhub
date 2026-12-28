@@ -13,6 +13,8 @@ export type TodKind = 'truth' | 'dare';
 export interface Question {
   text: string;
   source: 'stock' | 'ai' | 'json';
+  /** Bu sorunun puan çarpanı. */
+  x: number;
 }
 
 export const MAX_PLAYERS = 16;
