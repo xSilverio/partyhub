@@ -76,3 +76,19 @@ describe('kütüphane içe/dışa aktarma', () => {
     expect(parseLibrary('{"games":{}}').know.length).toBeGreaterThan(40);
   });
 });
+
+describe('anahtarsız kullanım', () => {
+  it('her listeden hazır soru gelir ve art arda tekrar etmez', async () => {
+    const p = questionProvider({ stock: stockStore(memoryKV()), ai: () => null });
+    for (const d of DIFFICULTIES)
+      for (const [game, kind] of [['nhie'], ['most_likely'], ['ice_breaker'], ['truth_or_dare', 'truth'], ['truth_or_dare', 'dare']] as const) {
+        const texts = new Set<string>();
+        for (let i = 0; i < 6; i++) {
+          const q = await p.next(game, d, kind);
+          expect(q.text).not.toBe('Soru bulunamadı.');
+          texts.add(q.text);
+        }
+        expect(texts.size).toBe(6);
+      }
+  });
+});
