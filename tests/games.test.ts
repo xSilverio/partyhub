@@ -19,16 +19,13 @@ describe('lobi', () => {
 });
 
 describe('oyunlar', () => {
-  it('ice breaker herkes başlatır, puansız; diğerleri yalnız GM', async () => {
+  it('grup oyunlarını yalnız GM başlatır', async () => {
     const p = party(['a', 'b']);
     await p.ready;
     await p.send('b', 'start_game', 'nhie');
     expect(p.state.game).toBeNull();
     await p.send('b', 'start_game', 'ice_breaker');
-    expect(p.state.game?.id).toBe('ice_breaker');
-    await p.send('a', 'end_game');
-    expect(p.state.summary).toBeNull();
-    expect(p.state.players.a!.score).toBe(0);
+    expect(p.state.game).toBeNull();
   });
 
   it('nhie cevapları açılıştan önce gizli; yaptım puan alır; özet üretir', async () => {
