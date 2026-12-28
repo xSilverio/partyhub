@@ -12,14 +12,21 @@ export const BASE_POINTS: Record<ScoreKey, number> = {
   know: 10,
 };
 
-/** taban * zorluk çarpanı; asla negatif değil. */
-export function points(key: ScoreKey, difficulty: Difficulty): number {
-  return Math.max(0, Math.round(BASE_POINTS[key] * MULTIPLIERS[difficulty]));
+export const MIN_MULTIPLIER = 0.8;
+export const MAX_MULTIPLIER = 3;
+export const clampMultiplier = (x: number) => Math.round(Math.min(MAX_MULTIPLIER, Math.max(MIN_MULTIPLIER, x)) * 10) / 10;
+
+/** Soruya bağlı olmayan puanlar için seçili seviyelerin ortalaması. */
+export const levelMultiplier = (levels: readonly Difficulty[]) => levels.reduce((sum, d) => sum + MULTIPLIERS[d], 0) / (levels.length || 1);
+
+/** taban * çarpan; asla negatif değil. */
+export function points(key: ScoreKey, multiplier: number): number {
+  return Math.max(0, Math.round(BASE_POINTS[key] * multiplier));
 }
 
 /** Puanı ekler; negatif değerler yok sayılır (eksi puan yok). */
-export function award(player: Player, key: ScoreKey, difficulty: Difficulty): number {
-  const p = points(key, difficulty);
+export function award(player: Player, key: ScoreKey, multiplier: number): number {
+  const p = points(key, multiplier);
   if (p === 0) return 0;
   player.score += p;
   player.breakdown[key] = (player.breakdown[key] ?? 0) + p;
