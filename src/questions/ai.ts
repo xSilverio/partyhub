@@ -1,6 +1,7 @@
 // Gemini istemcisi. Anahtar yalnızca bu cihazın localStorage'ında, süreli ("oturumluk") tutulur;
 // senkron katmanına veya depoya asla yazılmaz.
 import type { KV } from '../net/local';
+import { clampMultiplier } from '../score';
 
 const KEY = 'ph.aikey';
 export const KEY_TTL_MS = 12 * 60 * 60 * 1000;
@@ -41,7 +42,13 @@ export async function geminiJson(apiKey: string, prompt: string, timeoutMs = 800
   return JSON.parse(body.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null');
 }
 
-export function parseStrings(value: unknown): string[] {
+/** Gemini yanıtı: [{text, x}]. Çarpanı eksik olan öğe `fallback` alır. */
+export function parseQuestions(value: unknown, fallback: number): { text: string; x: number }[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((x): x is string => typeof x === 'string' && x.trim().length > 3 && x.length < 240).map((x) => x.trim());
+  return value.flatMap((item) => {
+    const raw = typeof item === 'string' ? { text: item } : (item as { text?: unknown; x?: unknown } | null);
+    const text = typeof raw?.text === 'string' ? raw.text.trim() : '';
+    if (text.length <= 3 || text.length >= 240) return [];
+    return [{ text, x: clampMultiplier(Number((raw as { x?: unknown }).x ?? fallback) || fallback) }];
+  });
 }
