@@ -126,3 +126,17 @@
 .lobby-art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .lobby-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .preview-lobby { aspect-ratio: 16 / 9; padding: .5em; }
+
+/* Telefon, giriş ekranları ve TV oyun sahnesi arka planı. */
+.scene-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.scene-bg.fixed { position: fixed; }
+.scene-bg > .bg-garland { position: absolute; top: 0; left: 0; width: 100%; height: 4.5rem; }
+.scene-bg > .bg-corner { position: absolute; bottom: 0; width: 50%; height: 34%; opacity: .8; }
+.scene-bg > .bg-corner.left { left: 0; mask-image: linear-gradient(90deg, #000 60%, transparent); }
+.scene-bg > .bg-corner.right { right: 0; mask-image: linear-gradient(270deg, #000 60%, transparent); }
+.scene-bg > .bg-motif { position: absolute; height: auto; aspect-ratio: 1; max-width: 9rem; opacity: .5; animation: bob 6s ease-in-out infinite alternate; }
+.motif-mark { font: 900 96px system-ui, sans-serif; fill: #fff; }
+@keyframes bob { from { translate: 0 -8px; } to { translate: 0 10px; } }
+/* Yazı okunurluğu için hafif perde. */
+.scene-bg::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 38%, transparent); }
+@media (prefers-reduced-motion: reduce) { .scene-bg > .bg-motif, .scene-bg .particles i { animation: none; } }
