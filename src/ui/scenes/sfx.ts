@@ -66,6 +66,28 @@ export function preloadSounds() {
   if (ctx) for (const game of Object.keys(SOUNDS) as ScoreKey[]) void load(ctx, game);
 }
 
+/**
+ * Düzeyi duyurmak için kısa bir "ding": sahne sesleriyle aynı düğmeden geçer,
+ * tepe yüksekliği de onlarınkine yakındır. Kapalıyken duyulmaz.
+ */
+export function previewVolume() {
+  const ctx = volume() ? context() : undefined;
+  if (!ctx) return;
+  void ctx.resume().catch(() => {});
+  const at = ctx.currentTime + 0.05;
+  for (const [hz, delay] of [[784, 0], [1175, 0.09]] as const) {
+    const tone = ctx.createOscillator(), shape = ctx.createGain();
+    tone.type = 'triangle';
+    tone.frequency.value = hz;
+    shape.gain.setValueAtTime(0.0001, at + delay);
+    shape.gain.exponentialRampToValueAtTime(0.5, at + delay + 0.01);
+    shape.gain.exponentialRampToValueAtTime(0.0001, at + delay + 0.3);
+    tone.connect(shape).connect(master!);
+    tone.start(at + delay);
+    tone.stop(at + delay + 0.32);
+  }
+}
+
 /** Sahnenin sesini çalar; geç yüklenirse görüntüye yetişecek yerden başlar. Dönen işlev susturur. */
 export function playSound(game: ScoreKey): () => void {
   const ctx = volume() ? context() : undefined;
