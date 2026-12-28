@@ -21,8 +21,8 @@ function seal() {
   oval(0, 0, 61, 45, paper);
   oval(0, 0, 55, 40, red);
   oval(0, 0, 52, 37, paper);
-  twinkle(0, -23, 6, red); disc(0, -23, 2, red);
-  rect(-48, -13, 97, 2, red);
+  twinkle(0, -26, 5, red); disc(0, -26, 2, red);
+  rect(-48, -17, 97, 2, red);
   textAt('SENSİN', 0, -7, 2, red);
   rect(-48, 12, 97, 2, red);
   for (const x of [-18, 0, 18]) { twinkle(x, 24, x ? 4 : 5, red); disc(x, 24, x ? 1 : 2, red); }
