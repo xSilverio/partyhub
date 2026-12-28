@@ -70,7 +70,10 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
           ))}
         </div>
         {error && <div class="card">⚠️ {error}</div>}
-        <a class="link" href={`#/tv${slot ? `?p=${slot}` : ''}`}><button>📋 Partiler / yeni parti</button></a>
+        <div class="row">
+          <a class="link" href="#/"><button>← Ana sayfa</button></a>
+          <a class="link" href={`#/tv${slot ? `?p=${slot}` : ''}`}><button>📋 Partiler / yeni parti</button></a>
+        </div>
         <div class="card center">
           <div class="muted">Oda kodu</div>
           <div class="code">{view.code}</div>
