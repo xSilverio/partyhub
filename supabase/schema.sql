@@ -116,3 +116,6 @@ grant execute on function
   create_room(text, text), push_command(text, text, text, jsonb), heartbeat(text, text),
   pull_commands(text, text), publish_state(text, text, jsonb, jsonb), get_public(text), get_private(text, text)
 to anon, authenticated;
+
+-- PostgREST fonksiyon listesini hemen yenilesin.
+notify pgrst, 'reload schema';
