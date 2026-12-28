@@ -3,12 +3,14 @@ import { describeSyncError } from '../net/errors';
 import { roomCode, randomToken } from '../net/ids';
 import type { Transport } from '../net/transport';
 import { search as searchSpotify } from '../jukebox/spotify';
-import { aiKeyStore, geminiJson, parseStrings } from '../questions/ai';
+import { aiKeyStore, geminiJson, parseQuestions } from '../questions/ai';
+import { libraryStore } from '../questions/library';
 import { questionProvider } from '../questions/provider';
 import { stockStore } from '../questions/stock';
 import type { Command, TodKind, QuestionGame } from '../types';
 import { createEngine } from './engine';
 import { EXTENSIONS, MODULES } from './games';
+import { levelMultiplier } from '../score';
 import { HOST_ID } from './helpers';
 import { partyStore } from './parties';
 import { newState, type Ctx, type HostState } from './state';
@@ -30,10 +32,12 @@ export function startHost(
   onCode: (code: string) => void = () => {},
 ) {
   const aiKey = aiKeyStore();
+  const library = libraryStore();
   const provider = questionProvider({
+    library,
     ai: () => {
       const key = aiKey.get();
-      return key ? async (prompt) => parseStrings(await geminiJson(key, prompt)) : null;
+      return key ? async (prompt) => parseQuestions(await geminiJson(key, prompt), levelMultiplier(saved.state.difficulties)) : null;
     },
   });
   const engine = createEngine(MODULES, EXTENSIONS);
@@ -55,7 +59,11 @@ export function startHost(
     state: saved!.state,
     now: Date.now(),
     rng: Math.random,
-    draw: (game: QuestionGame, kind?: TodKind) => provider.next(game, saved!.state.difficulty, kind),
+    draw: (game: QuestionGame, kind?: TodKind) => {
+      const levels = saved!.state.difficulties;
+      return provider.next(game, levels[Math.floor(Math.random() * levels.length)]!, kind);
+    },
+    knowQuestions: () => library.get().know,
     searchTracks: searchSpotify,
     async pickHighlights(lines) {
       const key = aiKey.get();
@@ -141,6 +149,8 @@ export function startHost(
     },
     aiKey,
     provider,
+    library,
+    clearStock: () => stockStore().clear(),
     /**
      * Bu partiyi siler. Başka parti kalmadıysa anahtar ve stok da silinir ve true döner.
      */
