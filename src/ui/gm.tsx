@@ -1,4 +1,4 @@
-// Yalnızca GM telefonunda: sürüklenebilir sağ/sol kenar menüsü.
+// Sürüklenebilir sağ/sol kenar menüsü: herkese "Ana menü", GM'e ayrıca "GM" bölümü.
 // Yalnızca herkese açık durumu kullanır; gizli rol/seçim gösteremez.
 import { useRef, useState } from 'preact/hooks';
 import { THEME_NAMES } from '../theme';
@@ -6,15 +6,18 @@ import { GAME_NAMES, THEMES, type GameId } from '../types';
 import type { ControlProps } from './controls';
 
 const POS = 'ph.gmpos';
-const GROUP_GAMES: GameId[] = ['know', 'ice_breaker', 'nhie', 'truth_or_dare', 'most_likely', 'vampire'];
+const GROUP_GAMES: GameId[] = ['know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire'];
 
-export function GmMenu({ pub, me, send }: ControlProps) {
+export function SideMenu({ pub, me, send }: ControlProps) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ side: 'left' | 'right'; y: number }>(() =>
     JSON.parse(localStorage.getItem(POS) ?? '{"side":"right","y":40}'),
   );
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  if (!me.isGm) return null;
+  const others = pub.players.filter((p) => p.id !== me.id);
+  const inIce = new Set(pub.ices.flatMap((s) => [s.a, s.b]));
+  const inDuel = new Set(pub.duels.filter((d) => d.status !== 'done').flatMap((d) => [d.a, d.b]));
+  const invite = (type: string, id: string) => (send(type, id), setOpen(false));
 
   const down = (e: PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -45,14 +48,31 @@ export function GmMenu({ pub, me, send }: ControlProps) {
         onPointerMove={move}
         onPointerUp={up}
       >
-        GM
+        {me.isGm ? 'GM' : 'Menü'}
       </button>
       {open && (
         <aside class={`gm-panel ${pos.side}`}>
           <div class="row">
-            <b>GM menüsü</b>
+            <b>Ana menü</b>
             <button onClick={() => setOpen(false)}>✕</button>
           </div>
+          {!pub.final && (
+            <>
+              <div class="muted">İkili oyun aç: 🧊 Ice Breaker · ⚔️ 1v1</div>
+              {others.map((p) => (
+                <div class="row between nowrap" key={p.id}>
+                  <span class="grow">{p.name}</span>
+                  <button aria-label={`${p.name} ile Ice Breaker`} disabled={inIce.has(me.id) || inIce.has(p.id)} onClick={() => invite('ice_start', p.id)}>🧊</button>
+                  <button aria-label={`${p.name} ile 1v1`} disabled={inDuel.has(me.id) || inDuel.has(p.id)} onClick={() => invite('duel_challenge', p.id)}>⚔️</button>
+                </div>
+              ))}
+              {!others.length && <div class="muted">Başka oyuncu yok.</div>}
+              {inIce.has(me.id) && <button onClick={() => send('ice_end')}>Ice Breaker'ı bitir</button>}
+            </>
+          )}
+          {me.isGm && (
+          <>
+          <h3 class="menu-head">GM</h3>
           {pub.game ? (
             <>
               <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
@@ -80,12 +100,14 @@ export function GmMenu({ pub, me, send }: ControlProps) {
             ))}
           </div>
           <div class="muted">Oyuncular</div>
-          {pub.players.filter((p) => p.id !== me.id).map((p) => (
+          {others.map((p) => (
             <div class="row between" key={p.id}>
               <span>{p.online ? '🟢' : '⚪'} {p.name}</span>
               <button onClick={() => confirm(`${p.name} çıkarılsın mı?`) && send('kick', p.id)}>Çıkar</button>
             </div>
           ))}
+          </>
+          )}
         </aside>
       )}
     </>
