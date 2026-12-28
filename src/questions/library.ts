@@ -6,7 +6,7 @@
 // "know" satırları: "soru|seçenek 1|seçenek 2|seçenek 3|seçenek 4"
 import base from '../../data/questions.base.json';
 import type { KV } from '../net/local';
-import { clampMultiplier, MULTIPLIERS } from '../score';
+import { MULTIPLIERS, snap } from '../score';
 import { DIFFICULTIES, type Difficulty, type QuestionGame, type TodKind } from '../types';
 import type { KnowQuestion } from './know';
 
@@ -32,7 +32,7 @@ function entries(value: unknown, level: Difficulty, where: string): Entry[] {
   const fail = () => new Error(`${where}: soru listesi hatalı.`);
   const entry = (text: unknown, x: unknown): Entry => {
     if (typeof text !== 'string' || !text.trim() || !Number.isFinite(x)) throw fail();
-    return { text: text.trim(), x: clampMultiplier(x as number) };
+    return { text: text.trim(), x: snap(x as number) };
   };
   if (value === undefined) return [];
   if (Array.isArray(value)) return value.map((i) => (typeof i === 'string' ? entry(i, MULTIPLIERS[level]) : entry(node(i)?.text, node(i)?.x ?? MULTIPLIERS[level])));
