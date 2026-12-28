@@ -1,6 +1,6 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent } from '../types';
-import type { HostState, Summary, Track } from './state';
+import type { HostState, NowPlaying, SongSearch, Summary, Track } from './state';
 
 export interface Reveal {
   title: string;
@@ -62,7 +62,7 @@ export interface PublicView {
   game: PublicGame | null;
   duels: PublicDuel[];
   summary: Summary | null;
-  jukebox: { queue: Track[]; current: Track | null; library: string[] };
+  jukebox: { queue: Track[]; current: Track | null; library: string[]; now: NowPlaying | null; spotify: boolean };
   final: PublicFinal | null;
   notice: string | null;
 }
@@ -76,6 +76,8 @@ export interface PrivateView {
   breakdown: Partial<Record<ScoreKey, number>>;
   game?: PrivateGame;
   duel?: PrivateGame;
+  /** Oyuncunun son Spotify araması. */
+  search?: SongSearch;
 }
 
 export function basePublic(s: HostState, presence: Record<string, number>, offlineAfter: number): PublicView {
@@ -91,7 +93,13 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     game: null,
     duels: [],
     summary: s.summary,
-    jukebox: s.jukebox,
+    jukebox: {
+      queue: s.jukebox.queue,
+      current: s.jukebox.current,
+      library: s.jukebox.library,
+      now: s.jukebox.now ?? null,
+      spotify: !!s.jukebox.spotify,
+    },
     final: null,
     notice: s.notice,
   };
