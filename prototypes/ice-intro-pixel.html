@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ice Breaker giriş sahnesi (pixel art örnek)</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #141a5c; }
+  canvas { width: 100vw; height: 100vh; display: block; object-fit: cover; image-rendering: pixelated; }
+  button { position: fixed; right: 16px; bottom: 16px; font: 700 14px ui-monospace, monospace; color: #fff; cursor: pointer;
+    background: #232a66; border: 3px solid #fff; border-radius: 0; box-shadow: 4px 4px 0 #0008; padding: 8px 14px; }
+</style>
+</head>
+<body>
+<canvas width="320" height="180"></canvas>
+<button>↻ Tekrar oynat</button>
+<script>
+const W = 320, H = 180, INK = '#1a1c4a';
+const screen = document.querySelector('canvas').getContext('2d');
+const layer = () => Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d');
+let g = screen; // çizimin yapıldığı katman
+
+let seed = 5;
+const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const clamp = (x) => Math.min(Math.max(x, 0), 1);
+const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// ---- Yumuşatmasız çizim araçları: her şey tam piksel ----
+const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+function poly(p, c) {
+  const ys = p.map((v) => v[1]);
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) {
+    const xs = [];
+    p.forEach((a, i) => {
+      const b = p[(i + 1) % p.length], sy = y + .5;
+      if ((a[1] <= sy) !== (b[1] <= sy)) xs.push(a[0] + (sy - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+    });
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < xs.length; i += 2) rect(xs[i], y, Math.round(xs[i + 1]) - Math.round(xs[i]), 1, c);
+  }
+}
+function line(a, b, c, size = 1) {
+  const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))) || 1;
+  for (let i = 0; i <= n; i++) rect(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n), size, size, c);
+}
+function disc(cx, cy, r, c) {
+  for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y + r * .8)); rect(cx - w, cy + y, w * 2 + 1, 1, c); }
+}
+/** Basamaklı yuvarlak köşeli dikdörtgen. */
+function round(x, y, w, h, r, c) {
+  for (let i = 0; i < h; i++) {
+    const d = Math.min(i, h - 1 - i);
+    const cut = d < r ? Math.round(r - Math.sqrt(r * r - (r - d - .5) ** 2)) : 0;
+    rect(x + cut, y + i, w - cut * 2, 1, c);
+  }
+}
+/** Dört uçlu pixel ışıltısı. */
+function twinkle(x, y, r, c) { rect(x - r, y, r * 2 + 1, 1, c); rect(x, y - r, 1, r * 2 + 1, c); if (r > 2) rect(x - 1, y - 1, 3, 3, c); }
+
+// Bir çizimi 1 piksellik dış çizgiyle bas.
+const sprite = layer(), sil = layer();
+function outlined(draw) {
+  const back = g;
+  sprite.clearRect(0, 0, W, H);
+  g = sprite; draw(); g = back;
+  sil.globalCompositeOperation = 'source-over';
+  sil.clearRect(0, 0, W, H);
+  sil.drawImage(sprite.canvas, 0, 0);
+  sil.globalCompositeOperation = 'source-in';
+  sil.fillStyle = INK;
+  sil.fillRect(0, 0, W, H);
+  for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(sil.canvas, x, y);
+  g.drawImage(sprite.canvas, 0, 0);
+}
+
+// ---- Sabit arka plan (bir kez çizilir) ----
+const back = layer();
+g = back;
+const SKY = ['#141a5c', '#1c2878', '#2b4aa8', '#4a5cbc', '#8a78d6', '#c592d0', '#ffb7c9'];
+const BAND = 19;
+SKY.forEach((c, i) => {
+  rect(0, i * BAND, W, BAND, c);
+  // bant geçişlerinde dama taraması
+  if (i) for (let y = 0; y < 4; y++) for (let x = (y % 2); x < W; x += y < 2 ? 2 : 4) rect(x, i * BAND - 1 - y, 1, 1, c);
+});
+// hilal: gökyüzü bantlarını kapatmadan piksel piksel
+for (let y = -13; y <= 13; y++) for (let x = -13; x <= 13; x++)
+  if (x * x + y * y <= 178 && (x - 7) ** 2 + (y + 5) ** 2 > 130) rect(66 + x, 58 + y, 1, 1, '#fff1c4');
+function cloud(x, y, k, c, shade) {
+  const puffs = [[-18, 2, 9], [-7, -4, 12], [8, -7, 15], [22, -1, 10]];
+  for (const [px, py, r] of puffs) disc(x + px * k, y + py * k + 3, Math.round(r * k), shade);
+  for (const [px, py, r] of puffs) disc(x + px * k - 1, y + py * k, Math.round(r * k) - 1, c);
+  round(x - 28 * k, y + 3 * k, 60 * k, 10 * k, 4, shade);
+}
+cloud(30, 110, 1.1, '#f6d4ee', '#b99adf');
+cloud(286, 100, 1.3, '#f6d4ee', '#b99adf');
+cloud(150, 118, .8, '#ffdbe6', '#d3a0d0');
+
+function pine(x, base, h, body, dark, snow) {
+  rect(x - 1, base - 4, 3, 5, '#5a3a68');
+  for (let i = 2; i >= 0; i--) {
+    const top = base - h + i * h * .22, bottom = base - h * .46 + i * h * .2, half = h * (.19 + i * .075);
+    poly([[x, top], [x + half, bottom], [x - half, bottom]], body);
+    poly([[x + 1, top + 2], [x + half, bottom], [x + half * .35, bottom]], dark);
+    poly([[x, top], [x + half * .42, top + h * .14], [x, top + h * .1], [x - half * .42, top + h * .15]], snow);
+  }
+}
+for (let x = -4; x < 330; x += Math.round(rnd(17, 26))) pine(x, 124, Math.round(rnd(20, 34)), '#6a74c4', '#5861b0', '#e6dcff');
+poly([[0, 119], [55, 110], [130, 120], [215, 111], [320, 114], [320, 180], [0, 180]], '#a9a8e8');
+for (const [x, base, h] of [[18, 143, 82], [52, 135, 56], [80, 130, 38], [245, 131, 40], [276, 136, 60], [308, 145, 86]])
+  outlined(() => pine(x, base, h, '#2f7f8f', '#1f5a72', '#f4fbff'));
+// zemin
+const hill = [[0, 133], [50, 126], [120, 128], [180, 132], [250, 128], [320, 130], [320, 180], [0, 180]];
+poly(hill, '#f4f7ff');
+hill.slice(0, 5).forEach((p, i) => line([p[0], p[1] - 1], [hill[i + 1][0], hill[i + 1][1] - 1], INK));
+poly([[0, 162], [60, 152], [130, 160], [200, 154], [270, 148], [320, 160], [320, 180], [0, 180]], '#d3dcfb');
+poly([[0, 174], [90, 166], [180, 176], [320, 170], [320, 180], [0, 180]], '#b4bff0');
+for (let i = 0; i < 30; i++) twinkle(Math.round(rnd(0, W)), Math.round(rnd(136, 176)), i % 4 ? 0 : 1, '#a9b8f5');
+g = screen;
+
+const stars = Array.from({ length: 60 }, () => ({ x: Math.round(rnd(0, W)), y: Math.round(rnd(2, 85)), p: rnd(0, 6), r: rnd() > .88 ? 2 : 0 }));
+const flakes = Array.from({ length: 70 }, (_, i) => ({ x: rnd(0, W), y: rnd(0, H), v: 8 + (i % 3) * 8, s: i % 7 ? 1 : 2, p: rnd(0, 6) }));
+
+// ---- Zaman çizelgesi ----
+const HIT = 1.6, BREAK = 1.95, IMPACT = [163, 82];
+const CUBE = { x: 132, y: 80, w: 56, h: 64 };
+
+function cube(squash) {
+  const w = Math.round(CUBE.w * (1 + squash)), h = Math.round(CUBE.h * (1 - squash));
+  const x = 160 - (w >> 1), y = CUBE.y + CUBE.h - h;
+  round(x + 9, y - 8, w, h, 10, '#4fa8e0');
+  round(x + 5, y - 7, w, 22, 10, '#e6fbff');
+  round(x, y, w, h, 10, '#9be4fb');
+  poly([[x + 1, y + h - 20], [x + 16, y + h - 14], [x + 32, y + h - 22], [x + w - 1, y + h - 26], [x + w - 1, y + h - 10], [x + w - 8, y + h - 2], [x + 8, y + h - 2], [x + 1, y + h - 10]], '#6fcbf3');
+  rect(x + 7, y + 12, 3, 22, '#fff'); rect(x + 9, y + 8, 4, 4, '#fff'); rect(x + 13, y + 6, 14, 3, '#fff'); rect(x + 7, y + 38, 3, 3, '#fff');
+  twinkle(x + w - 12, y + 13, 5, '#fff');
+  for (const [bx, by] of [[18, 46], [26, 52], [40, 38], [14, 56], [46, 24]]) { rect(x + bx, y + by, 3, 3, '#d9f7ff'); rect(x + bx, y + by, 1, 1, '#fff'); }
+  rect(x + 12, y, w - 24, 1, '#fff'); rect(x + w - 2, y + 14, 1, h - 30, '#fff');
+}
+
+// Çatlaklar ve parçalar aynı 3×3 ızgarayı kullanır.
+const COLS = 3, ROWS = 3;
+const grid = Array.from({ length: ROWS + 1 }, (_, r) => Array.from({ length: COLS + 1 }, (_, c) => [
+  CUBE.x + CUBE.w * c / COLS + (c > 0 && c < COLS ? rnd(-5, 5) : 0),
+  CUBE.y + CUBE.h * r / ROWS + (r > 0 && r < ROWS ? rnd(-5, 5) : 0),
+]));
+const cracks = [];
+for (let r = 0; r <= ROWS; r++) for (let c = 0; c <= COLS; c++) {
+  if (c < COLS && r > 0 && r < ROWS) cracks.push([grid[r][c], grid[r][c + 1]]);
+  if (r < ROWS && c > 0 && c < COLS) cracks.push([grid[r][c], grid[r + 1][c]]);
+}
+const dist = (p) => Math.hypot(p[0] - IMPACT[0], p[1] - IMPACT[1]);
+cracks.forEach((e) => dist(e[1]) < dist(e[0]) && e.reverse());
+
+const shards = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  const q = [grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]];
+  const x = q.reduce((s, p) => s + p[0], 0) / 4, y = q.reduce((s, p) => s + p[1], 0) / 4;
+  // köşeleri kırp: yumuşak görünüm
+  const local = q.flatMap((p, i) => [q[(i + 3) % 4], q[(i + 1) % 4]].map((n) => [lerp(p[0], n[0], .2) - x, lerp(p[1], n[1], .2) - y]));
+  const i = shards.length, side = x < 160 ? -1 : 1;
+  shards.push({ local, x, y, i, floor: 140 + (i * 13) % 32, vx: (x - 160) * 2.6 + side * rnd(5, 60), vy: -rnd(40, 125), spin: side * rnd(2, 6) });
+}
+shards.sort((a, b) => a.floor - b.floor);
+
+function shard(s, t) {
+  const grav = 300, rest = s.floor - 6;
+  const land = (-s.vy + Math.sqrt(s.vy * s.vy + 2 * grav * Math.max(rest - s.y, 0))) / grav;
+  const air = Math.min(t, land), after = Math.max(t - land, 0);
+  const x = s.x + s.vx * (air + (1 - Math.exp(-after * 5)) / 5 * .5);
+  const bounce = after > 0 && after < .3 ? Math.sin(after / .3 * Math.PI) * 6 : 0;
+  const y = t < land ? s.y + s.vy * t + grav * t * t / 2 : rest - bounce;
+  const a = t < land ? s.spin * t * (1 - t / land) : 0;
+  const pts = s.local.map(([px, py]) => [x + px * Math.cos(a) - py * Math.sin(a), y + px * Math.sin(a) + py * Math.cos(a)]);
+  rect(x - 8, s.floor + 2, 18, 2, '#b4bff0');
+  outlined(() => {
+    poly(pts.map((p) => [p[0] + 3, p[1] - 2]), '#4fa8e0');
+    poly(pts, ['#c9f3ff', '#9be4fb', '#b2ecfd'][s.i % 3]);
+    line([x - 5, y - 4], [x + 3, y - 5], '#fff', 2);
+    rect(x - 5, y - 1, 2, 3, '#fff');
+  });
+}
+
+function hammer(t) {
+  let angle = 8, px = lerp(385, 241, smooth(.1, .9, t));
+  if (t > .9) angle = lerp(8, 34, smooth(.9, 1.35, t));
+  if (t > 1.35) angle = lerp(34, -80, clamp((t - 1.35) / (HIT - 1.35)) ** 3);
+  if (t > HIT) angle = lerp(-80, -62, smooth(HIT, HIT + .35, t));
+  if (t > 2.3) { angle = lerp(-62, -5, smooth(2.3, 3.1, t)); px = lerp(241, 400, smooth(2.5, 3.3, t)); }
+  if (px > 380) return;
+  const a = angle * Math.PI / 180, L = 76, py = 68;
+  // (x sağ, y yukarı = sap boyunca) yerel koordinat
+  const at = (x, y) => [px + x * Math.cos(a) + y * Math.sin(a), py + x * Math.sin(a) - y * Math.cos(a)];
+  const box = (x0, y0, x1, y1, c, k = 3) => poly([at(x0 + k, y0), at(x1 - k, y0), at(x1, y0 + k), at(x1, y1 - k), at(x1 - k, y1), at(x0 + k, y1), at(x0, y1 - k), at(x0, y0 + k)], c);
+  outlined(() => {
+    for (let i = 0; i < 12; i++) box(-6, -14 + i * 7.5, 6, -14 + (i + 1) * 7.5, i % 2 ? '#d9344a' : '#fff4e6', 0);
+    disc(...at(0, -16).map(Math.round), 7, '#ffd45c');
+  });
+  outlined(() => {
+    box(-22, L - 15, 22, L + 15, '#ff5c74', 1);
+    box(-22, L - 15, 22, L - 6, '#d9346a', 1);
+    box(-15, L + 6, 12, L + 10, '#ff9db0', 1);
+    for (const x of [-32, 18]) {
+      box(x, L - 21, x + 14, L + 21, '#ffd45c', 5);
+      box(x + 9, L - 16, x + 13, L + 16, '#f0a63a', 1);
+      box(x + 3, L + 4, x + 6, L + 16, '#fff', 0);
+    }
+    const [sx, sy] = at(0, L).map(Math.round);
+    poly([[sx, sy - 8], [sx + 3, sy - 2], [sx + 8, sy - 2], [sx + 4, sy + 2], [sx + 6, sy + 8], [sx, sy + 4], [sx - 6, sy + 8], [sx - 4, sy + 2], [sx - 8, sy - 2], [sx - 3, sy - 2]], '#fff1a8');
+  });
+}
+
+function impact(since) {
+  const [x, y] = IMPACT;
+  const turn = Math.floor(since * 15) * .07;
+  for (let i = 0; i < 26; i++) {
+    const a = i / 26 * Math.PI * 2 + turn, r = 82 + (i * 37) % 40;
+    line([x + Math.cos(a) * r, y + Math.sin(a) * r], [x + Math.cos(a) * 220, y + Math.sin(a) * 220], '#fff', i % 3 ? 1 : 2);
+  }
+  const k = .55 + smooth(0, .12, since) * .65;
+  const star = (s) => Array.from({ length: 18 }, (_, i) => {
+    const a = i / 18 * Math.PI * 2, r = (i % 2 ? 14 : i % 4 ? 30 : 40) * s * k;
+    return [x + Math.cos(a) * r, y + Math.sin(a) * r * .65];
+  });
+  outlined(() => { poly(star(1), '#ffd45c'); poly(star(.6), '#fff'); });
+}
+
+function fence(x, y, w, h, color, ribbon) {
+  outlined(() => {
+    round(x, y, w, h, 4, color);
+    rect(x + w - 6, y + 3, 4, h - 5, '#0003');
+    rect(x + w / 2 - 2, y, 5, h, ribbon);
+    round(x - 2, y - 3, w + 4, 7, 2, color);
+    for (const d of [-1, 1]) poly([[x + w / 2, y - 3], [x + w / 2 + d * 10, y - 11], [x + w / 2 + d * 12, y - 4]], ribbon);
+    disc(Math.round(x + w / 2), y - 4, 2, ribbon);
+  });
+}
+
+// ---- 5×7 pixel harfler ----
+const FONT = {
+  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  C: ['01111', '11000', '10000', '10000', '10000', '11000', '01111'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+};
+function title(y) {
+  const text = 'ICE BREAKER', S = 4;
+  let x = (W - (text.length * 6 - 3) * S) / 2;
+  const cells = [];
+  for (const ch of text) {
+    if (ch === ' ') { x += 3 * S; continue; }
+    FONT[ch].forEach((row, r) => [...row].forEach((v, c) => v === '1' && cells.push([x + c * S, y + r * S, r])));
+    x += 6 * S;
+  }
+  outlined(() => cells.forEach(([cx, cy]) => rect(cx - 1, cy - 1, S + 2, S + 4, '#ff6b9a')));
+  cells.forEach(([cx, cy, r]) => rect(cx, cy, S, S, r < 4 ? '#fff8e4' : '#ffe27a'));
+}
+
+function draw(time) {
+  const t = Math.floor(time * 15) / 15; // pixel art hissi için 15 kare
+  const since = t - HIT, broken = t >= BREAK;
+  const shake = since > 0 ? Math.round(Math.exp(-since * 6) * 4) : 0;
+  const f = Math.round(t * 15);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(back.canvas, 0, 0);
+  g.setTransform(1, 0, 0, 1, f % 2 ? shake : -shake, f % 4 < 2 ? shake : -shake);
+  for (const s of stars) if (Math.sin(t * 2 + s.p) > -.4) twinkle(s.x, s.y, Math.sin(t * 2 + s.p) > .5 ? s.r : 0, '#fff');
+  // ışık dizileri
+  for (const [x0, x1] of [[-12, 70], [250, 332]]) {
+    const at = (k) => [lerp(x0, x1, k), 4 + Math.sin(k * Math.PI) * 24];
+    for (let i = 0; i < 16; i++) line(at(i / 16), at((i + 1) / 16), INK);
+    for (let i = 1; i < 8; i++) {
+      const [x, y] = at(i / 8).map(Math.round), c = ['#ff4d5e', '#ffc23d', '#3ee08a', '#4da6ff'][i % 4];
+      if ((i + Math.floor(t * 3)) % 2) twinkle(x, y + 4, 4, c);
+      outlined(() => { rect(x - 1, y + 1, 3, 2, '#465087'); round(x - 2, y + 2, 5, 7, 2, c); rect(x - 1, y + 4, 1, 2, '#fff'); });
+    }
+  }
+
+  if (!broken) {
+    rect(128, 144, 74, 3, '#b4bff0');
+    outlined(() => cube(since > 0 ? Math.sin(clamp(since / .22) * Math.PI) * .08 : 0));
+    if (since > 0) for (const [a, b] of cracks) {
+      const k = clamp((since / (BREAK - HIT) * 1.5 - dist(a) / 80) * 3);
+      if (!k) continue;
+      const end = [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+      line([a[0] + 1, a[1] + 1], [end[0] + 1, end[1] + 1], INK);
+      line(a, end, '#fff');
+    }
+  } else for (const s of shards) shard(s, t - BREAK);
+
+  hammer(t);
+  if (since > 0 && since < .32) impact(since);
+  if (since > 0 && since < 1) for (let i = 0; i < 18; i++) {
+    const a = Math.PI * (.95 + (i * .618 % 1) * 1.1), v = 55 + (i * 53) % 110;
+    twinkle(Math.round(IMPACT[0] + Math.cos(a) * v * since), Math.round(IMPACT[1] + Math.sin(a) * v * since + 120 * since * since), since < .6 ? 2 : 1, ['#fff', '#fff1a8', '#bdf0ff'][i % 3]);
+  }
+
+  fence(20, 150, 30, 26, '#ff6b81', '#ffe27a');
+  fence(55, 163, 20, 17, '#4fd0a5', '#fff4cf');
+  fence(272, 155, 28, 24, '#4fd0a5', '#ff6b81');
+  outlined(() => {
+    for (const [x, y, r] of [[2, 190, 20], [30, 192, 17], [70, 196, 19], [248, 196, 18], [292, 193, 18], [322, 188, 20]]) disc(x, y, r, '#fff');
+  });
+  for (const s of flakes) rect((s.x + Math.sin(t + s.p) * 4 + W) % W, (s.y + s.v * t) % H, s.s, s.s, '#fff');
+
+  if (t > BREAK + .2) {
+    const k = smooth(BREAK + .2, BREAK + .7, t);
+    title(Math.round(lerp(-36, 16, k) + Math.sin(k * Math.PI) * 6));
+  }
+}
+
+let start = performance.now();
+const frozen = new URLSearchParams(location.search).get('t');
+document.querySelector('button').onclick = () => (start = performance.now());
+function frame(now) {
+  draw(frozen !== null ? Number(frozen) : Math.max(now - start, 0) / 1000);
+  if (frozen === null) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
