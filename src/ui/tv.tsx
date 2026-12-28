@@ -7,6 +7,7 @@ import type { PrivateView, PublicView } from '../engine/views';
 import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
+import { NowBar } from './now-bar';
 import { Stage } from './stage';
 import { TvExtras } from './tv-extras';
 
@@ -45,7 +46,7 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
   const pickDevice = (d: Device) => (localStorage.setItem('ph.device', d), setDevice(d));
 
   return (
-    <div class={`tv ${device}`}>
+    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`}>
       <section class="stage">
         <Stage view={view} />
       </section>
@@ -96,6 +97,7 @@ export function Tv({ transport, slot }: { transport: Transport<PublicView, Priva
         </details>
         <TvExtras view={view} host={h} />
       </aside>
+      {view.jukebox.now && <NowBar now={view.jukebox.now} />}
     </div>
   );
 }
