@@ -85,7 +85,8 @@ export interface FinalState {
 export interface HostState {
   code: string;
   theme: ThemeId;
-  difficulty: Difficulty;
+  /** Seçili seviyeler (en az biri); her soru bunlardan birinden gelir. */
+  difficulties: Difficulty[];
   players: Record<string, Player>;
   gmId: string | null;
   game: GameState | null;
@@ -104,7 +105,7 @@ export function newState(code: string): HostState {
   return {
     code,
     theme: 'neon',
-    difficulty: 'soft',
+    difficulties: ['soft'],
     players: {},
     gmId: null,
     game: null,
@@ -123,6 +124,7 @@ export interface Ctx {
   now: number;
   rng: Rng;
   draw(game: QuestionGame, kind?: TodKind): Promise<Question>;
+  knowQuestions?(): { q: string; options: string[] }[];
   /** Timeline'daki öne çıkan satır indeksleri; AI yoksa null. */
   pickHighlights?(lines: string[]): Promise<number[] | null>;
   searchTracks?(query: string): Promise<SongResult[]>;
