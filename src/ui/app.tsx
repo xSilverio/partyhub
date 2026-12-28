@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { createTransport } from '../net';
 import type { PrivateView, PublicView } from '../engine/views';
 import { Phone } from './phone';
+import { ScenePreview } from './scene-preview';
 import { Tv } from './tv';
 
 function parseHash() {
@@ -19,6 +20,7 @@ export function App() {
     return () => removeEventListener('hashchange', onHash);
   }, []);
 
+  if (route.path === '/sahne') return <ScenePreview />;
   if (route.path === '/tv') return <Tv transport={transport} slot={route.slot} />;
   if (route.path === '/phone') return <Phone transport={transport} room={route.room} slot={route.slot} />;
   return (
