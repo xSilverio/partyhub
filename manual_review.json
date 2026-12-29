@@ -22,28 +22,6 @@
   "suggestion": "Karşılaştığı kayıt bu turda değişti; tekrar sürüyor mu bakılmalı."
  },
  {
-  "id": "nhie/soft/1/29",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bana el sallandığını sanıp başkasına el sallamadım.",
-  "reason": "nhie/soft/1/27 ile neredeyse aynı: ikisi de kendisine el sallandığını sanma.",
-  "confidence": 0.85,
-  "related_id": "nhie/soft/1/27",
-  "related_text": "Ben hiç bana el sallandığını sanıp boşa el sallamadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/2",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir diziyi izlemediğim halde izlemiş gibi yapmadım.",
-  "reason": "nhie/soft/1/305 ile aynı fikir (dizi/film); üstelik farklı seviyede.",
-  "confidence": 0.75,
-  "related_id": "nhie/soft/1/305",
-  "related_text": "Ben hiç izlemediğim bir filmi izlemiş gibi yapmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "nhie/medium/1.2/205",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -53,17 +31,6 @@
   "related_id": "nhie/medium/1.2/83",
   "related_text": "Ben hiç bir sınavda yanımdakinin kâğıdına bakmadım.",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "nhie/medium/1.2/207",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birine yanlışlıkla \"anne\" veya \"hocam\" demedim.",
-  "reason": "nhie/soft/1/72 ile aynı durum (birine yanlışlıkla \"anne\" deme), farklı seviyede.",
-  "confidence": 0.8,
-  "related_id": "nhie/soft/1/72",
-  "related_text": "Ben hiç öğretmene ya da müdüre yanlışlıkla \"anne\" demedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "nhie/medium/1.2/234",
@@ -88,39 +55,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/medium/1.2/280",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç herkesin gözü kapalı çıktığı ama benim güzel çıktığım fotoğrafı yayınlamadım.",
-  "reason": "nhie/medium/1.2/36 ile aynı durum: yalnız kendisinin güzel çıktığı toplu fotoğraf.",
-  "confidence": 0.7,
-  "related_id": "nhie/medium/1.2/36",
-  "related_text": "Ben hiç bir toplu fotoğrafta sadece kendim güzel çıktım diye o fotoğrafı seçmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/284",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bana gelen bir hediyeyi başkasına kendim almışım gibi vermedim.",
-  "reason": "nhie/medium/1.2/202 ile aynı eylem: gelen hediyeyi başkasına verme.",
-  "confidence": 0.75,
-  "related_id": "nhie/medium/1.2/202",
-  "related_text": "Ben hiç bir hediyeyi başkasına tekrar hediye etmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/299",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç ortak dolaptan bir iş arkadaşımın yemeğini yemedim.",
-  "reason": "nhie/medium/1.2/23 ile aynı eylem (ortak dolaptan başkasının yiyeceğini yemek).",
-  "confidence": 0.7,
-  "related_id": "nhie/medium/1.2/23",
-  "related_text": "Ben hiç ortak buzdolabından başkasının atıştırmalığını yemedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "nhie/medium/1.2/393",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -141,72 +75,6 @@
   "related_id": "nhie/medium/1.2/201",
   "related_text": "Ben hiç hasta numarası yapıp bir plandan kaçmadım.",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "nhie/medium/1.2/477",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç kargocuya kapıyı pijamayla açıp utanmadım.",
-  "reason": "nhie/soft/1/171 ile aynı: kargocuyu pijamayla karşılama.",
-  "confidence": 0.85,
-  "related_id": "nhie/soft/1/171",
-  "related_text": "Ben hiç kapıya gelen kargocuyu pijamayla karşılamadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/479",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç indirim var diye hiç kullanmayacağım bir şey almadım.",
-  "reason": "nhie/soft/1/42 ile aynı: indirim diye gereksiz alışveriş.",
-  "confidence": 0.75,
-  "related_id": "nhie/soft/1/42",
-  "related_text": "Ben hiç indirimde diye gereksiz bir şey almadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/482",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç sırf çıkmamak için hasta olduğumu söylemedim.",
-  "reason": "nhie/medium/1.2/201 ile aynı: hasta numarasıyla plandan kaçma.",
-  "confidence": 0.8,
-  "related_id": "nhie/medium/1.2/201",
-  "related_text": "Ben hiç hasta numarası yapıp bir plandan kaçmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/487",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç misafir gelince dağınıklığı dolaba tıkmadım.",
-  "reason": "nhie/soft/1/49 ile aynı: dağınıklığı dolaba tıkma.",
-  "confidence": 0.8,
-  "related_id": "nhie/soft/1/49",
-  "related_text": "Ben hiç odayı toplamak yerine her şeyi dolaba tıkmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/488",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin yemeğinden izinsiz yemedim.",
-  "reason": "nhie/medium/1.2/22 ile aynı: birinin yemeğinden izinsiz yeme.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/22",
-  "related_text": "Ben hiç birinin yemeğinden izinsiz bir çatal almadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/492",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir şeyi kırıp sessizce yerine koymadım.",
-  "reason": "nhie/medium/1.2/37 ile aynı: kırılan şeyi gizlice yerine koyma.",
-  "confidence": 0.7,
-  "related_id": "nhie/medium/1.2/37",
-  "related_text": "Ben hiç bir şey kırıp yerini değiştirerek saklamadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "nhie/medium/1.2/493",
@@ -231,17 +99,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/medium/1.2/497",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç aynı kıyafeti yıkamadan üçüncü kez giymedim.",
-  "reason": "nhie/medium/1.2/108 ile aynı: kıyafeti yıkamadan tekrar giyme.",
-  "confidence": 0.8,
-  "related_id": "nhie/medium/1.2/108",
-  "related_text": "Ben hiç aynı kıyafeti yıkamadan üst üste giymedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "nhie/medium/1.2/499",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -253,50 +110,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/medium/1.2/502",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç para üstü fazla verildiğinde sessiz kalmadım.",
-  "reason": "nhie/medium/1.2/96 ile aynı: fazla para üstünü söylememe.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/96",
-  "related_text": "Ben hiç para üstü fazla verilince cebime atmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/112",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç masadakilerden biri hakkında arkasından konuşmadım.",
-  "reason": "nhie/bold/1.6/40 ile aynı itiraf. Ayrıca \"biri hakkında arkasından konuşmak\" bozuk; \"birinin arkasından\" olmalı.",
-  "confidence": 0.85,
-  "related_id": "nhie/bold/1.6/40",
-  "related_text": "Ben hiç masadakilerden birini başka birine çekiştirmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/117",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç sahte bir hesapla birini takip etmedim.",
-  "reason": "nhie/bold/1.6/6 ile aynı: sahte hesapla birine bakma/takip etme.",
-  "confidence": 0.85,
-  "related_id": "nhie/bold/1.6/6",
-  "related_text": "Ben hiç sahte ya da gizli bir hesapla birine bakmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/119",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç iş yerinde veya okulda ağlamak için tuvalete kaçmadım.",
-  "reason": "nhie/bold/1.6/34 ile aynı: ağlamak için tuvalete kapanma.",
-  "confidence": 0.75,
-  "related_id": "nhie/bold/1.6/34",
-  "related_text": "Ben hiç bir ortamda ağladığımı saklamak için tuvalete kapanmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "nhie/bold/1.6/139",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -306,17 +119,6 @@
   "related_id": "nhie/bold/1.6/198",
   "related_text": "Ben hiç birini sırf unutmak için başkasıyla konuşmadım.",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "nhie/bold/1.6/190",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç eski sevgilimin yeni sevgilisini incelemedim.",
-  "reason": "nhie/bold/1.6/5 ile aynı: eskinin/birinin yeni sevgilisini araştırma.",
-  "confidence": 0.85,
-  "related_id": "nhie/bold/1.6/5",
-  "related_text": "Ben hiç birinin yeni sevgilisini merak edip araştırmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "nhie/bold/1.6/192",
@@ -341,39 +143,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/bold/1.6/203",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birine sırf canım sıkıldığı için umut vermedim.",
-  "reason": "nhie/bold/1.6/115 ile aynı: ilgi/can sıkıntısı için umut verme.",
-  "confidence": 0.8,
-  "related_id": "nhie/bold/1.6/115",
-  "related_text": "Ben hiç birine sırf ilgi görmek için umut vermedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/215",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç ilk buluşmadan kaçmak için arkadaşıma \"beni ara\" demedim.",
-  "reason": "nhie/medium/1.2/240 ile aynı: buluşmadan kaçmak için arkadaşa aratma.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/240",
-  "related_text": "Ben hiç bir buluşmadan sıkılıp arkadaşımdan beni aramasını istemedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/255",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç yıl dönümü ya da özel bir günü unutup son anda bir şey uydurmadım.",
-  "reason": "nhie/medium/1.2/467 ve 468 ile aynı: özel günü unutma.",
-  "confidence": 0.8,
-  "related_id": "nhie/medium/1.2/467",
-  "related_text": "Ben hiç sevgilime sürpriz hazırlamayı unutup son dakikada uydurmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "nhie/bold/1.6/262",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -383,138 +152,6 @@
   "related_id": "nhie/bold/1.6/16",
   "related_text": "Ben hiç birinin çevrimiçi olup bana yazmadığını takip etmedim.",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "nhie/bold/1.6/266",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin bana anlattığı sırrı en yakın arkadaşıma yetiştirmedim.",
-  "reason": "nhie/bold/1.6/33 ile aynı: sırrı en yakın arkadaşa anlatma.",
-  "confidence": 0.85,
-  "related_id": "nhie/bold/1.6/33",
-  "related_text": "Ben hiç \"kimseye söylemem\" deyip aynı gün en yakın arkadaşıma söylemedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/268",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç az kalsın birinin dedikodusunu yaptığım mesajı ona göndermedim.",
-  "reason": "nhie/bold/1.6/58 ile aynı durum; nhie/soft/1/159 de aynı.",
-  "confidence": 0.8,
-  "related_id": "nhie/bold/1.6/58",
-  "related_text": "Ben hiç bir arkadaşımın arkasından konuşurken mesajı ona göndermedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/274",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç arkadaşımın başarısını kıskanıp tebrik etmekte zorlanmadım.",
-  "reason": "nhie/bold/1.6/11 ile aynı: arkadaşının başarısını kıskanma.",
-  "confidence": 0.8,
-  "related_id": "nhie/bold/1.6/11",
-  "related_text": "Ben hiç bir arkadaşımın başarısını içten içe kıskanmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/280",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin yerine imza atmadım.",
-  "reason": "nhie/medium/1.2/84 ile aynı: başkasının yerine imza atma.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/84",
-  "related_text": "Ben hiç başkasının yerine imza ya da yoklama vermedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/292",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç ikinci bir hesaptan birini izlemedim.",
-  "reason": "nhie/bold/1.6/6 ile aynı: ikinci hesaptan birini izleme.",
-  "confidence": 0.85,
-  "related_id": "nhie/bold/1.6/6",
-  "related_text": "Ben hiç sahte ya da gizli bir hesapla birine bakmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/296",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç flört uygulamasında tanıdık birini görüp panik yapmadım.",
-  "reason": "nhie/medium/1.2/464 ile aynı: flört uygulamasında tanıdık görme.",
-  "confidence": 0.8,
-  "related_id": "nhie/medium/1.2/464",
-  "related_text": "Ben hiç flört uygulamasında tanıdık birine denk gelmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/312",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç hoşlandığım kişinin hobisini seviyormuş gibi yapmadım.",
-  "reason": "nhie/medium/1.2/243 ile aynı: hoşlanılan kişinin hobisine ilgi gösterme.",
-  "confidence": 0.7,
-  "related_id": "nhie/medium/1.2/243",
-  "related_text": "Ben hiç birinin ilgisini çekmek için o kişinin hobisine birden merak sarmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/343",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin arkasından taklidini yaparken az kalsın yakalanmadım.",
-  "reason": "nhie/medium/1.2/283 ile aynı: taklit ederken yakalanma.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/283",
-  "related_text": "Ben hiç taklidini yaptığım kişiye yakalanmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/345",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin görünüşü hakkında sonradan utandığım bir yorum yapmadım.",
-  "reason": "nhie/bold/1.6/104 ile aynı: birinin görünüşü hakkında utanılan söz.",
-  "confidence": 0.85,
-  "related_id": "nhie/bold/1.6/104",
-  "related_text": "Ben hiç birinin kilosu, boyu ya da görünüşü hakkında söylediğim şeyden sonradan utanmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/352",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç büyük bir alışverişi evdekilerden gizlemedim.",
-  "reason": "nhie/medium/1.2/78 ile aynı: evdekilerden gizli alışveriş.",
-  "confidence": 0.7,
-  "related_id": "nhie/medium/1.2/78",
-  "related_text": "Ben hiç ailemden gizli bir şey satın almadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/354",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç özgeçmişime yapmadığım bir şeyi eklemedim.",
-  "reason": "nhie/medium/1.2/11 ile aynı: özgeçmişe yapmadığı şeyi ekleme.",
-  "confidence": 0.75,
-  "related_id": "nhie/medium/1.2/11",
-  "related_text": "Ben hiç özgeçmişime hobi olarak yapmadığım bir şey yazmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/361",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç kendi hatamı küçük kardeşe ya da arkadaşa yıkmadım.",
-  "reason": "nhie/medium/1.2/38 ile aynı. \"Küçük kardeşe ya da arkadaşa\" ifadesinde iyelik eki de eksik.",
-  "confidence": 0.7,
-  "related_id": "nhie/medium/1.2/38",
-  "related_text": "Ben hiç kardeşimin ya da ev arkadaşımın üstüne küçük bir suç atmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "nhie/bold/1.6/375",
@@ -528,39 +165,6 @@
   "suggestion": "Karşılaştığı kayıt bu turda değişti; tekrar sürüyor mu bakılmalı."
  },
  {
-  "id": "nhie/bold/1.6/383",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birine yazarken otomatik düzeltme yüzünden rezil olmadım.",
-  "reason": "nhie/soft/1/160 ile aynı: otomatik düzeltme kazası. Seviye de yanlış.",
-  "confidence": 0.85,
-  "related_id": "nhie/soft/1/160",
-  "related_text": "Ben hiç otomatik düzeltme yüzünden komik bir şey göndermedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/389",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç misafirlikte bir şeyi devirip yerini değiştirmedim.",
-  "reason": "nhie/soft/1/137 ile aynı: misafirlikte devirilen eşyayı gizleme.",
-  "confidence": 0.85,
-  "related_id": "nhie/soft/1/137",
-  "related_text": "Ben hiç misafirlikte bir şey devirip kimse görmeden düzeltmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/390",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir restoranda hesabı yanlış görüp bile bile ses çıkarmadım.",
-  "reason": "nhie/medium/1.2/95 ile aynı: eksik kesilen hesaba ses çıkarmama.",
-  "confidence": 0.8,
-  "related_id": "nhie/medium/1.2/95",
-  "related_text": "Ben hiç hesabın eksik kesildiğini fark edip sessizce ödeyip çıkmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "nhie/bold/1.6/395",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -570,94 +174,6 @@
   "related_id": "nhie/medium/1.2/57",
   "related_text": "Ben hiç dışarıdan söylediğim bir yemeği ben yaptım diye sunmadım.",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "nhie/bold/1.6/400",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç fal ya da burç yorumuna göre birine yazmadım.",
-  "reason": "nhie/medium/1.2/143 ile aynı: fal/burca göre birine yazma.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/143",
-  "related_text": "Ben hiç fal ya da tarot sonucuna göre birine mesaj atmayı düşünmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/415",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç ayrılıktan sonra saçımı kestirmedim ya da boyatmadım.",
-  "reason": "nhie/medium/1.2/460 ile aynı: ayrılık sonrası saç değişikliği.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/460",
-  "related_text": "Ben hiç bir ayrılıktan sonra saçımı ya da tarzımı değiştirmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/470",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç biriyle sırf eskisini kıskandırmak için fotoğraf çekinmedim.",
-  "reason": "nhie/bold/1.6/125 ile aynı: eskiyi kıskandırmak için fotoğraf.",
-  "confidence": 0.8,
-  "related_id": "nhie/bold/1.6/125",
-  "related_text": "Ben hiç eski sevgilimi kıskandırmak için bir şey paylaşmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/extreme/2/10",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç hissetmeden \"ben de seni seviyorum\" demedim.",
-  "reason": "nhie/bold/1.6/185 ile aynı itiraf, farklı seviyede; \"Ekstrem\" için de hafif.",
-  "confidence": 0.75,
-  "related_id": "nhie/bold/1.6/185",
-  "related_text": "Ben hiç birine hissetmediğim halde \"seni seviyorum\" demedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/extreme/2/14",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birini hiçbir açıklama yapmadan hayatımdan silmedim.",
-  "reason": "nhie/bold/1.6/60 ve 317 ile aynı fikir; \"Ekstrem\" için hafif.",
-  "confidence": 0.8,
-  "related_id": "nhie/bold/1.6/60",
-  "related_text": "Ben hiç bir arkadaşlığı açıklama yapmadan bitirmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/extreme/2/15",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir sırrı koz olarak aklımda tutmadım.",
-  "reason": "nhie/bold/1.6/67 ile aynı: sırrı koz olarak tutma.",
-  "confidence": 0.85,
-  "related_id": "nhie/bold/1.6/67",
-  "related_text": "Ben hiç bir sırrı koz olarak kullanmayı aklımdan geçirmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/extreme/2/26",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir gecelik bir şeyden sonra sabah sessizce kaçmadım.",
-  "reason": "nhie/extreme/2/12 ile aynı: geceden sonra sessizce ayrılma.",
-  "confidence": 0.85,
-  "related_id": "nhie/extreme/2/12",
-  "related_text": "Ben hiç bir geceden sonra vedalaşmadan sessizce ayrılmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/extreme/2/114",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç müstehcen bir mesajı yanlış kişiye göndermedim.",
-  "reason": "nhie/extreme/2/28 ve 21 ile aynı: müstehcen mesajı/fotoğrafı yanlış kişiye gönderme.",
-  "confidence": 0.8,
-  "related_id": "nhie/extreme/2/28",
-  "related_text": "Ben hiç az kalsın müstehcen bir fotoğrafı yanlış kişiye göndermedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "nhie/extreme/2/133",
@@ -671,28 +187,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/extreme/2/134",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin adını sevişirken karıştırmadım.",
-  "reason": "nhie/extreme/2/36 ile aynı: isim karıştırma.",
-  "confidence": 0.75,
-  "related_id": "nhie/extreme/2/36",
-  "related_text": "Ben hiç az kalsın birlikte olduğum kişinin adını karıştırmadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/extreme/2/188",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç tarayıcı geçmişimi aceleyle silmedim.",
-  "reason": "nhie/medium/1.2/146 ile aynı: tarayıcı geçmişi silme. \"Ekstrem\" için de hafif.",
-  "confidence": 0.85,
-  "related_id": "nhie/medium/1.2/146",
-  "related_text": "Ben hiç arama geçmişimi biri görmeden silmedim.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "nhie/extreme/2/367",
   "game": "Ben Hiç",
   "status": "needs_human_review",
@@ -700,17 +194,6 @@
   "reason": "\"Gizlice dokunmadım\" nesnesiz; rızasız dokunma (taciz) anlamı çıkıyor. \"Partnerime\" eklenmeli ya da kayıt çıkarılmalı.",
   "confidence": 0.8,
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
- },
- {
-  "id": "nhie/extreme/2/426",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç \"yorgunum\" bahanesiyle birini nazikçe geri çevirmedim.",
-  "reason": "nhie/extreme/2/296 ile aynı: \"yorgunum\" bahanesi.",
-  "confidence": 0.7,
-  "related_id": "nhie/extreme/2/296",
-  "related_text": "Ben hiç yorgunum deyip aslında istemediğimi saklamadım.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "most_likely/soft/0.8/9",
@@ -766,39 +249,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "most_likely/medium/1.2/36",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim haksız olduğunu bilse de geri adım atmaz?",
-  "reason": "most_likely/medium/1.2/1 ile aynı: haksızken tartışmayı sürdürme.",
-  "confidence": 0.8,
-  "related_id": "most_likely/medium/1.2/1",
-  "related_text": "En çok kim bir tartışmayı haksız olsa da sürdürür?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/medium/1.2/51",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim \"geliyorum\" dediği hâlde hâlâ kanepede yatar?",
-  "reason": "most_likely/medium/1.2/14 ile aynı: çıkmadan \"geliyorum\" deme.",
-  "confidence": 0.8,
-  "related_id": "most_likely/medium/1.2/14",
-  "related_text": "En çok kim \"yoldayım\" derken henüz evden çıkmamıştır?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/medium/1.2/80",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim hesap gelince tuvalete kaybolur?",
-  "reason": "most_likely/medium/1.2/4 ile aynı: hesap gelince kaybolma.",
-  "confidence": 0.85,
-  "related_id": "most_likely/medium/1.2/4",
-  "related_text": "En çok kim hesabı öderken ortadan kaybolur?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "most_likely/medium/1.2/83",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -808,28 +258,6 @@
   "related_id": "most_likely/medium/1.2/15",
   "related_text": "En çok kim borcunu unutmuş gibi yapar?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "most_likely/medium/1.2/94",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "Kim \"sadece sana söylüyorum\" cümlesini en çok kurar?",
-  "reason": "most_likely/medium/1.2/25 ile aynı: \"sadece sana söylüyorum\" deyip yayma.",
-  "confidence": 0.85,
-  "related_id": "most_likely/medium/1.2/25",
-  "related_text": "En çok kim bir sırrı \"sadece sana söylüyorum\" diye herkese anlatır?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/medium/1.2/103",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim duymaması gereken bir konuşmaya kulak kesilir?",
-  "reason": "most_likely/medium/1.2/32 ile aynı: başkasının konuşmasına kulak kesilme.",
-  "confidence": 0.8,
-  "related_id": "most_likely/medium/1.2/32",
-  "related_text": "En çok kim sırf merakından başkasının konuşmasını dinler?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "most_likely/medium/1.2/153",
@@ -876,17 +304,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "most_likely/medium/1.2/270",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim omuz üstünden başkasının mesajını okur?",
-  "reason": "most_likely/medium/1.2/42 ile aynı: başkasının telefonuna/mesajına göz atma.",
-  "confidence": 0.85,
-  "related_id": "most_likely/medium/1.2/42",
-  "related_text": "En çok kim başkasının telefonuna göz ucuyla bakar?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "most_likely/medium/1.2/350",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -907,28 +324,6 @@
   "related_id": "most_likely/bold/1.6/5",
   "related_text": "En çok kim sosyal medyada başkalarını gizlice takip eder?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "most_likely/bold/1.6/19",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim sevgilisinin telefonunu gizlice karıştırır?",
-  "reason": "most_likely/bold/1.6/13 ile aynı: sevgilinin telefonunu karıştırma.",
-  "confidence": 0.8,
-  "related_id": "most_likely/bold/1.6/13",
-  "related_text": "En çok kim kıskançlıktan telefon karıştırır?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/bold/1.6/63",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim bir ilişkiyi mesajla bitirip telefonu kapatır?",
-  "reason": "most_likely/bold/1.6/28 ile aynı: ilişkiyi mesajla bitirme.",
-  "confidence": 0.75,
-  "related_id": "most_likely/bold/1.6/28",
-  "related_text": "En çok kim ayrılığı mesajla yapar?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "most_likely/bold/1.6/66",
@@ -975,17 +370,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "most_likely/bold/1.6/93",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim sevgilisi olunca ortalıktan kaybolur?",
-  "reason": "most_likely/bold/1.6/36 ile aynı: sevgili olunca ortadan kaybolma.",
-  "confidence": 0.8,
-  "related_id": "most_likely/bold/1.6/36",
-  "related_text": "En çok kim ilişkisi olunca arkadaşlarını tamamen unutur?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "most_likely/bold/1.6/105",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -995,17 +379,6 @@
   "related_id": "most_likely/bold/1.6/23",
   "related_text": "En çok kim sahte hesap açıp birini izler?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "most_likely/bold/1.6/182",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim acındırarak istediğini alır?",
-  "reason": "most_likely/bold/1.6/6 ile aynı fikir: ağlayarak/acındırarak istediğini alma.",
-  "confidence": 0.75,
-  "related_id": "most_likely/bold/1.6/6",
-  "related_text": "En çok kim ağlayarak istediğini yaptırır?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "most_likely/bold/1.6/197",
@@ -1028,17 +401,6 @@
   "related_id": "most_likely/bold/1.6/23",
   "related_text": "En çok kim sahte hesap açıp birini izler?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "most_likely/bold/1.6/255",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim sevgilisinin eski mesajlarını gizlice okur?",
-  "reason": "most_likely/bold/1.6/19 ile aynı: sevgilinin mesajlarını gizlice okuma.",
-  "confidence": 0.7,
-  "related_id": "most_likely/bold/1.6/19",
-  "related_text": "En çok kim sevgilisinin telefonunu gizlice karıştırır?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "most_likely/bold/1.6/330",
@@ -1070,61 +432,6 @@
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
  },
  {
-  "id": "most_likely/extreme/2/71",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim yakalanmaktan gizlice heyecan duyar?",
-  "reason": "most_likely/extreme/2/16 ile aynı: yakalanma ihtimalinden heyecan duyma.",
-  "confidence": 0.75,
-  "related_id": "most_likely/extreme/2/16",
-  "related_text": "En çok kim sevişirken yakalanma ihtimalinden heyecan duyar?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/extreme/2/82",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim yanlış kişiye müstehcen mesaj atıp bayılacak gibi olur?",
-  "reason": "most_likely/extreme/2/14 ile aynı: müstehcen içeriği yanlış kişiye atma.",
-  "confidence": 0.8,
-  "related_id": "most_likely/extreme/2/14",
-  "related_text": "En çok kim müstehcen bir fotoğrafı yanlış kişiye atar?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/extreme/2/151",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim arkadaş sohbetinde yatak ayrıntısı vermeye başlar?",
-  "reason": "most_likely/extreme/2/35 ile aynı: yatak sırlarını arkadaşlara anlatma.",
-  "confidence": 0.7,
-  "related_id": "most_likely/extreme/2/35",
-  "related_text": "En çok kim yatak odasındaki sırlarını arkadaşlarına ilk anlatır?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/extreme/2/156",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim arkadaşlık sınırını bir gecede aşar?",
-  "reason": "most_likely/extreme/2/22 ile aynı: arkadaşlık sınırını aşma.",
-  "confidence": 0.7,
-  "related_id": "most_likely/extreme/2/22",
-  "related_text": "En çok kim bir arkadaşıyla arkadaşlık sınırını aşar ve saklar?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/extreme/2/159",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim bu gruptan biriyle öpüşmeyi aklından geçirmiştir?",
-  "reason": "most_likely/extreme/2/26 ile aynı: gruptan biriyle yakınlaşmayı düşünme.",
-  "confidence": 0.8,
-  "related_id": "most_likely/extreme/2/26",
-  "related_text": "En çok kim bu odadan biriyle bir şeyler yaşamayı en az bir kez düşünmüştür?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "most_likely/extreme/2/232",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -1145,17 +452,6 @@
   "related_id": "most_likely/extreme/2/23",
   "related_text": "En çok kim gizli bir ilişki yaşayıp kimseye sezdirmez?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "most_likely/extreme/2/419",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim ayna karşısında kendini fazlasıyla beğenir?",
-  "reason": "most_likely/extreme/2/40 ile aynı: aynada kendini beğenme.",
-  "confidence": 0.75,
-  "related_id": "most_likely/extreme/2/40",
-  "related_text": "Kim aynaya bakıp kendini en seksi bulur?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "ice_breaker/soft/0.8/53",
@@ -1189,17 +485,6 @@
   "related_id": "ice_breaker/soft/1/7",
   "related_text": "Başka bir meslek seçseydin ne olurdu?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "ice_breaker/soft/1/279",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Evde kendine ait köşen neresi?",
-  "reason": "ice_breaker/soft/0.8/16 ile aynı: evde sevilen köşe.",
-  "confidence": 0.75,
-  "related_id": "ice_breaker/soft/0.8/16",
-  "related_text": "Evde en sevdiğin köşe neresi?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "ice_breaker/medium/1.2/27",
@@ -1328,39 +613,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "ice_breaker/extreme/2/59",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Seni anında havadan çıkaran şey ne?",
-  "reason": "ice_breaker/extreme/2/3 ile aynı: bir anda soğutan şey.",
-  "confidence": 0.7,
-  "related_id": "ice_breaker/extreme/2/3",
-  "related_text": "Yatakta seni anında soğutan şey ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "ice_breaker/extreme/2/60",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Birini çekici yapan ilk şey senin için ne?",
-  "reason": "ice_breaker/extreme/2/6 ile aynı: ilk çekici bulunan şey.",
-  "confidence": 0.7,
-  "related_id": "ice_breaker/extreme/2/6",
-  "related_text": "Birinin vücudunda ilk neyi çekici bulursun?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "ice_breaker/extreme/2/61",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Vücutta ilk neye bakarsın?",
-  "reason": "ice_breaker/extreme/2/6 ile aynı: vücutta ilk dikkat çeken yer.",
-  "confidence": 0.85,
-  "related_id": "ice_breaker/extreme/2/6",
-  "related_text": "Birinin vücudunda ilk neyi çekici bulursun?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "ice_breaker/extreme/2/76",
   "game": "Ice Breaker",
   "status": "suspect_duplicate",
@@ -1370,17 +622,6 @@
   "related_id": "ice_breaker/extreme/2/17",
   "related_text": "Tek gecelik ilişkiye bakışın ne ve neden?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "ice_breaker/extreme/2/86",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Bedeninle en rahat hissettiğin an ne zaman?",
-  "reason": "ice_breaker/extreme/2/33 ile aynı: bedeninle rahat/barışık olduğun an.",
-  "confidence": 0.8,
-  "related_id": "ice_breaker/extreme/2/33",
-  "related_text": "Bedeninle barışık olduğun an hangisi?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "ice_breaker/extreme/2/98",
@@ -1465,17 +706,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/soft/truth/1/75",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "En kötü saç modelin hangisiydi, anlat.",
-  "reason": "truth_or_dare/soft/truth/1/14 ile aynı: en kötü/utanılan saç modeli.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/soft/truth/1/14",
-  "related_text": "En utandığın saç modelin hangisiydi?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/soft/truth/1/145",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -1520,17 +750,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/medium/truth/1.2/213",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Kıskandığında belli etmemek için ne yaptın?",
-  "reason": "truth_or_dare/medium/truth/1.2/30 ile aynı: kıskandığını belli etmeme.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/truth/1.2/30",
-  "related_text": "En son ne zaman kıskandığını belli etmemeye çalıştın?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/medium/dare/1.2/4",
   "game": "Doğruluk mu Cesaret mi",
   "status": "needs_human_review",
@@ -1538,94 +757,6 @@
   "reason": "Arama geçmişindeki kişinin adını söyletiyor ama benzer görevlerdeki \"istemezsen pas\" notu yok.",
   "confidence": 0.5,
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/18",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Bir moda defilesinde yürüyor gibi odayı iki tur at.",
-  "reason": "truth_or_dare/soft/dare/1/202 ile aynı: odada podyum yürüyüşü.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/soft/dare/1/202",
-  "related_text": "Odayı podyum yapıp bir tur yürü.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/33",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişinin seçtiği bir hayvan gibi davran.",
-  "reason": "truth_or_dare/soft/dare/1/259 ile aynı: seçilen kişinin seçtiği hayvanı canlandırma.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/soft/dare/1/259",
-  "related_text": "@Seçilen kişinin seçtiği bir hayvanı 15 saniye canlandır.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/43",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle birbirinizin kahkahasını taklit edin.",
-  "reason": "truth_or_dare/soft/dare/1/229 ile aynı: birbirinin gülüşünü taklit etme.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/soft/dare/1/229",
-  "related_text": "@Seçilen kişiyle birbirinizin gülüşünü taklit edin.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/45",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle 30 saniyelik düet yap.",
-  "reason": "truth_or_dare/soft/dare/1/219 ile aynı: seçilen kişiyle düet.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/soft/dare/1/219",
-  "related_text": "@Seçilen kişiyle düet yap; şarkıyı grup seçsin.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/50",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle haber sunucusu ve muhabir ol.",
-  "reason": "truth_or_dare/soft/dare/1/217 ile yakın: haber sunucusu ikilisi.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/soft/dare/1/217",
-  "related_text": "@Seçilen kişiyle haber sunucusu ikilisi olup günün olayını sunun.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/55",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Ekran süresi raporunu gruba göster.",
-  "reason": "truth_or_dare/medium/dare/1.2/10 ile aynı: ekran süresini gösterme.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/medium/dare/1.2/10",
-  "related_text": "Ekran süreni gruba açıkla.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/58",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Müzik uygulamanda en son dinlediğin üç şarkıyı göster, birini söyle.",
-  "reason": "truth_or_dare/medium/dare/1.2/11 ile aynı: son dinlenen üç şarkı.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/medium/dare/1.2/11",
-  "related_text": "En son dinlediğin üç şarkıyı göster.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/61",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Galerinden kendinin en kötü çıktığı fotoğrafı bulup göster.",
-  "reason": "truth_or_dare/medium/dare/1.2/5 ile aynı: en kötü selfie/fotoğraf.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/medium/dare/1.2/5",
-  "related_text": "Telefonundaki en kötü selfieni göster.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "truth_or_dare/medium/dare/1.2/62",
@@ -1639,17 +770,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/medium/dare/1.2/100",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Telefonundaki en gereksiz ekran görüntüsünü göster.",
-  "reason": "truth_or_dare/medium/dare/1.2/9 ile yakın: ekran görüntüsü gösterme.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/medium/dare/1.2/9",
-  "related_text": "Telefonundaki en son ekran görüntüsünü göster (istemezsen pas).",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/medium/dare/1.2/151",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -1659,28 +779,6 @@
   "related_id": "truth_or_dare/medium/dare/1.2/7",
   "related_text": "Kendini 30 saniye boyunca acımasız bir jüri üyesi gibi eleştir.",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/191",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle 30 saniye boyunca hiç gülmeden göz teması kur.",
-  "reason": "truth_or_dare/soft/dare/1/208 ile aynı: gülmeden göz göze bakma.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/soft/dare/1/208",
-  "related_text": "@Seçilen kişiyle gülmeden 20 saniye göz göze bak.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/192",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle bilek güreşi yap; kaybeden kazanana övgü konuşması yapsın.",
-  "reason": "truth_or_dare/medium/dare/1.2/30 ile aynı: bilek güreşi.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/dare/1.2/30",
-  "related_text": "@Seçilen kişiyle bilek güreşi yap.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "truth_or_dare/medium/dare/1.2/212",
@@ -1694,17 +792,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/medium/dare/1.2/216",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiye bir şarkıyla serenat yap, o da pencereden bakar gibi dinlesin.",
-  "reason": "truth_or_dare/medium/dare/1.2/27 ile aynı: serenat yapma.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/dare/1.2/27",
-  "related_text": "@Seçilen kişiye serenat yap.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/medium/dare/1.2/456",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -1716,17 +803,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/bold/truth/1.6/27",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "En kıskanç anında ne yaptın?",
-  "reason": "truth_or_dare/bold/truth/1.6/5 ile yakın: en kıskanç davranış.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/bold/truth/1.6/5",
-  "related_text": "İlişkide yaptığın en kıskanç hareket neydi?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/bold/truth/1.6/28",
   "game": "Doğruluk mu Cesaret mi",
   "status": "needs_human_review",
@@ -1736,94 +812,6 @@
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
  },
  {
-  "id": "truth_or_dare/bold/truth/1.6/31",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Hiç bir arkadaşının sırrını başkasına anlattın mı?",
-  "reason": "truth_or_dare/medium/truth/1.2/86 ile aynı: arkadaş sırrını başkasına anlatma.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/truth/1.2/86",
-  "related_text": "Sana söylenen bir sırrı en az bir kişiye anlattın mı?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/truth/1.6/34",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "En son kimi gizlice sosyal medyada araştırdın?",
-  "reason": "truth_or_dare/medium/truth/1.2/8 ile aynı: birinin profilini gizlice inceleme.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/medium/truth/1.2/8",
-  "related_text": "En son kimin profilini gizlice inceledin?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/truth/1.6/38",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Birini kıskandırmak için yaptığın en ileri şey ne?",
-  "reason": "truth_or_dare/bold/truth/1.6/7 ile yakın: birini bilerek kıskandırma.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/bold/truth/1.6/7",
-  "related_text": "Hiç birini bilerek kıskandırdın mı? Nasıl?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/truth/1.6/65",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "En kötü ilk buluşman nasıl bitti?",
-  "reason": "truth_or_dare/bold/truth/1.6/8 ile yakın: en kötü buluşma.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/bold/truth/1.6/8",
-  "related_text": "En kötü buluşmanı anlat.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/truth/1.6/67",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Mesajlara cevap vermeyi kesip kaybolduğun biri oldu mu, neden?",
-  "reason": "truth_or_dare/bold/truth/1.6/32 ile aynı: cevap vermeyi kesip kaybolma.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/bold/truth/1.6/32",
-  "related_text": "Karşındakine haber vermeden ortadan kaybolduğun oldu mu, neden?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/truth/1.6/70",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Kıskançlıktan yaptığın en saçma şey neydi?",
-  "reason": "truth_or_dare/bold/truth/1.6/5 ile yakın: kıskançlıktan yapılan davranış.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/bold/truth/1.6/5",
-  "related_text": "İlişkide yaptığın en kıskanç hareket neydi?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/truth/1.6/74",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Bir ilişkiyi yalnız kalmamak için sürdürdün mü?",
-  "reason": "truth_or_dare/bold/truth/1.6/36 ile aynı: yalnız kalmamak için ilişkide kalma.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/bold/truth/1.6/36",
-  "related_text": "Hiç sırf yalnız kalmamak için biriyle birlikte oldun mu?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/truth/1.6/145",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Flörtte en feci reddedilişin nasıldı?",
-  "reason": "truth_or_dare/bold/truth/1.6/20 ile aynı: en kötü reddedilme.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/bold/truth/1.6/20",
-  "related_text": "Reddedildiğin en kötü anı anlat.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/bold/truth/1.6/230",
   "game": "Doğruluk mu Cesaret mi",
   "status": "needs_human_review",
@@ -1831,116 +819,6 @@
   "reason": "Irk ve memleket önyargısını itiraf ettiriyor; grupta gerçek kırgınlık yaratabilir.",
   "confidence": 0.5,
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/11",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Telefonunun klavyesine \"ben\" yazıp çıkan önerilerle cümle kur ve oku.",
-  "reason": "truth_or_dare/medium/dare/1.2/85 ile yakın: klavye önerileriyle cümle kurma. \"Zor\" için de hafif.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/medium/dare/1.2/85",
-  "related_text": "\"Bence ben\" yazıp klavye önerileriyle devam ettirdiğin cümleyi oku.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/18",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Hayali eski sevgiline 30 saniyelik bir veda konuşması yap.",
-  "reason": "truth_or_dare/medium/dare/1.2/169 ile aynı: hayalî eski sevgiliye veda.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/dare/1.2/169",
-  "related_text": "Bir sandalyeye oturmuş hayalî eski sevgiline 20 saniyelik komik bir veda konuşması yap.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/35",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "En kötü flört cümleni ciddiyetle söyle.",
-  "reason": "truth_or_dare/medium/dare/1.2/173 ile aynı: en kötü flört cümlesi.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/dare/1.2/173",
-  "related_text": "Gruba bildiğin en kötü tavlama cümlesini en ciddi hâlinle söyle.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/51",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Arama geçmişindeki son beş aramayı gruba göster ve açıkla (istemezsen pas).",
-  "reason": "truth_or_dare/bold/dare/1.6/16 ile aynı: arama geçmişini gösterme.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/bold/dare/1.6/16",
-  "related_text": "Arama geçmişindeki son üç şeyi oku (istemezsen pas).",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/53",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Tarayıcındaki son üç aramayı yüksek sesle oku (istemezsen pas).",
-  "reason": "truth_or_dare/bold/dare/1.6/16 ile aynı: son üç aramayı okuma.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/bold/dare/1.6/16",
-  "related_text": "Arama geçmişindeki son üç şeyi oku (istemezsen pas).",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/118",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle ilk buluşma sahnesi oynayın; grup araya sorun soksun.",
-  "reason": "truth_or_dare/bold/dare/1.6/21 ile aynı: ilk buluşma sahnesi.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/bold/dare/1.6/21",
-  "related_text": "@Seçilen kişiyle ilk buluşma sahnesi canlandır.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/121",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle birbirinizde en çekici bulduğunuz bir özelliği açıkça söyleyin.",
-  "reason": "truth_or_dare/bold/dare/1.6/23 ile yakın: çekici bulunan özellik.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/bold/dare/1.6/23",
-  "related_text": "@Seçilen kişiye onda çekici bulduğun bir özelliği söyle.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/128",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle evlilik teklifi sahnesi oynayın: sen diz çök, o cevabını uzatsın.",
-  "reason": "truth_or_dare/medium/dare/1.2/31 ile yakın: evlilik teklifi sahnesi.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/dare/1.2/31",
-  "related_text": "@Seçilen kişiye evlilik teklifi provası yap.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/133",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiye gözlerinin içine bakarak 20 saniyelik serenat yap.",
-  "reason": "truth_or_dare/medium/dare/1.2/27 ile yakın: seçilen kişiye serenat.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/medium/dare/1.2/27",
-  "related_text": "@Seçilen kişiye serenat yap.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/169",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Ailenin anlattığı en utandırıcı hikâyeni ayağa kalkıp canlandır.",
-  "reason": "truth_or_dare/medium/dare/1.2/261 ile yakın: utandırıcı küçüklük hikâyesini canlandırma.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/medium/dare/1.2/261",
-  "related_text": "En utandırıcı küçüklük hikâyeni canlandırarak anlat.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "truth_or_dare/bold/dare/1.6/229",
@@ -1954,50 +832,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/bold/dare/1.6/340",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Gruptan bir jüri kur; neden bekâr ya da neden hâlâ ilişkide olduğunu savun.",
-  "reason": "truth_or_dare/bold/dare/1.6/37 ile aynı: neden bekâr/ilişkide olduğunu savunma.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/bold/dare/1.6/37",
-  "related_text": "30 saniye boyunca neden bekâr ya da neden ilişkide olduğunu savun.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/344",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Aynada kendine yaptığın konuşmayı olduğu gibi canlandır.",
-  "reason": "truth_or_dare/medium/dare/1.2/235 ile aynı: ayna karşısındaki konuşmayı sahneleme.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/medium/dare/1.2/235",
-  "related_text": "Banyo aynasının karşısında yaptığın konuşmalardan birini gruba sahnele.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/347",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Kimse görmüyorken söylediğin şarkıyı kimse görmüyormuş gibi söyle.",
-  "reason": "truth_or_dare/medium/dare/1.2/270 ile aynı: yalnızken söylenen şarkı.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/medium/dare/1.2/270",
-  "related_text": "Evde yalnızken söylediğin şarkıyı yalnızkenki performansınla söyle.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/370",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiye bir pencere altındaymış gibi mandolin çalıp serenat yap.",
-  "reason": "truth_or_dare/bold/dare/1.6/133 ile yakın: seçilen kişiye serenat.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/bold/dare/1.6/133",
-  "related_text": "@Seçilen kişiye gözlerinin içine bakarak 20 saniyelik serenat yap.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/bold/dare/1.6/373",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2007,17 +841,6 @@
   "related_id": "truth_or_dare/bold/dare/1.6/43",
   "related_text": "@Seçilen kişiyle kıskanç sevgili sahnesi oyna.",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/469",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "30 saniye boyunca bir sandalyeye neden hâlâ bekâr ya da neden hâlâ âşık olduğunu anlat.",
-  "reason": "truth_or_dare/bold/dare/1.6/37 ile yakın: neden bekâr olduğunu anlatma.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/bold/dare/1.6/37",
-  "related_text": "30 saniye boyunca neden bekâr ya da neden ilişkide olduğunu savun.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "truth_or_dare/extreme/truth/2/2",
@@ -2031,28 +854,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/extreme/truth/2/55",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Yarıda bırakmak zorunda kaldığın en komik an neydi?",
-  "reason": "truth_or_dare/extreme/truth/2/40 ile aynı: yarıda kalan yakınlaşma.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/extreme/truth/2/40",
-  "related_text": "Sevişmeyi yarıda kestiren en saçma olay neydi?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/truth/2/61",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Gülme krizi yüzünden yarım kalan bir gecen var mı?",
-  "reason": "truth_or_dare/extreme/truth/2/35 ile yakın: yatakta gülme krizi.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/extreme/truth/2/35",
-  "related_text": "Yatakta hiç kahkahaya boğulduğun oldu mu, neden?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/extreme/truth/2/82",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2064,28 +865,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/extreme/truth/2/83",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Yatakta duyduğun en komik cümle neydi?",
-  "reason": "truth_or_dare/extreme/truth/2/16 ile yakın: yatakta duyulan tuhaf/komik söz.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/extreme/truth/2/16",
-  "related_text": "Yatakta söylenen en tuhaf şey neydi?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/truth/2/90",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Denemek isteyip partnerine asla söyleyemediğin şey ne?",
-  "reason": "truth_or_dare/extreme/truth/2/6 ile aynı: denemek isteyip söyleyememe.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/extreme/truth/2/6",
-  "related_text": "Yatakta denemek isteyip söyleyemediğin bir şey var mı?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/extreme/truth/2/93",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2095,17 +874,6 @@
   "related_id": "truth_or_dare/extreme/truth/2/45",
   "related_text": "En uzun süredir sakladığın arzu ne türden?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "truth_or_dare/extreme/truth/2/120",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Aynı arkadaş grubunda kaç kişiyle bir şeyler yaşadın? (sayı yeter, istemezsen pas)",
-  "reason": "truth_or_dare/extreme/truth/2/47 ile yakın: aynı arkadaş grubunda birden fazla kişi.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/extreme/truth/2/47",
-  "related_text": "Aynı arkadaş grubundan iki kişiyle bir şeyler yaşadın mı? (isim verme)",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "truth_or_dare/extreme/truth/2/164",
@@ -2137,17 +905,6 @@
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
  },
  {
-  "id": "truth_or_dare/extreme/dare/2/33",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Dudak ısırma, saç savurma ve bakış: 15 saniyelik baştan çıkarma gösterisi yap.",
-  "reason": "truth_or_dare/bold/dare/1.6/95 ile yakın: dudak ısırma, saç savurma, bakış.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/bold/dare/1.6/95",
-  "related_text": "Dudak ısırma, göz süzme ve saç atma üçlüsünü art arda yap.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/extreme/dare/2/44",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2157,28 +914,6 @@
   "related_id": "truth_or_dare/bold/dare/1.6/113",
   "related_text": "@Seçilen kişiyle burunlarınız neredeyse değecek kadar yaklaşıp 20 saniye gülmeden durun (o da isterse).",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/76",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Bir sandalyeyle 30 saniyelik ateşli bir kucak dansı yap (kıyafetlerin üstünde).",
-  "reason": "truth_or_dare/extreme/dare/2/11 ile yakın: sandalyeyle iddialı dans.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/extreme/dare/2/11",
-  "related_text": "Sandalyeyle 20 saniyelik iddialı bir dans yap (istemezsen pas).",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/96",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Telefonundaki flört yazışmalarından en ateşli tek cümleyi isim vermeden oku (istemezsen pas).",
-  "reason": "truth_or_dare/bold/dare/1.6/59 ile aynı: flört yazışmasından tek cümle okuma.",
-  "confidence": 0.85,
-  "related_id": "truth_or_dare/bold/dare/1.6/59",
-  "related_text": "Flört ettiğin biriyle yazışmandan tek bir cümleyi isim vermeden oku (istemezsen pas).",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "truth_or_dare/extreme/dare/2/108",
@@ -2192,28 +927,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/extreme/dare/2/147",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "En iyi öpücük tekniğini elinin üstünde göstererek anlat.",
-  "reason": "truth_or_dare/extreme/dare/2/5 ile yakın: öpüşme tekniğini gösterme.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/extreme/dare/2/5",
-  "related_text": "Öpüşme tekniğini bir yastık üzerinde göstererek anlat (istemezsen pas).",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/200",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiye istediği bir şarkıda ona özel, dokunmasız ateşli bir dans yap (o isterse).",
-  "reason": "truth_or_dare/bold/dare/1.6/150 ile aynı: seçilen kişiye dokunmadan özel dans.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/bold/dare/1.6/150",
-  "related_text": "@Seçilen kişinin seçtiği bir şarkıda ona özel dans gösterisi yap (dokunmadan).",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "truth_or_dare/extreme/dare/2/204",
   "game": "Doğruluk mu Cesaret mi",
   "status": "needs_human_review",
@@ -2221,61 +934,6 @@
   "reason": "Oyunda olmayan birine cinsel içerik anlattırıyor; karşı tarafın rızası baştan alınmıyor.",
   "confidence": 0.45,
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/227",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Üstündeki fazladan bir aksesuarı ya da ceketi striptiz müziğiyle çıkar; başka hiçbir şey çıkarma.",
-  "reason": "truth_or_dare/extreme/dare/2/29 ile aynı: ceket/aksesuarı müzikle çıkarma.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/extreme/dare/2/29",
-  "related_text": "Üzerindeki bir ceket ya da aksesuarı ağır çekimde, müzik eşliğinde çıkar; başka bir şey çıkarma (istemezsen pas).",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/315",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Bir sonraki turuna kadar herkesle fısıltıyla ve baştan çıkarıcı bir tonla konuş.",
-  "reason": "truth_or_dare/bold/dare/1.6/310 ile aynı: bir tur flörtöz/baştan çıkarıcı ses tonu.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/bold/dare/1.6/310",
-  "related_text": "Bir sonraki turuna kadar herkesle yalnızca flörtöz bir ses tonuyla konuş.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/351",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Bir arkadaşına \"Sence en çekici hâlim hangisi?\" diye sor ve cevabı oku.",
-  "reason": "truth_or_dare/bold/dare/1.6/72 ile yakın: arkadaşa ne kadar çekici olduğunu sorma.",
-  "confidence": 0.75,
-  "related_id": "truth_or_dare/bold/dare/1.6/72",
-  "related_text": "Bir arkadaşına \"Sence ben çekici miyim?\" diye sor ve cevabı gruba oku.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/430",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "En sevdiğin filmin öpüşme sahnesini iki rolü de oynayarak anlat.",
-  "reason": "truth_or_dare/bold/dare/1.6/411 ile aynı: film sahnesini iki rolü oynayarak canlandırma.",
-  "confidence": 0.7,
-  "related_id": "truth_or_dare/bold/dare/1.6/411",
-  "related_text": "En sevdiğin romantik film sahnesini iki rolü de oynayarak canlandır.",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/462",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Gruptaki herkese havadan farklı tarzda bir öpücük gönder.",
-  "reason": "truth_or_dare/medium/dare/1.2/486 ile aynı: herkese havadan öpücük. \"Ekstrem\" için de hafif.",
-  "confidence": 0.8,
-  "related_id": "truth_or_dare/medium/dare/1.2/486",
-  "related_text": "Havaya öpücük yollayarak gruptaki herkesi selamla.",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "truth_or_dare/extreme/dare/2/477",
@@ -2318,17 +976,6 @@
   "related_id": "taboo/medium/62",
   "related_text": "Abonelik|aylık|iptal|üyelik|ödeme|platform",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/medium/252",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Dedikoducu|laf|arkasından|sır|anlatmak|duymak",
-  "reason": "taboo/medium/6 ile yakın hedef: Dedikoducu / Dedikodu.",
-  "confidence": 0.75,
-  "related_id": "taboo/medium/6",
-  "related_text": "Dedikodu|arkadaş|konuşmak|arkasından|sır|duymak",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/medium/282",
@@ -2419,17 +1066,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/bold/60",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Aldatılmak|sadakat|başkası|yalan|öğrenmek|ihanet",
-  "reason": "taboo/bold/7 (Aldatmak) ile neredeyse aynı hedef; yalan, sadakat, başkası ortak.",
-  "confidence": 0.8,
-  "related_id": "taboo/bold/7",
-  "related_text": "Aldatmak|sevgili|başkası|yalan|sadakat|ilişki",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/bold/108",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2441,39 +1077,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/bold/125",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Utanç|yüz|kızarmak|rezil|yerin dibi|mahcup",
-  "reason": "taboo/bold/11 (Utanmak) ile neredeyse aynı hedef; kızarmak, yüz, rezil, mahcup ortak.",
-  "confidence": 0.85,
-  "related_id": "taboo/bold/11",
-  "related_text": "Utanmak|kızarmak|yüz|rezil|mahcup|çekinmek",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/bold/146",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Dolandırıcılık|kandırmak|para|telefon|sahte|tuzak",
-  "reason": "taboo/bold/30 (Dolandırıcı) ile neredeyse aynı hedef; para, kandırmak, telefon, sahte ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/bold/30",
-  "related_text": "Dolandırıcı|para|kandırmak|telefon|sahte|polis",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/bold/178",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Yalan söylemek|doğru|değil|uydurmak|burun|kandırmak",
-  "reason": "taboo/bold/10 (Yalan) ile neredeyse aynı kart; doğru, uydurmak/söylemek, burun ortak.",
-  "confidence": 0.8,
-  "related_id": "taboo/bold/10",
-  "related_text": "Yalan|doğru|söylemek|inanmak|burun|gizlemek",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/bold/206",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2483,17 +1086,6 @@
   "related_id": "taboo/bold/205",
   "related_text": "Eski sevgiliye mesaj|gece|yazmak|pişman|özledim|silmek",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/bold/211",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Okundu atmak|cevap|vermemek|mavi|görmek|beklemek",
-  "reason": "taboo/bold/4 (Görüldü) ile aynı kavram; cevap, mavi, mesaj görme ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/bold/4",
-  "related_text": "Görüldü|mesaj|cevap|mavi tik|okumak|yazmak",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/bold/220",
@@ -2551,17 +1143,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/extreme/42",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Flörtleşmek|etkilemek|göz|mesaj|hoşlanmak|cilve",
-  "reason": "taboo/bold/3 (Flört) ile neredeyse aynı hedef; etkilemek, mesaj ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/bold/3",
-  "related_text": "Flört|sevgili|konuşmak|etkilemek|mesaj|randevu",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/47",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2606,17 +1187,6 @@
   "suggestion": "Karşılaştığı kayıt bu turda değişti; tekrar sürüyor mu bakılmalı."
  },
  {
-  "id": "taboo/extreme/90",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Yetişkin filmi|porno|izlemek|gizli|internet|18",
-  "reason": "taboo/extreme/21 (Erotik film) ile neredeyse aynı hedef; porno, izlemek, gizli ortak.",
-  "confidence": 0.8,
-  "related_id": "taboo/extreme/21",
-  "related_text": "Erotik film|porno|yetişkin|izlemek|sahne|gizli",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/92",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2628,17 +1198,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/extreme/93",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Azdırıcı mesaj|gece|yazmak|cinsel|sevgili|ima",
-  "reason": "taboo/extreme/92 (Sexting) ile aynı kavram; gece, cinsel ortak.",
-  "confidence": 0.7,
-  "related_id": "taboo/extreme/92",
-  "related_text": "Sexting|mesaj|cinsel|telefon|fotoğraf|gece",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/94",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2648,39 +1207,6 @@
   "related_id": "taboo/extreme/3",
   "related_text": "Tek gecelik|ilişki|macera|sabah|tanımak|bir kere",
   "suggestion": "Karşılaştığı kayıt bu turda değişti; tekrar sürüyor mu bakılmalı."
- },
- {
-  "id": "taboo/extreme/103",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "İlk gece|heyecan|düğün|birlikte|yatak|acemi",
-  "reason": "taboo/extreme/102 (Gerdek) ile aynı kavram; düğün, yatak ortak.",
-  "confidence": 0.7,
-  "related_id": "taboo/extreme/102",
-  "related_text": "Gerdek|düğün gecesi|ilk|yatak|damat|duvak",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/extreme/112",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Aşk ısırığı|boyun|iz|morluk|kapatmak|diş",
-  "reason": "taboo/extreme/17 (Morluk izi) ile neredeyse aynı kart; boyun ve gizleme ortak.",
-  "confidence": 0.8,
-  "related_id": "taboo/extreme/17",
-  "related_text": "Morluk izi|boyun|emmek|saklamak|fular|öpmek",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/extreme/113",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Hickey|boyun|morluk|emmek|iz|fondöten",
-  "reason": "taboo/extreme/112 (Aşk ısırığı) ile aynı şeyin İngilizcesi; boyun, iz, morluk ortak.",
-  "confidence": 0.85,
-  "related_id": "taboo/extreme/112",
-  "related_text": "Aşk ısırığı|boyun|iz|morluk|kapatmak|diş",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/extreme/124",
@@ -2712,28 +1238,6 @@
   "related_id": "taboo/extreme/141",
   "related_text": "Kırmızı ışık|loş|ortam|oda|lamba|romantik",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/extreme/147",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Duşta ikili|su|sabun|sırt|kaygan|birlikte",
-  "reason": "taboo/extreme/20 (Duşta sevişmek) ile aynı kavram; su, kaygan, birlikte ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/extreme/20",
-  "related_text": "Duşta sevişmek|su|banyo|yatak|kaygan|birlikte",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/extreme/163",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Sınır koymak|hayır|yatak|istememek|konuşmak|rıza",
-  "reason": "taboo/bold/303 (Sınır çizmek) ile neredeyse aynı hedef.",
-  "confidence": 0.7,
-  "related_id": "taboo/bold/303",
-  "related_text": "Sınır çizmek|hayır|mesafe|saygı|net|izin",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/extreme/190",
@@ -2778,17 +1282,6 @@
   "suggestion": "Karşılaştığı kayıt bu turda değişti; tekrar sürüyor mu bakılmalı."
  },
  {
-  "id": "taboo/extreme/223",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Tanga|ip|mayo|arkası|ince|plaj",
-  "reason": "taboo/extreme/78 (String) ile aynı kavram; ip, ince, arka ortak.",
-  "confidence": 0.7,
-  "related_id": "taboo/extreme/78",
-  "related_text": "String|iç çamaşırı|ip|ince|arkadan|tanga",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/228",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2798,17 +1291,6 @@
   "related_id": "taboo/extreme/22",
   "related_text": "Rol yapma|hemşire|kostüm|fantezi|oyun|karakter",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/extreme/240",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Soyunmalı poker|kâğıt|kaybeden|çıkarmak|oyun|giysi",
-  "reason": "taboo/extreme/35 (Soyunma oyunu) ile aynı kavram; kart/kâğıt, kaybetmek, çıkarmak ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/extreme/35",
-  "related_text": "Soyunma oyunu|kart|kıyafet|çıkarmak|kaybetmek|iskambil",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/extreme/246",
@@ -2842,28 +1324,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/extreme/279",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Açık saçık fıkra|Temel|belden aşağı|gülmek|ayıp|anlatmak",
-  "reason": "taboo/extreme/278 (Belden aşağı espri) ile aynı kavram; ikisi birbirinin yasaklısı.",
-  "confidence": 0.75,
-  "related_id": "taboo/extreme/278",
-  "related_text": "Belden aşağı espri|açık saçık|küfür|komik|ayıp|fıkra",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/extreme/282",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Dün geceyi anlatmak|arkadaş|detay|kahvaltı|sır|övünmek",
-  "reason": "taboo/extreme/281 (Detay istemek) ile yakın; arkadaş, detay, dün gece ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/extreme/281",
-  "related_text": "Detay istemek|arkadaş|dün gece|anlat|merak|kız kıza",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/298",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2873,17 +1333,6 @@
   "related_id": "taboo/extreme/297",
   "related_text": "Kalça dansı|sallamak|göbek|kıvırmak|oryantal|ritim",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/extreme/300",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Lap dance ikramı|sürpriz|bekârlık|sandalye|dansçı|kucak",
-  "reason": "taboo/extreme/77 (Lap dance) ile neredeyse aynı hedef; sandalye, kucak ortak.",
-  "confidence": 0.8,
-  "related_id": "taboo/extreme/77",
-  "related_text": "Lap dance|kucak|dans|sandalye|kulüp|sürtünmek",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/extreme/312",
@@ -2897,17 +1346,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/extreme/324",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Azgınlık|istek|cinsel|bahar|hormon|dayanamamak",
-  "reason": "taboo/extreme/11 (Azgın) ile neredeyse aynı hedef; istek, cinsel ortak.",
-  "confidence": 0.85,
-  "related_id": "taboo/extreme/11",
-  "related_text": "Azgın|istekli|arzu|heyecanlı|cinsel|ateşli",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/332",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2919,17 +1357,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/extreme/361",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Alexa anlamadım|sesli asistan|gece|bölmek|hoparlör|konuşmak",
-  "reason": "taboo/extreme/360 (Sesli asistanın duyması) ile aynı durum. \"Alexa anlamadım\" hedef olarak da doğal değil.",
-  "confidence": 0.7,
-  "related_id": "taboo/extreme/360",
-  "related_text": "Sesli asistanın duyması|yanlış|cevap|yatak|komut|bölünmek",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/364",
   "game": "Tabu",
   "status": "needs_human_review",
@@ -2937,17 +1364,6 @@
   "reason": "Cinsel içerikli kartta yasaklı kelime olarak \"ergen\" geçiyor; reşit olmayan çağrışımı çıkarılmalı.",
   "confidence": 0.55,
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
- },
- {
-  "id": "taboo/extreme/387",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "İki kişilik duş|su|sıra|soğuk|sabun|birlikte",
-  "reason": "taboo/extreme/147 (Duşta ikili) ile aynı kavram; su, sabun, birlikte ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/extreme/147",
-  "related_text": "Duşta ikili|su|sabun|sırt|kaygan|birlikte",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/extreme/408",
@@ -2959,17 +1375,6 @@
   "related_id": "taboo/extreme/192",
   "related_text": "Kramp|bacak|ağrı|aniden|kas|tutulmak",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/extreme/410",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Tırnak geçirmek|sırt|çizmek|tutku|iz|kedi",
-  "reason": "taboo/extreme/336 (Tırnak izi) ile neredeyse aynı kart; sırt, çizik, tutku, kedi ortak.",
-  "confidence": 0.85,
-  "related_id": "taboo/extreme/336",
-  "related_text": "Tırnak izi|sırt|çizik|tutku|kedi|kanıt",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/extreme/435",
@@ -2992,17 +1397,6 @@
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
  },
  {
-  "id": "taboo/extreme/442",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Yanında diş fırçası|kalmak|niyet|çanta|sevgili|sabah",
-  "reason": "taboo/extreme/441 (Hazırlıklı gelmek) ile aynı durum; diş fırçası, çanta, kalmak ortak.",
-  "confidence": 0.8,
-  "related_id": "taboo/extreme/441",
-  "related_text": "Hazırlıklı gelmek|çanta|diş fırçası|iç çamaşırı|kalmak|plan",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "taboo/extreme/453",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -3012,17 +1406,6 @@
   "related_id": "taboo/extreme/452",
   "related_text": "Misafirlikte yakınlaşmak|sessiz|başkasının evi|duyulmak|çekyat|risk",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/extreme/455",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Sabah imalı gülüş|arkadaş|duymak|gece|kahvaltı|utanmak",
-  "reason": "taboo/extreme/454 (Kamp arkadaşının duyması) ile yakın; duymak, gece, imalı gülüş ortak.",
-  "confidence": 0.75,
-  "related_id": "taboo/extreme/454",
-  "related_text": "Kamp arkadaşının duyması|çadır|gece|sabah|imalı|gülmek",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "taboo/extreme/460",
@@ -3136,17 +1519,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "wave/medium/37",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Evde sürekli kaybolan şey",
-  "reason": "wave/medium/14 ile aynı konu: kaybolan eşya.",
-  "confidence": 0.8,
-  "related_id": "wave/medium/14",
-  "related_text": "Kaybolan bir eşya",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "wave/medium/86",
   "game": "Aynı Dalga",
   "status": "suspect_duplicate",
@@ -3167,28 +1539,6 @@
   "related_id": "wave/bold/14",
   "related_text": "İnsanı anında itici yapan şey",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "wave/bold/37",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Aldatılma şüphesinin işareti",
-  "reason": "wave/bold/15 ile aynı konu: aldatılma işareti.",
-  "confidence": 0.85,
-  "related_id": "wave/bold/15",
-  "related_text": "Aldatıldığını anlatan işaret",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "wave/bold/44",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Barışma yöntemi",
-  "reason": "wave/bold/20 ile aynı konu: barışma yöntemi.",
-  "confidence": 0.85,
-  "related_id": "wave/bold/20",
-  "related_text": "Barışmak için yapılan şey",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "wave/bold/55",
@@ -3224,17 +1574,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "wave/extreme/33",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Yakınlaşmayı başlatan hareket",
-  "reason": "wave/extreme/21 ile aynı konu: ilk hamleyi başlatan hareket.",
-  "confidence": 0.7,
-  "related_id": "wave/extreme/21",
-  "related_text": "İlk hamleyi anlatan hareket",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "wave/extreme/37",
   "game": "Aynı Dalga",
   "status": "suspect_duplicate",
@@ -3257,17 +1596,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "wave/extreme/63",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Partnerde en çekici vücut bölgesi",
-  "reason": "wave/extreme/15 ile aynı konu: en çekici vücut bölgesi.",
-  "confidence": 0.8,
-  "related_id": "wave/extreme/15",
-  "related_text": "Çekici bulunan vücut bölümü",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "wave/extreme/68",
   "game": "Aynı Dalga",
   "status": "suspect_duplicate",
@@ -3277,17 +1605,6 @@
   "related_id": "wave/extreme/25",
   "related_text": "Gizli çekmecede duran şey",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "wave/extreme/93",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Ayartma için giyilen kıyafet",
-  "reason": "wave/extreme/4 ile aynı konu: baştan çıkarıcı kıyafet.",
-  "confidence": 0.85,
-  "related_id": "wave/extreme/4",
-  "related_text": "Baştan çıkarıcı bir kıyafet",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "who_wrote/soft/59",
@@ -3301,17 +1618,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "who_wrote/soft/69",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Telefonsuz bir günde ne yapardın?",
-  "reason": "who_wrote/soft/15 ile neredeyse aynı: telefonsuz ne yaparsın.",
-  "confidence": 0.8,
-  "related_id": "who_wrote/soft/15",
-  "related_text": "Telefonsuz kalsan ilk bir saatte ne yaparsın?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "who_wrote/soft/75",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -3321,39 +1627,6 @@
   "related_id": "who_wrote/soft/46",
   "related_text": "Hangi mevsim olurdun, neden?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "who_wrote/soft/78",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Kendi adını sen koysan ne koyardın?",
-  "reason": "who_wrote/soft/24 ile neredeyse aynı: kendine isim seçmek.",
-  "confidence": 0.85,
-  "related_id": "who_wrote/soft/24",
-  "related_text": "Kendine yeni bir isim seçsen ne olurdu?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/soft/95",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "En sevdiğin atıştırmalık kombinasyonu ne?",
-  "reason": "who_wrote/soft/33 ile yakın: en sevdiğin atıştırmalık.",
-  "confidence": 0.7,
-  "related_id": "who_wrote/soft/33",
-  "related_text": "En sevdiğin atıştırmalık ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/soft/100",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Bir şeyi icat edecek olsan ne olurdu?",
-  "reason": "who_wrote/soft/42 ile neredeyse aynı: bir icat yapsan.",
-  "confidence": 0.85,
-  "related_id": "who_wrote/soft/42",
-  "related_text": "Bir icat yapsan neyi çözerdi?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "who_wrote/soft/106",
@@ -3367,28 +1640,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "who_wrote/soft/110",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Bir şehre taşınacak olsan neresi?",
-  "reason": "who_wrote/soft/20 ile neredeyse aynı: nereye taşınırdın.",
-  "confidence": 0.8,
-  "related_id": "who_wrote/soft/20",
-  "related_text": "Bir ülkeye yarın taşınsan neresi olurdu?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/medium/64",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "En son ne zaman birinin doğum gününü unuttun?",
-  "reason": "who_wrote/medium/39 ile neredeyse aynı: unuttuğun doğum günü.",
-  "confidence": 0.88,
-  "related_id": "who_wrote/medium/39",
-  "related_text": "En son kimin doğum gününü unuttun ve nasıl toparladın?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "who_wrote/medium/65",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -3400,17 +1651,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "who_wrote/medium/68",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Sosyal medyada gizlice kimi ya da neyi takip ediyorsun?",
-  "reason": "who_wrote/medium/30 ile neredeyse aynı: gizlice kimi takip ediyorsun.",
-  "confidence": 0.7,
-  "related_id": "who_wrote/medium/30",
-  "related_text": "Sosyal medyada en çok kimleri gizlice takip edersin (ünlü türü söyle)?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "who_wrote/medium/69",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -3420,17 +1660,6 @@
   "related_id": "who_wrote/medium/28",
   "related_text": "En çok ertelediğin iş ne?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "who_wrote/medium/83",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Sahip olup hiç kullanmadığın en pahalı şey ne?",
-  "reason": "who_wrote/medium/35 ile neredeyse aynı: alıp kullanmadığın şey.",
-  "confidence": 0.8,
-  "related_id": "who_wrote/medium/35",
-  "related_text": "Satın alıp bir kez bile kullanmadığın şey ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "who_wrote/medium/84",
@@ -3488,28 +1717,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "who_wrote/medium/99",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Hiç bitirmediğin halde bitirdim dediğin kitap ya da dizi ne?",
-  "reason": "who_wrote/medium/34 ile neredeyse aynı: okumadığın halde okudum dediğin.",
-  "confidence": 0.7,
-  "related_id": "who_wrote/medium/34",
-  "related_text": "Hiç okumadığın halde okudum dediğin şey ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/medium/109",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Bir günlüğüne kurallar kalksa ilk ne yapardın?",
-  "reason": "who_wrote/medium/36 ile neredeyse aynı: kurallar kalksa ne yapardın.",
-  "confidence": 0.85,
-  "related_id": "who_wrote/medium/36",
-  "related_text": "Bir günlüğüne kurallar kalksa yapacağın küçük suç ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "who_wrote/medium/110",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -3543,28 +1750,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "who_wrote/bold/38",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Aşk hayatında en kırmızı bayrak huyun ne?",
-  "reason": "who_wrote/bold/21 ile yakın: ilişkide en kötü huyun.",
-  "confidence": 0.7,
-  "related_id": "who_wrote/bold/21",
-  "related_text": "İlişkide en kötü huyun ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/bold/59",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "En utandırıcı reddedilme anın neydi?",
-  "reason": "who_wrote/bold/15 ile neredeyse aynı: reddedildiğin an.",
-  "confidence": 0.85,
-  "related_id": "who_wrote/bold/15",
-  "related_text": "Reddedildiğin en komik an neydi?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "who_wrote/bold/61",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -3594,17 +1779,6 @@
   "reason": "Orada olmayan biri hakkında fikir yazdırıyor; o kişi için kırıcı bir ifşaya dönebilir.",
   "confidence": 0.6,
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
- },
- {
-  "id": "who_wrote/bold/86",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Seni biriyle soğutan tek hareket ne?",
-  "reason": "who_wrote/bold/6 ile yakın: seni anında soğutan şey. \"Seni biriyle soğutan\" da \"birinden soğutan\" olmalı.",
-  "confidence": 0.7,
-  "related_id": "who_wrote/bold/6",
-  "related_text": "İlk buluşmada seni anında soğutan şey ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
  },
  {
   "id": "who_wrote/extreme/60",
@@ -3651,39 +1825,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "who_wrote/extreme/73",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "En riskli anda kim kapıyı çaldı, anlat.",
-  "reason": "who_wrote/extreme/46 ile neredeyse aynı: kötü anda çalan kapı.",
-  "confidence": 0.75,
-  "related_id": "who_wrote/extreme/46",
-  "related_text": "En kötü anda gelen telefon ya da kapı zili hikâyen ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/extreme/78",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Işık açık mı kapalı mı, gerçek sebebi ne?",
-  "reason": "who_wrote/extreme/25 ile aynı soru: ışık açık mı kapalı mı.",
-  "confidence": 0.88,
-  "related_id": "who_wrote/extreme/25",
-  "related_text": "Karanlıkta mı aydınlıkta mı, neden?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/extreme/88",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Partnerine söyleyemediğin bir istek ne?",
-  "reason": "who_wrote/extreme/7 ile yakın: söyleyemediğin istek.",
-  "confidence": 0.7,
-  "related_id": "who_wrote/extreme/7",
-  "related_text": "Denemek isteyip söyleyemediğin fantezin ne?",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "who_wrote/extreme/124",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -3717,17 +1858,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "know/260",
-  "game": "Beni Tanıyor musun",
-  "status": "suspect_duplicate",
-  "text": "Yabancı biri yol sorunca?|Akıcı anlatır|El kolla anlatır|Götürür|Kaçar",
-  "reason": "know/33 ile neredeyse aynı: yol sorulunca ne yapar.",
-  "confidence": 0.8,
-  "related_id": "know/33",
-  "related_text": "Yol tarifi sorulunca ne yapar?|Güvenle yanlış tarif eder|Haritayı açar|“Buralı değilim” der|Götürüp bırakır",
-  "suggestion": "Birini sil ya da farklılaştır."
- },
- {
   "id": "know/262",
   "game": "Beni Tanıyor musun",
   "status": "suspect_duplicate",
@@ -3748,16 +1878,5 @@
   "related_id": "know/10",
   "related_text": "Buluşmaya ne zaman gelir?|Erkenden|Tam vaktinde|“Yoldayım” der, evdedir|Hiç gelmeyebilir",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "know/426",
-  "game": "Beni Tanıyor musun",
-  "status": "suspect_duplicate",
-  "text": "Ömür boyu tek mevsim?|Yaz|Kış|İlkbahar|Sonbahar",
-  "reason": "know/34 ile neredeyse aynı; dört seçenek de aynı (Yaz, Kış, İlkbahar, Sonbahar).",
-  "confidence": 0.85,
-  "related_id": "know/34",
-  "related_text": "Hangi mevsim insanı?|Yaz|Kış|İlkbahar|Sonbahar",
-  "suggestion": "Birini sil ya da farklılaştır."
  }
 ]
