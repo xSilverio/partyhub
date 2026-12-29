@@ -4,10 +4,12 @@ import type { PublicView } from '../engine/views';
 import { REACTIONS } from '../reactions';
 import { DIFFICULTY_NAMES, GAME_NAMES } from '../types';
 import { Avatar } from './avatar';
+import { useAutoScroll } from './auto-scroll';
 import { PixelIcon } from './scenes/PixelIcon';
 
 export function Board({ view }: { view: PublicView }) {
   const g = view.game;
+  const scroller = useAutoScroll<HTMLDivElement>();
   // Sayfa açılmadan önceki tepkiler gösterilmez.
   const seen = useRef(view.reactions.at(-1)?.n ?? 0);
   const points = (id: string) => g?.gained?.[id] ?? 0;
@@ -26,6 +28,7 @@ export function Board({ view }: { view: PublicView }) {
           <div class="muted">{g.progress.done}/{g.progress.total} cevapladı</div>
         </>
       )}
+      <div class={`board-rows ${rows.length > 13 ? 'two' : ''}`} ref={scroller}>
       {rows.map((p) => {
         const turn = g?.activeId === p.id;
         const done = waiting && g!.answered!.includes(p.id);
@@ -36,7 +39,7 @@ export function Board({ view }: { view: PublicView }) {
         return (
           <div key={p.id} class={`board-row ${turn ? 'turn' : ''} ${done ? 'done' : ''} ${dead ? 'dead' : ''} ${p.online ? '' : 'off'} ${score ? 'scored' : ''}`}>
             <span class="board-face">
-              {p.avatar ? <Avatar code={p.avatar} size={0.7} mood={done || (score > 0 && score === best) ? 'happy' : 'idle'} /> : p.online ? '🟢' : '⚪'}
+              {p.avatar ? <Avatar code={p.avatar} size={0.6} mood={done || (score > 0 && score === best) ? 'happy' : 'idle'} /> : p.online ? '🟢' : '⚪'}
             </span>
             <span class="board-name">{p.name}{p.id === view.gmId ? ' 👑' : ''}</span>
             {react && (
@@ -51,6 +54,7 @@ export function Board({ view }: { view: PublicView }) {
           </div>
         );
       })}
+      </div>
       {!rows.length && <div class="muted">Henüz kimse yok.</div>}
     </div>
   );

@@ -1,4 +1,5 @@
 // TV ana sahne içeriği.
+import { useEffect, useState } from 'preact/hooks';
 import type { PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
 import { Avatar } from './avatar';
@@ -14,11 +15,22 @@ export interface Join {
   local: boolean;
 }
 
+/** Oyun özetinin ekranda kaldığı süre. */
+export const SUMMARY_MS = 20000;
+
 /** `join` verilirse lobide karekod ortada büyük gösterilir. */
 export function Stage({ view, join }: { view: PublicView; join?: Join }) {
   const g = view.game;
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
 
+  const [expired, setExpired] = useState(0);
+  const seq = view.summary?.seq ?? 0;
+  useEffect(() => {
+    if (!seq) return;
+    const timer = setTimeout(() => setExpired(seq), SUMMARY_MS);
+    return () => clearTimeout(timer);
+  }, [seq]);
+  const summary = view.summary && view.summary.seq !== expired ? view.summary : null;
   if (view.final) return <FinalStage final={view.final} />;
   // Ice Breaker'da TV yalnızca kimlerin oynadığını gösterir.
   const ices = view.ices.filter((s) => !s.pending).map((s) => <div class="ice-pair" key={s.id}>🧊 {name(s.a)} & {name(s.b)}</div>);
@@ -38,10 +50,10 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
               {view.players.length ? `${view.players.filter((p) => p.avatar).length}/${view.players.length} oyuncu hazır. GM başlatınca başlıyoruz.` : 'İlk katılan GM olur.'}
             </p>
           </>
-        ) : view.summary ? (
+        ) : summary ? (
           <>
-            <h1>{GAME_NAMES[view.summary.game]} özeti</h1>
-            {view.summary.rows.map((r, i) => (
+            <h1>{GAME_NAMES[summary.game]} özeti</h1>
+            {summary.rows.map((r, i) => (
               <div class="summary-row" key={r.id}>
                 <span>{i + 1}. {r.name}</span><b>+{r.points}</b>
               </div>
@@ -60,13 +72,11 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
         )}
         {view.notice && <p class="card">{view.notice}</p>}
         <Penalties list={view.penalties} />
-        <DuelLines view={view} />
-        {ices.length > 0 && (
-          <div class="ice-pairs">
-            <p class="muted">Ice Breaker oynayanlar</p>
-            {ices}
-          </div>
-        )}
+        {(ices.length > 0 || view.duels.some((d) => d.status === 'picking')) && <p class="muted active-games">Süren oyunlar</p>}
+        <div class="active-games">
+          <DuelLines view={view} />
+          {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
+        </div>
         </div>
       </div>
     );

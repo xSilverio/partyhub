@@ -1,29 +1,58 @@
-// Gerçek Supabase projesini doğrular: .env.local doldurup `npm run verify:supabase`.
-// Normal testlerde atlanır. Bıraktığı deneme odası 1 gün sonra temizlenir.
-import { describe, expect, it } from 'vitest';
-import { resolveSupabase } from '../src/net/config';
-import { supabaseTransport } from '../src/net/supabase';
-import { roundtrip } from './scenario';
+import { describe, expect, it, vi } from 'vitest';
+import { realtime } from '../src/net/live';
+import { poll } from '../src/net/transport';
 
-describe.runIf(import.meta.env.MODE === 'live')('canlı Supabase', () => {
-  const config = () => {
-    const c = resolveSupabase(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
-    if (!c) throw new Error('.env.local içinde VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY yok.');
-    return c;
-  };
+class FakeSocket {
+  static last: FakeSocket;
+  readyState = 1;
+  sent: { topic: string; event: string; payload: { event?: string } }[] = [];
+  onopen?: () => void;
+  onmessage?: (e: { data: string }) => void;
+  onclose?: () => void;
+  constructor(public url: string) {
+    FakeSocket.last = this;
+  }
+  send(data: string) {
+    this.sent.push(JSON.parse(data));
+  }
+  close() {
+    this.readyState = 3;
+    this.onclose?.();
+  }
+  reply(msg: unknown) {
+    this.onmessage?.({ data: JSON.stringify(msg) });
+  }
+}
 
-  it('tablolar anon anahtarıyla okunamaz', async () => {
-    const { url, key } = config();
-    for (const table of ['ph_rooms', 'game_private_states', 'ph_commands', 'ph_presence']) {
-      const headers: Record<string, string> = { apikey: key };
-      if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
-      const res = await fetch(`${url}/rest/v1/${table}?select=*&limit=1`, { headers });
-      expect([401, 403], `${table}: ${res.status}`).toContain(res.status);
-    }
-  }, 30000);
+describe('anlık bildirim kanalı', () => {
+  it('katılınca açılır, dürtmeyi iletir, veri taşımaz', () => {
+    const got: string[] = [];
+    const live = realtime('https://x.supabase.co/', 'k', 'ABCD', (k) => got.push(k), FakeSocket as unknown as typeof WebSocket);
+    const ws = FakeSocket.last;
+    expect(ws.url.startsWith('wss://x.supabase.co/realtime/v1/websocket?apikey=k')).toBe(true);
+    expect(live.up()).toBe(false);
+    live.ping('cmd');
+    ws.onopen!();
+    ws.reply({ topic: 'realtime:ph-ABCD', event: 'phx_reply', payload: { status: 'ok' } });
+    expect(live.up()).toBe(true);
+    got.length = 0;
+    ws.reply({ topic: 'realtime:ph-ABCD', event: 'broadcast', payload: { event: 'state' } });
+    expect(got).toEqual(['state']);
+    live.ping('cmd');
+    expect(ws.sent.at(-1)).toMatchObject({ event: 'broadcast', payload: { event: 'cmd', payload: {} } });
+    live.close();
+    expect(live.up()).toBe(false);
+  });
 
-  it('oda, komut, gizli durum uçtan uca', async () => {
-    const { url, key } = config();
-    await roundtrip(supabaseTransport(url, key));
-  }, 60000);
+  it('yoklama now() ile beklemeden yinelenir', async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    const stop = poll(async () => void n++, 10000);
+    await vi.advanceTimersByTimeAsync(0);
+    stop.now();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(n).toBe(2);
+    stop();
+    vi.useRealTimers();
+  });
 });

@@ -106,7 +106,7 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
       } catch (e) {
         onError((e as Error).message);
       }
-      if (!dead) timer = setTimeout(watch, 3000);
+      if (!dead) timer = setTimeout(watch, 2000);
     };
 
     const begin = async () => {

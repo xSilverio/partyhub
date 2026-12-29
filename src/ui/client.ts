@@ -1,11 +1,14 @@
 // Telefon tarafı: oturum, heartbeat, yoklama ve komut gönderme.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { describeSyncError } from '../net/errors';
+import type { Live } from '../net/live';
 import { sessionStore, startHeartbeat, type Session } from '../net/session';
 import { poll, type Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
 
 const SEND_FAILED = 'Gönderilemedi, tekrar dokun.';
+const FAST_MS = 900;
+const SAFETY_MS = 6000;
 
 export function usePhoneClient(transport: Transport<PublicView, PrivateView>, slot: string) {
   const store = useRef(sessionStore(localStorage, slot)).current;
@@ -13,6 +16,8 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
   const [pub, setPub] = useState<PublicView | null>(null);
   const [me, setMe] = useState<PrivateView | null>(null);
   const [message, setMessage] = useState('');
+
+  const link = useRef<{ live?: Live; refresh?: () => void }>({}).current;
 
   const drop = useCallback((why: string) => {
     setSession(null);
@@ -34,6 +39,8 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     let lastMe = '';
     // TV ile telefon saati farkı: yalnızca yeni yayınlanan durumdan ölçülür.
     let skew: number | undefined;
+    const live = transport.live?.(code, (kind) => kind === 'state' && stopPoll.now());
+    link.live = live;
     const stopBeat = startHeartbeat(transport as Transport, code, sessionToken);
     const stopPoll = poll(async () => {
       // Arka plandaki telefon sunucuyu yormasın; heartbeat sürer.
@@ -62,6 +69,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
         lastJoin = Date.now();
         try {
           await transport.send(code, sessionToken, 'join', { name });
+          live?.ping('cmd');
           setMessage('');
         } catch (e) {
           setMessage(String(e).includes('no_room') ? 'Oda bulunamadı. Kodu kontrol et.' : 'Bağlantı hatası.');
@@ -77,11 +85,19 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
         lastPub = ps;
       }
       if (ms !== lastMe) setMe(mine), (lastMe = ms);
-    }, 900);
+      // Bildirim kanalı açıkken yoklama yalnızca yedektir.
+    }, () => (live?.up() && lastMe && lastMe !== 'null' ? SAFETY_MS : FAST_MS));
+    link.refresh = stopPoll.now;
+    // Telefon yeniden açılınca yedek turu beklenmez.
+    const woke = () => document.visibilityState === 'visible' && stopPoll.now();
+    document.addEventListener('visibilitychange', woke);
     return () => {
       dead = true;
       stopBeat();
       stopPoll();
+      live?.close();
+      document.removeEventListener('visibilitychange', woke);
+      link.live = link.refresh = undefined;
     };
   }, [session, transport, store, drop]);
 
@@ -92,6 +108,11 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
       // Zayıf bağlantıda bir kez daha denenir; yine olmazsa oyuncu bilsin.
       void push()
         .catch(() => new Promise((r) => setTimeout(r, 800)).then(push))
+        .then(() => {
+          link.live?.ping('cmd');
+          // Kanal yoksa (yerel mod, kopma) sonucu beklemeden bir kez bakılır.
+          if (!link.live?.up()) link.refresh?.();
+        })
         .catch((e) => {
           console.warn(e);
           setMessage(SEND_FAILED);
@@ -113,6 +134,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
       if (!session) return;
       try {
         await transport.send(session.code, session.sessionToken, 'leave', {});
+        link.live?.ping('cmd');
       } catch (e) {
         // Gönderilemediyse oturum korunur; oyuncu tekrar deneyebilir.
         setMessage(describeSyncError(e));

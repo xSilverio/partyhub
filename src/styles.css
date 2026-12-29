@@ -41,15 +41,16 @@ input, select { border-radius: 12px; border: 1px solid var(--muted); background:
 .join a button { width: 100%; }
 
 /* TV: 2/3 sahne + 1/3 durum */
-.tv { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; height: 100vh; padding: 1rem; }
+.tv { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; height: 100vh; padding: 1rem; overflow: hidden; }
 /* --ts: TV'deki yazı boyutu ayarı. */
-.tv.computer { font-size: calc(clamp(14px, 1.3vw, 24px) * var(--ts, 1)); }
+.tv.computer { font-size: calc(17px * var(--ts, 1)); }
 .tv.tablet { font-size: calc(15px * var(--ts, 1)); }
 .stage { background: var(--bg2); border-radius: 24px; overflow: hidden; display: flex; isolation: isolate; }
 .stage-scroll { flex: 1; min-width: 0; display: flex; overflow: auto; padding: 2em; position: relative; }
 .stage-inner { margin: auto; text-align: center; width: 100%; }
 .stage h1 { font-size: 2.8em; color: var(--accent); margin: .2em 0; }
-.status { display: flex; flex-direction: column; gap: .8rem; overflow: auto; }
+.status { display: flex; flex-direction: column; gap: .8rem; overflow: auto; min-height: 0; }
+.stage { min-height: 0; }
 .code { font-size: 3em; font-weight: 800; letter-spacing: .15em; color: var(--accent2); }
 .qr { width: min(100%, 11em); border-radius: 12px; }
 .link { display: block; }
@@ -210,7 +211,7 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .tv .reveal .card { margin: 0; padding: .6em; }
 .tv .timeline { max-height: none; overflow: visible; }
 /* Oyuncu listesi iki sütun; karekod kısa ekranda küçülür. */
-.tv .qr { width: min(100%, 11em, 26vh); }
+.tv .qr { width: min(100%, 11em, 190px); }
 
 .music-controls > button { flex: 1; }
 
@@ -232,12 +233,16 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .penalty { border: 3px solid var(--accent2); }
 
 /* Lobide ortadaki büyük karekod. */
-.tv .hero-qr { width: min(90%, 46vh); margin: .4em auto; display: block; }
+.tv .hero-qr { width: min(90%, 330px); margin: .4em auto; display: block; }
 .stage .lobby-panel .code { line-height: 1.1; }
 .room-line b { color: var(--accent2); letter-spacing: .15em; }
 
 /* TV sağ sütunu: oyunla birlikte ilerleyen oyuncu panosu. */
-.tv .board-card { flex: none; font-size: 1.15em; }
+.tv .board-card { flex: 0 1 auto; min-height: 14em; display: flex; flex-direction: column; font-size: 1.1em; }
+.tv .board-rows { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: var(--px); }
+.tv .board-rows.two { display: grid; grid-template-columns: 1fr 1fr; align-content: start; column-gap: .4em; font-size: .85em; }
+.tv .board-rows .board-row { min-height: 2.2em; padding-block: 0; }
+.active-games { font-size: .85em; }
 .board-bar { height: .5em; background: var(--bg2); box-shadow: var(--frame); margin: .4em 0 .6em; }
 .board-bar i { display: block; height: 100%; background: var(--accent2); transition: width .4s steps(6); }
 .board-row { display: flex; align-items: center; gap: .5em; padding: .2em .3em; min-height: 2.6em; }

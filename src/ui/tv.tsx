@@ -10,6 +10,7 @@ import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { useAutoScroll } from './auto-scroll';
 import { useWakeLock } from './wake';
+import { useTvScale } from './tv-scale';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
 import { GameIntro } from './scenes/intro';
@@ -29,6 +30,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   const scroller = useAutoScroll<HTMLDivElement>();
   const prefs = useTvPrefs(view?.tv, (type, value) => host.current?.command(type, value));
   useWakeLock();
+  const scale = useTvScale();
 
   useEffect(() => {
     let last = '';
@@ -77,7 +79,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   const device = prefs.device;
 
   return (
-    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`} style={{ '--ts': prefs.text / 100 }}>
+    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`} style={{ '--ts': prefs.text / 100, ...scale }}>
       <PixelBg theme={view.theme} class="lobby-art" />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
         <ReactionRain events={view.reactions} />

@@ -16,6 +16,10 @@ export interface ControlProps {
 
 export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlProps['send'] }) {
   const a = data.action;
+  // Sunucu onayını beklemeden dokunulan şık işaretlenir; soru değişince sıfırlanır.
+  const asked = a ? `${a.title}|${a.options.map((o) => o.value).join()}` : '';
+  const [tapped, setTapped] = useState({ asked: '', value: '' });
+  const mine = tapped.asked === asked ? tapped.value : '';
   return (
     <>
       {data.info?.map((line) => <div class="card" key={line}>{line}</div>)}
@@ -41,8 +45,8 @@ export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlPr
             {a.options.map((o) => (
               <button
                 key={o.value}
-                class={`choice ${a.selected === o.value ? 'on' : ''}`}
-                onClick={() => send(a.command, o.value)}
+                class={`choice ${(mine || a.selected) === o.value ? 'on' : ''}`}
+                onClick={() => (setTapped({ asked, value: o.value }), send(a.command, o.value))}
               >
                 <Avatar code={o.avatar} />
                 {o.icon && <span class="icon"><EmojiIcon emoji={o.icon} /></span>}

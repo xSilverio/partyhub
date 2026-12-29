@@ -16,7 +16,12 @@ import { partyStore } from './parties';
 import { newState, type Ctx, type HostState } from './state';
 import type { PrivateView, PublicView } from './views';
 
-const TICK_MS = 700;
+/** Süreler ve geri sayımlar için yerel döngü; ağ isteği değildir. */
+const TICK_MS = 500;
+/** Bildirim kanalı yokken komut sorma aralığı. */
+const PULL_MS = 700;
+/** Kanal açıkken yedek sorma aralığı (bildirim kaçarsa ve çevrimiçi durumu için). */
+const SAFETY_PULL_MS = 5000;
 
 interface Saved {
   hostToken: string;
@@ -55,6 +60,13 @@ export function startHost(
   let ready = false;
   let busy = false;
   let again = false;
+  let wanted = true;
+  let pulledAt = 0;
+  const live = transport.live?.(code, (kind) => {
+    if (kind !== 'cmd') return;
+    wanted = true;
+    if (owner && !stopped) void loop();
+  });
   let owner = typeof navigator === 'undefined' || !navigator.locks;
 
   const ctx = (): Ctx => ({
@@ -97,8 +109,14 @@ export function startHost(
       }
       ready = true;
     }
-    const inbox = await transport.pull(saved!.state.code, saved!.hostToken);
-    presence = inbox.presence;
+    let inbox: { commands: Command[] } = { commands: [] };
+    if (wanted || Date.now() - pulledAt >= (live?.up() ? SAFETY_PULL_MS : PULL_MS)) {
+      wanted = false;
+      pulledAt = Date.now();
+      const got = await transport.pull(saved!.state.code, saved!.hostToken);
+      presence = got.presence;
+      inbox = got;
+    }
     for (const cmd of [...local.splice(0), ...inbox.commands]) {
       try {
         await engine.apply(ctx(), cmd);
@@ -117,6 +135,7 @@ export function startHost(
     if (next !== lastSent) {
       await transport.publish(saved!.state.code, saved!.hostToken, { ...pub, at: Date.now() }, privates);
       lastSent = next;
+      live?.ping('state');
     }
   }
 
@@ -164,6 +183,7 @@ export function startHost(
   const stop = () => {
     stopped = true;
     clearTimeout(timer);
+    live?.close();
     release();
   };
 

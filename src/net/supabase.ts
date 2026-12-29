@@ -1,4 +1,5 @@
 // supabase-js yerine doğrudan PostgREST RPC: tablolar kapalı, yalnızca supabase/schema.sql fonksiyonları.
+import { realtime } from './live';
 import type { Inbox, Transport } from './transport';
 
 export function supabaseTransport<Pub, Priv>(url: string, anonKey: string): Transport<Pub, Priv> {
@@ -14,6 +15,7 @@ export function supabaseTransport<Pub, Priv>(url: string, anonKey: string): Tran
   }
   return {
     kind: 'supabase',
+    live: (code, on) => realtime(base, anonKey, code, on),
     createRoom: (code, hostToken) => rpc('create_room', { p_code: code, p_host_token: hostToken }),
     publish: (code, hostToken, pub, privates) =>
       rpc('publish_state', { p_code: code, p_host_token: hostToken, p_public: pub, p_privates: privates }),

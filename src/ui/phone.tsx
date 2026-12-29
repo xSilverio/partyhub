@@ -52,6 +52,12 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
     if (pub) applyTheme(pub.theme);
   }, [pub?.theme]);
 
+  // Skor penceresi bir süre sonra kendiliğinden kapanır.
+  useEffect(() => {
+    if (popup !== 'summary') return;
+    const timer = setTimeout(() => setPopup((p) => (p === 'summary' ? null : p)), 15000);
+    return () => clearTimeout(timer);
+  }, [popup, pub?.summary?.seq]);
   // Oyun sonu skoru telefonda bir kez açılır.
   const seq = pub?.summary?.seq;
   useEffect(() => {

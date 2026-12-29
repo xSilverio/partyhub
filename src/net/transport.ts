@@ -1,4 +1,5 @@
 import type { Command } from '../types';
+import type { Live, Ping } from './live';
 
 export interface Inbox {
   commands: Command[];
@@ -11,6 +12,8 @@ export const OFFLINE_AFTER_MS = 16000;
 
 export interface Transport<Pub = unknown, Priv = unknown> {
   readonly kind: 'local' | 'supabase';
+  /** Anlık bildirim kanalı; yoksa yalnızca yoklanır. */
+  live?(code: string, on: (kind: Ping) => void): Live;
   /** Oda başkasına aitse 'room_taken' fırlatır; aynı host token ile tekrar çağrılabilir. */
   createRoom(code: string, hostToken: string): Promise<void>;
   publish(code: string, hostToken: string, pub: Pub, privates: Record<string, Priv>): Promise<void>;
@@ -23,21 +26,36 @@ export interface Transport<Pub = unknown, Priv = unknown> {
   getPrivate(code: string, token: string): Promise<Priv | null>;
 }
 
-/** Örtüşmeyen yoklama döngüsü; durdurma fonksiyonu döner. */
-export function poll(fn: () => Promise<unknown>, ms: number): () => void {
+/**
+ * Örtüşmeyen yoklama döngüsü; durdurma fonksiyonu döner.
+ * `stop.now()` beklemeden bir tur daha çalıştırır (süren turun ardından).
+ */
+export function poll(fn: () => Promise<unknown>, ms: number | (() => number)) {
   let stopped = false;
+  let busy = false;
+  let again = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const run = async () => {
+    clearTimeout(timer);
+    busy = true;
+    again = false;
     try {
       await fn();
     } catch (e) {
       console.warn('[sync]', e);
     }
-    if (!stopped) timer = setTimeout(run, ms);
+    busy = false;
+    if (!stopped) timer = setTimeout(run, again ? 0 : typeof ms === 'function' ? ms() : ms);
   };
   void run();
-  return () => {
+  const stop = () => {
     stopped = true;
     clearTimeout(timer);
   };
+  stop.now = () => {
+    if (stopped) return;
+    if (busy) again = true;
+    else void run();
+  };
+  return stop;
 }
