@@ -31,6 +31,14 @@ export interface Duel {
   at: number;
 }
 
+export interface Bond {
+  /** Kaç kez Ice Breaker oynadılar. */
+  met: number;
+  /** "Beni Tanıyor musun" tahminleri. */
+  hit: number;
+  total: number;
+}
+
 export interface IceSession {
   id: string;
   a: string;
@@ -130,6 +138,8 @@ export interface HostState {
   duels: Duel[];
   /** Eski kayıtlı durumda bulunmayabilir. */
   ices?: IceSession[];
+  /** İkili başına tanışıklık (anahtar: sıralı iki kimlik); otomatik eşleştirme kullanır. */
+  bonds?: Record<string, Bond>;
   timeline: TimelineEvent[];
   summary: Summary | null;
   seq: number;

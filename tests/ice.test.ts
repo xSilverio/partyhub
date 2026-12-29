@@ -73,3 +73,43 @@ describe('ikili Ice Breaker', () => {
     expect(p.state.ices).toEqual([]);
   });
 });
+
+describe('otomatik eşleştirme', () => {
+  const pairsOf = (p: ReturnType<typeof party>) => p.views().pub.ices.map((s) => [s.a, s.b].sort().join(''));
+
+  it('GM herkesi eşleştirir, tek kalan bildirilir; GM olmayan yapamaz', async () => {
+    const p = party(['a', 'b', 'c', 'd', 'e']);
+    await p.ready;
+    await p.send('b', 'ice_match_all', 'random');
+    expect(p.views().pub.ices).toEqual([]);
+    await p.send('a', 'ice_match_all', 'random');
+    const v = p.views().pub;
+    expect(v.ices).toHaveLength(2);
+    expect(v.ices.some((s) => s.pending)).toBe(false);
+    expect(v.notice).toContain('eşsiz');
+    expect(new Set(v.ices.flatMap((s) => [s.a, s.b])).size).toBe(4);
+  });
+
+  it('yenilemede aynı ikili tekrar gelmez', async () => {
+    const p = party(['a', 'b', 'c', 'd']);
+    await p.ready;
+    await p.send('a', 'ice_match_all', 'random');
+    for (let i = 0; i < 6; i++) {
+      const before = pairsOf(p);
+      await p.send('a', 'ice_match_all', 'random');
+      expect(pairsOf(p).some((pair) => before.includes(pair))).toBe(false);
+    }
+  });
+
+  it('az tanışanlar modu en az bilen ikiliyi seçer; istek onay ister', async () => {
+    const p = party(['a', 'b', 'c']);
+    await p.ready;
+    p.state.bonds = { 'a|b': { met: 0, hit: 9, total: 10 }, 'a|c': { met: 0, hit: 1, total: 10 } };
+    await p.send('a', 'ice_match', 'strangers');
+    expect(p.views().pub.ices).toMatchObject([{ a: 'a', b: 'c', pending: true }]);
+    await p.send('c', 'ice_respond', 'accept');
+    expect(p.state.bonds['a|c']!.met).toBe(1);
+    await p.send('a', 'ice_end_all');
+    expect(p.views().pub.ices).toEqual([]);
+  });
+});

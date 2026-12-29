@@ -122,7 +122,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (state.game && !modules[state.game.id]) state.game = null;
 
     // Bekleme odasında oyun, 1v1 ve Ice Breaker açılamaz.
-    if (['start_game', 'duel_challenge', 'ice_start', 'final_start'].includes(cmd.type) && !isStarted(state)) return;
+    if (['start_game', 'duel_challenge', 'ice_start', 'ice_match', 'ice_match_all', 'final_start'].includes(cmd.type) && !isStarted(state)) return;
 
     switch (cmd.type) {
       case 'start_party':

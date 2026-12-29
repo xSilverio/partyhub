@@ -90,7 +90,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
           {view.players.filter((p) => p.avatar).map((p) => {
             const win = g.reveal?.lines.some((l) => l.win && l.label.startsWith(`${p.name} ·`));
             return (
-              <figure key={p.id} class={win ? 'win' : ''}><Avatar code={p.avatar} size={view.players.length > 8 ? 1.5 : 2.5} mood={win ? 'happy' : 'idle'} /><figcaption>{p.name}</figcaption></figure>
+              <figure key={p.id} class={win ? 'win' : ''}><Avatar code={p.avatar} size={view.players.length > 8 ? 1.3 : view.players.length > 4 ? 1.7 : 2.5} mood={win ? 'happy' : 'idle'} /><figcaption>{p.name}</figcaption></figure>
             );
           })}
         </div>

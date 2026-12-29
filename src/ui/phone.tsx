@@ -32,7 +32,11 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
       ? [pub?.game?.id, pub?.game?.round, pub?.game?.phase, pub?.game?.title, me?.duel?.action?.title, me?.iceInvite?.action?.title].join('|')
       : '';
   useEffect(() => {
-    if (turn) navigator.vibrate?.(180);
+    if (!turn) return;
+    navigator.vibrate?.(180);
+    // Kısa telefonda cevap düğmeleri ekranın altında kalmasın.
+    const timer = setTimeout(() => document.querySelector('.dock .choice, .dock form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 250);
+    return () => clearTimeout(timer);
   }, [turn]);
   // Karakter ekranı: ilk girişte kendiliğinden, sonra lobideki düğmeyle açılır.
   const [editing, setEditing] = useState<boolean | null>(null);

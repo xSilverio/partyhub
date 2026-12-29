@@ -2,7 +2,7 @@
 import type { KnowQuestion } from '../../questions/know';
 import { BASE_LIBRARY } from '../../questions/library';
 import type { GameModule } from '../engine';
-import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { activePlayers, bondOf, bump, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 export const PER_PLAYER = 3;
@@ -32,8 +32,11 @@ function reveal(ctx: Ctx, data: Data) {
     if (id === subject) continue;
     const s = ((data.stats[id] ??= {})[subject] ??= { hit: 0, total: 0 });
     s.total++;
+    const bond = bondOf(ctx.state, id, subject);
+    bond.total++;
     if (answer === truth) {
       s.hit++;
+      bond.hit++;
       give(ctx, id, 'know');
       bump(ctx, id, 'guessed');
     } else bump(ctx, subject, 'mystery');

@@ -14,6 +14,10 @@ export const activePlayers = (s: HostState): Player[] =>
 
 export const isGm = (s: HostState, id: string) => id === HOST_ID || id === s.gmId;
 
+export const bondKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+/** İkilinin tanışıklık kaydı; yoksa oluşturulur. */
+export const bondOf = (s: HostState, a: string, b: string) => ((s.bonds ??= {})[bondKey(a, b)] ??= { met: 0, hit: 0, total: 0 });
+
 export const nameOf = (s: HostState, id: string) => s.players[id]?.name ?? '?';
 
 export function log(ctx: Ctx, type: string, text: string, highlight = false): void {

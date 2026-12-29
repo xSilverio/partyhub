@@ -103,7 +103,7 @@ function GmNext({ pub, me, send }: ControlProps) {
   if (g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id) return null;
   const ends =
     (g.id === 'vampire' && g.phase === 'end') || (g.id === 'know' && g.phase === 'result') || (g.id === 'lookalike' && g.phase === 'reveal');
-  const label = ends ? 'Oyunu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : 'GM: sonraki ▶';
+  const label = ends ? 'Oyunu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : g.id === 'truth_or_dare' && g.phase === 'choose' ? 'Sırayı atla ▶' : 'GM: sonraki ▶';
   return <button onClick={() => send('next')}>{label}</button>;
 }
 

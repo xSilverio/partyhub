@@ -3,14 +3,27 @@
 // Soru yalnızca o ikilinin telefonlarında görünür; herkese açık görünümde sadece isimler vardır.
 import { randomToken } from '../net/ids';
 import type { Extension } from './engine';
-import { log, nameOf } from './helpers';
-import type { HostState, IceSession } from './state';
+import { activePlayers, bondKey, bondOf, isGm, log, nameOf } from './helpers';
+import { isMatchMode, matchPairs, pickPartner } from './iceMatch';
+import type { Ctx, HostState, IceSession } from './state';
 
 const INVITE_MS = 60000;
 
 const sessions = (s: HostState) => s.ices ?? [];
 const find = (s: HostState, id: string) => sessions(s).find((x) => x.a === id || x.b === id);
 const without = (s: HostState, gone?: IceSession) => (s.ices = sessions(s).filter((x) => x !== gone));
+const isFree = (s: HostState, id: string) => s.players[id]?.status === 'active' && !find(s, id);
+const invite = (ctx: Ctx, a: string, b: string) => {
+  ctx.state.ices = [...sessions(ctx.state), { id: randomToken(4), a, b, q: '', round: 1, pending: true, at: ctx.now }];
+};
+
+/** İlk soruyu çekip oturumu açar. */
+async function begin(ctx: Ctx, s: IceSession) {
+  s.q = (await ctx.draw('ice_breaker')).text;
+  delete s.pending;
+  bondOf(ctx.state, s.a, s.b).met++;
+  log(ctx, 'ice_breaker', `${nameOf(ctx.state, s.a)} ve ${nameOf(ctx.state, s.b)} Ice Breaker başlattı.`);
+}
 
 export const iceBreakerExtension: Extension = {
   async command(ctx, cmd) {
@@ -18,19 +31,39 @@ export const iceBreakerExtension: Extension = {
     const id = cmd.playerId;
     const value = String(cmd.payload.value ?? '');
     if (cmd.type === 'ice_start') {
-      const free = (pid: string) => state.players[pid]?.status === 'active' && !find(state, pid);
-      if (!state.final && id !== value && free(id) && free(value)) {
-        state.ices = [...sessions(state), { id: randomToken(4), a: id, b: value, q: '', round: 1, pending: true, at: ctx.now }];
+      if (!state.final && id !== value && isFree(state, id) && isFree(state, value)) invite(ctx, id, value);
+      return true;
+    }
+    if (cmd.type === 'ice_match') {
+      if (state.final || !isMatchMode(value) || !isFree(state, id)) return true;
+      const others = activePlayers(state).map((p) => p.id).filter((x) => x !== id && isFree(state, x));
+      const partner = pickPartner(ctx, id, others, value);
+      if (partner) invite(ctx, id, partner);
+      else state.notice = 'Şu an eşleşecek boşta oyuncu yok.';
+      return true;
+    }
+    if (cmd.type === 'ice_match_all') {
+      if (state.final || !isMatchMode(value) || !isGm(state, id)) return true;
+      // Süren ikililer biter; herkes yeniden eşleşir. Aynı eşe denk gelmemek için önceki eşler cezalıdır.
+      const before = new Set(sessions(state).filter((s) => !s.pending).map((s) => bondKey(s.a, s.b)));
+      state.ices = [];
+      const { pairs, left } = matchPairs(ctx, activePlayers(state).map((p) => p.id), value, before);
+      for (const [a, b] of pairs) {
+        const s: IceSession = { id: randomToken(4), a, b, q: '', round: 1 };
+        state.ices = [...sessions(state), s];
+        await begin(ctx, s);
       }
+      if (left) state.notice = `${nameOf(state, left)} bu turda eşsiz kaldı.`;
+      return true;
+    }
+    if (cmd.type === 'ice_end_all') {
+      if (isGm(state, id)) state.ices = [];
       return true;
     }
     if (cmd.type === 'ice_respond') {
       const s = find(state, id);
-      if (s?.pending && value === 'accept' && s.b === id) {
-        s.q = (await ctx.draw('ice_breaker')).text;
-        delete s.pending;
-        log(ctx, 'ice_breaker', `${nameOf(state, s.a)} ve ${nameOf(state, s.b)} Ice Breaker başlattı.`);
-      } else if (s?.pending && value === 'decline') without(state, s);
+      if (s?.pending && value === 'accept' && s.b === id) await begin(ctx, s);
+      else if (s?.pending && value === 'decline') without(state, s);
       return true;
     }
     if (cmd.type === 'ice_next') {

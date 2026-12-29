@@ -260,3 +260,26 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 [hidden] { display: none !important; }
 .waiting { display: flex; flex-wrap: wrap; gap: .6em; justify-content: center; }
 .waiting figure { margin: 0; display: grid; justify-items: center; }
+
+/* Canlı testte bulunanlar: uzun isim menüyü taşırmasın, TV'de kaydırma çubuğu görünmesin,
+   kısa telefonda karakter seçenekleri görünür kalsın. */
+.grow { min-width: 0; overflow-wrap: anywhere; }
+.tv .stage-scroll, .tv .status { scrollbar-width: none; }
+@media (max-height: 700px) {
+  .creator-preview { zoom: .55; }
+  .creator h2 { margin: 0; }
+}
+/* Tepki satırı yapışık durunca kısa telefonda soruyu ve cevap düğmelerini örtüyordu. */
+.phone .react-bar { position: static; }
+@media (max-height: 700px) {
+  /* Kısa telefon: soru ve cevap düğmeleri aynı ekrana sığsın. */
+  .topbar { padding: .3em .7em; }
+  .band:has(button:disabled) { display: none; }
+  .central { gap: .5em; padding-block: .5em; }
+  .phone .stack { gap: .5em; }
+  .phone .prompt { font-size: 1.25em; margin: .2em 0; }
+  .phone .card { padding: .6em; }
+  .phone button.choice { padding: .5em .4em; gap: .1em; }
+  .phone button.choice canvas { zoom: .7; }
+  .dock { gap: .5em; }
+}

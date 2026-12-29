@@ -1,6 +1,7 @@
 // Sürüklenebilir sağ/sol kenar menüsü: herkese "Ana menü", GM'e ayrıca "GM" bölümü.
 // Yalnızca herkese açık durumu kullanır; gizli rol/seçim gösteremez.
 import { useRef, useState } from 'preact/hooks';
+import { MATCH_MODES } from '../engine/iceMatch';
 import { PENALTY_MODES } from '../engine/penalty';
 import { TIMERS, type TimerId } from '../engine/times';
 import { THEME_NAMES } from '../theme';
@@ -103,11 +104,32 @@ export function SideMenu({ pub, me, send }: ControlProps) {
               ))}
               {!others.length && <div class="muted">Başka oyuncu yok.</div>}
               {inIce.has(me.id) && <button onClick={() => send('ice_end')}>Ice Breaker'ı bitir</button>}
+              {!inIce.has(me.id) && !!others.length && (
+                <>
+                  <div class="muted">🧊 Beni eşleştir</div>
+                  <div class="col">
+                    {Object.entries(MATCH_MODES).map(([mode, label]) => (
+                      <button key={mode} onClick={() => invite('ice_match', mode)}>{label}</button>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
           )}
           {me.isGm && (
           <>
           <h3 class="menu-head">GM</h3>
+          {pub.started && !pub.final && !!others.length && (
+            <>
+              <div class="muted">🧊 Herkesi eşleştir (süren ikililer yenilenir)</div>
+              <div class="col">
+                {Object.entries(MATCH_MODES).map(([mode, label]) => (
+                  <button key={mode} onClick={() => (!pub.ices.length || confirm('Süren Ice Breaker ikilileri bitip yeniden eşleştirilsin mi?')) && invite('ice_match_all', mode)}>{label}</button>
+                ))}
+                {!!pub.ices.length && <button onClick={() => send('ice_end_all')}>Tüm ikilileri bitir</button>}
+              </div>
+            </>
+          )}
           {/* İleri götüren düğme sağda, bitiren solda. */}
           {!pub.started ? (
             <button class="primary" onClick={() => (send('start_party'), setOpen(false))}>▶ Oyunu başlat</button>
