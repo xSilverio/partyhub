@@ -1,5 +1,6 @@
 // Pixel art sahnesini tam ekran oynatır; sahne sonunda saydamlaşan tuvalin altında oyun ekranı görünür.
 import { useEffect, useRef } from 'preact/hooks';
+import type { GameMode } from '../../games';
 import type { ThemeId } from '../../types';
 import { reduceMotion } from '../motion';
 import type { SceneKey } from './pixel';
@@ -13,11 +14,12 @@ const STILL_MS = 1800;
 
 interface Props {
   game: SceneKey;
+  mode?: GameMode;
   theme: ThemeId;
   onDone(): void;
 }
 
-export function PixelStage({ game, theme, onDone }: Props) {
+export function PixelStage({ game, mode, theme, onDone }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const done = useRef(onDone);
   done.current = onDone;
@@ -29,7 +31,7 @@ export function PixelStage({ game, theme, onDone }: Props) {
     const silence = playSound(game);
     if (reduceMotion()) {
       ctx.clearRect(0, 0, W, H);
-      into(ctx, () => scene.draw(scene.duration * .5, theme));
+      into(ctx, () => scene.draw(scene.duration * .5, theme, mode));
       const timer = setTimeout(() => done.current(), STILL_MS);
       return () => { clearTimeout(timer); silence(); };
     }
@@ -41,7 +43,7 @@ export function PixelStage({ game, theme, onDone }: Props) {
       if (step !== last) {
         last = step;
         ctx.clearRect(0, 0, W, H);
-        into(ctx, () => scene.draw(step / 15, theme));
+        into(ctx, () => scene.draw(step / 15, theme, mode));
       }
       frame = requestAnimationFrame(tick);
     };
@@ -50,7 +52,7 @@ export function PixelStage({ game, theme, onDone }: Props) {
     const timer = setTimeout(() => done.current(), scene.duration * 1000);
     // Sahne atlanırsa sesler de kesilir.
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); silence(); };
-  }, [game, theme]);
+  }, [game, mode, theme]);
 
   return <canvas ref={ref} class="pixel-scene" width={W} height={H} data-game={game} onClick={() => done.current()} />;
 }

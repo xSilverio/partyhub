@@ -18,11 +18,17 @@ describe('pixel art sahneleri', () => {
 
   it('başlıktaki her harf pixel yazıda var ve satır ekrana sığar', () => {
     for (const key of Object.keys(GAME_NAMES) as SceneKey[]) {
-      for (const line of titleFor(key)) {
+      for (const line of [...titleFor(key), ...titleFor(key, 'funny')]) {
         expect(hasGlyphs(line), line).toBe(true);
         expect([...line].length, line).toBeLessThanOrEqual(16);
       }
     }
+  });
+
+  it('komik modda yalnızca o oyunun başlığı değişir', () => {
+    expect(titleFor('lookalike', 'funny')).toEqual(['TİPE BAK!']);
+    expect(titleFor('lookalike')).toEqual(['TIPKISININ', 'AYNISI']);
+    expect(titleFor('taboo', 'funny')).toEqual(titleFor('taboo'));
   });
 
   it('her oyunun kendi sahnesi var; ortak sahne kullanılmaz', () => {

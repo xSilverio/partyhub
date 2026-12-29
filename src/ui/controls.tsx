@@ -53,7 +53,7 @@ export function ActionPanel({ data, send, quiet }: { data: PrivateGame; send: Co
                 class={`choice ${toneFor(o)} ${(mine || a.selected) === o.value ? 'on' : ''}`}
                 onClick={() => (setTapped({ asked, value: o.value }), send(a.command, o.value))}
               >
-                <Bust code={o.avatar} size={1.5} />
+                <Bust code={o.avatar} size={2} />
                 {o.icon && <span class="icon"><EmojiIcon emoji={o.icon} /></span>}
                 {o.label}
               </button>

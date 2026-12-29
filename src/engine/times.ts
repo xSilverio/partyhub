@@ -5,7 +5,7 @@ import type { HostState } from './state';
 export const TIMERS = {
   taboo: { label: GAMES.taboo.short, base: 60, choices: [30, 60, 90, 120] },
   charades: { label: GAMES.charades.short, base: 90, choices: [60, 90, 120, 180] },
-  lookalike: { label: 'Karakter benzetme', base: 120, choices: [60, 120, 180, 300] },
+  lookalike: { label: 'Komik karakter yapma', base: 120, choices: [60, 120, 180, 300] },
   day: { label: 'Vampir tartışması', base: 90, choices: [60, 90, 180, 300] },
 } as const;
 

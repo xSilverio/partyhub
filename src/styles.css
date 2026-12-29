@@ -293,3 +293,4 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
   .phone button.choice canvas { zoom: .7; }
   .dock { gap: .5em; }
 }
+.game-hint { display: block; font-weight: normal; opacity: .75; margin-top: .2rem; }

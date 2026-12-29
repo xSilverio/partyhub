@@ -5,7 +5,7 @@ import { GROUPS, OPTIONS, decodeAvatar, encodeAvatar, lookOf, randomAvatar, type
 import { PERKS, isPerk, type PerkId } from '../perks';
 import type { PrivateView, PublicGame } from '../engine/views';
 import { Countdown } from './countdown';
-import { bust } from './scenes/pixel/bust';
+import { BUST, bust } from './scenes/pixel/bust';
 import { portrait } from './scenes/pixel/people';
 
 type Mood = 'idle' | 'happy' | 'shock';
@@ -29,22 +29,22 @@ function later(job: () => void) {
   return () => void queue.delete(job);
 }
 
-function Drawing({ code, size, mood, draw, h, lazy }: { code?: string; size: number; mood: Mood; draw: (who: Look, mood: Mood) => HTMLCanvasElement; h: number; lazy?: boolean }) {
+function Drawing({ code, size, mood, draw, w, h, lazy }: { code?: string; size: number; mood: Mood; draw: (who: Look, mood: Mood) => HTMLCanvasElement; w: number; h: number; lazy?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d'), look = lookOf(code);
     if (!ctx || !look) return;
-    const go = () => { ctx.clearRect(0, 0, 64, h); ctx.drawImage(draw(look, mood), 0, 0); };
+    const go = () => { ctx.clearRect(0, 0, w, h); ctx.drawImage(draw(look, mood), 0, 0); };
     return lazy ? later(go) : go();
   }, [code, mood]);
   if (!lookOf(code)) return null;
-  return <canvas ref={ref} class="avatar" width={64} height={h} style={{ width: `${64 * size}px`, height: `${h * size}px` }} />;
+  return <canvas ref={ref} class="avatar" width={w} height={h} style={{ width: `${w * size}px`, height: `${h * size}px` }} />;
 }
 interface DrawProps { code?: string; size?: number; mood?: Mood; lazy?: boolean }
 /** Boydan küçük karakter. */
-export const Avatar = ({ code, size = 1, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} size={size} mood={mood} lazy={lazy} draw={portrait} h={88} />;
-/** Ayrıntılı yüz portresi. */
-export const Bust = ({ code, size = 1, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} size={size} mood={mood} lazy={lazy} draw={bust} h={64} />;
+export const Avatar = ({ code, size = 1, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} size={size} mood={mood} lazy={lazy} draw={portrait} w={64} h={88} />;
+/** Yüz portresi, 40×40 iri piksel. */
+export const Bust = ({ code, size = 1.5, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} size={size} mood={mood} lazy={lazy} draw={bust} w={BUST} h={BUST} />;
 
 const rowOf = (key: keyof Look) => OPTIONS.findIndex((o) => o.key === key);
 /** Boydan çizimde seçilen parçalar. */
@@ -54,7 +54,8 @@ const NEEDS: Partial<Record<keyof Look, (keyof Look)[]>> = { beardColor: ['beard
 /** Seçilen parçanın üstünü örten, küçük resimde çıkarılanlar. */
 const HIDES: Partial<Record<keyof Look, (keyof Look)[]>> = { hair: ['hat'], hairColor: ['hat'], streak: ['hat'], eyes: ['glasses'], eyeColor: ['glasses'], brows: ['glasses'], makeup: ['glasses'], earring: ['hat'], mouth: ['beard'], lips: ['beard'] };
 
-function Builder({ picks, change, clock }: { picks: number[]; change: (next: number[]) => void; clock?: ComponentChildren }) {
+/** `joke`: şaka parçaları da sunulur ve başta durur. */
+function Builder({ picks, change, clock, joke }: { picks: number[]; change: (next: number[]) => void; clock?: ComponentChildren; joke?: boolean }) {
   // Kategori değişince liste baştan görünür.
   const chips = useRef<HTMLElement>(null);
   const show = () => chips.current?.scrollIntoView({ block: 'nearest' });
@@ -73,6 +74,8 @@ function Builder({ picks, change, clock }: { picks: number[]; change: (next: num
   const hidden = [...(HIDES[option.key] ?? []), ...(onBody ? [] : ['prop' as const])].map(rowOf);
   const preview = (i: number) => encodeAvatar(picks.map((v, r) => (r === row ? i : hidden.includes(r) ? 0 : v)));
   const swatches = option.values.some((v) => v.swatch);
+  const choices = option.values.map((v, i) => ({ ...v, i })).filter((v) => joke || !v.silly || picks[row] === v.i);
+  if (joke) choices.sort((a, b) => Number(!!b.silly) - Number(!!a.silly));
   const Thumb = onBody ? Avatar : Bust;
   const code = encodeAvatar(picks);
   return (
@@ -80,10 +83,10 @@ function Builder({ picks, change, clock }: { picks: number[]; change: (next: num
       <div class="creator-top">
       <div class="creator-preview">
         {clock}
-        <Bust code={code} size={2} />
+        <Bust code={code} size={3} />
         <Avatar code={code} />
         <div class="col">
-          <button aria-label="Rastgele karakter" onClick={() => set(randomAvatar())}>🎲</button>
+          <button aria-label="Rastgele karakter" onClick={() => set(randomAvatar(Math.random, joke))}>🎲</button>
           <button aria-label="Son değişikliği geri al" disabled={!past.length} onClick={() => (change(past.at(-1)!), setPast(past.slice(0, -1)))}>↩️</button>
         </div>
       </div>
@@ -96,10 +99,10 @@ function Builder({ picks, change, clock }: { picks: number[]; change: (next: num
       </nav>
       </div>
       <nav class="creator-chips" ref={chips}>
-        {shown.map((o) => <button key={o.key} class={o === option ? 'on' : ''} aria-pressed={o === option} onClick={() => (setKey(o.key), show())}>{o.label}</button>)}
+        {shown.map((o) => <button key={o.key} class={o === option ? 'on' : ''} aria-pressed={o === option} onClick={() => (setKey(o.key), show())}>{joke && o.values.some((v) => v.silly) ? '🤪 ' : ''}{o.label}</button>)}
       </nav>
       <div class={swatches ? 'creator-colors' : 'creator-shapes'} key={option.key}>
-        {option.values.map((v, i) => (
+        {choices.map(({ i, ...v }) => (
           <button key={v.name} class={picks[row] === i ? 'on' : ''} aria-pressed={picks[row] === i} aria-label={v.swatch ? `${option.label} ${v.name}` : undefined}
             style={v.swatch ? { background: v.swatch } : undefined} onClick={() => picks[row] !== i && set(picks.map((p, r) => (r === row ? i : p)))}>
             {swatches ? (v.swatch ? '' : v.name) : <><Thumb code={preview(i)} lazy /><small>{v.name}</small></>}
@@ -113,12 +116,13 @@ function Builder({ picks, change, clock }: { picks: number[]; change: (next: num
 /** Süre dolmadan bu kadar önce yarım karakter kendiliğinden gönderilir. */
 const SEND_BEFORE_MS = 2500;
 
-/** `race`: Tıpkısının Aynısı'nda süreye karşı; avantaj adımı yoktur. */
+/** `race`: oyunun içinde süreye karşı; avantaj adımı yoktur. Tipe Bak!'ta yapılan karakter asıl karakterin yerine geçmez. */
 export function Creator({ me, send, done, race }: { me: PrivateView; send: (type: string, value?: string) => void; done?: () => void; race?: PublicGame }) {
   // Sayfa yenilenirse yarım kalan seçim kaybolmasın; sunucuya yalnızca "Hazırım"da gider.
-  const draftKey = `ph.draft.${me.id}`;
+  const joke = race?.mode === 'funny';
+  const draftKey = `ph.${joke ? 'joke' : 'draft'}.${me.id}`;
   const [draft] = useState(() => (localStorage.getItem(draftKey) ?? '').split('|'));
-  const [picks, setPicks] = useState(() => decodeAvatar(draft[0]) ?? decodeAvatar(me.avatar) ?? randomAvatar());
+  const [picks, setPicks] = useState(() => decodeAvatar(draft[0]) ?? decodeAvatar(me.game?.look) ?? decodeAvatar(me.avatar) ?? randomAvatar());
   const [perk, setPerk] = useState<PerkId | undefined>(me.perk ?? (isPerk(draft[1] ?? '') ? (draft[1] as PerkId) : undefined));
   const chosen = `${encodeAvatar(picks)}|${perk ?? ''}`;
   useEffect(() => localStorage.setItem(draftKey, chosen), [chosen]);
@@ -142,8 +146,8 @@ export function Creator({ me, send, done, race }: { me: PrivateView; send: (type
     <div class="card col creator">
       {step === 'look' ? (
         <>
-          <h2>{race ? 'Kendine benzet!' : 'Karakterini oluştur'}</h2>
-          <Builder picks={picks} change={setPicks} clock={race && <Countdown {...race} />} />
+          <h2>{joke ? 'En komik karakteri yap!' : 'Karakterini oluştur'}</h2>
+          <Builder joke={joke} picks={picks} change={setPicks} clock={race && <Countdown {...race} />} />
           <div class="popup-actions sticky">
             {race ? <button class="primary" onClick={save}>Hazırım ✔</button> : <button class="primary" onClick={() => setStep('perk')}>Avantaj seç ▶</button>}
           </div>

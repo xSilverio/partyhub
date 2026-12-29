@@ -6,6 +6,8 @@ export const matId = (hex: string) => { const i = mats.indexOf(hex); return i < 
 let W = 0, H = 0;
 /** Düz tonlu boyama: tarama yok, üç ana ton (karakter portreleri). */
 let flat = false;
+/** Şekil ölçüsünün boyama pikseline oranı; küçülünce aynı şekil daha iri pikselle çizilir. */
+let S = 1;
 export let mat = new Int16Array(0);
 let tone = new Int8Array(0), part = new Int16Array(0);
 let parts = 0;
@@ -29,9 +31,9 @@ type Normal = [number, number] | null;
 export function paint(color: string, box: [number, number, number, number], at: (x: number, y: number) => Normal, caster = 0) {
   const id = ++parts, m = matId(color);
   if (caster) casters.set(id, caster);
-  for (let y = Math.max(0, Math.floor(box[1])); y <= Math.min(H - 1, Math.ceil(box[3])); y++)
-    for (let x = Math.max(0, Math.floor(box[0])); x <= Math.min(W - 1, Math.ceil(box[2])); x++) {
-      const n = at(x + 0.5, y + 0.5);
+  for (let y = Math.max(0, Math.floor(box[1] * S)); y <= Math.min(H - 1, Math.ceil(box[3] * S)); y++)
+    for (let x = Math.max(0, Math.floor(box[0] * S)); x <= Math.min(W - 1, Math.ceil(box[2] * S)); x++) {
+      const n = at((x + 0.5) / S, (y + 0.5) / S);
       if (!n) continue;
       const i = y * W + x;
       mat[i] = m + 1; tone[i] = shade(x, y, n[0], n[1]); part[i] = id;
@@ -68,7 +70,7 @@ export function column(cx: number, top: number, bottom: number, half: (k: number
 export function decal(id: number, color: string, where: (x: number, y: number) => boolean, shift = 0) {
   const m = matId(color) + 1;
   for (let i = 0; i < W * H; i++)
-    if (part[i] === id && where((i % W) + 0.5, Math.floor(i / W) + 0.5)) { mat[i] = m; tone[i] = Math.max(0, Math.min(TOP, tone[i]! + shift * 2)); }
+    if (part[i] === id && where(((i % W) + 0.5) / S, (Math.floor(i / W) + 0.5) / S)) { mat[i] = m; tone[i] = Math.max(0, Math.min(TOP, tone[i]! + shift * 2)); }
 }
 
 /** Düz tonlu küçük ayrıntı; `id` verilmezse son parçaya eklenir. */
@@ -106,8 +108,9 @@ const ramp = (c: string) => {
 
 
 /** Yeni bir çizime başlar; ölçüler boyama pikselidir, sonuç bunun yarısı olur. */
-export function begin(width: number, height: number, cel = false) {
+export function begin(width: number, height: number, cel = false, scale = 1) {
   flat = cel;
+  S = scale;
   if (width * height !== mat.length) { mat = new Int16Array(width * height); tone = new Int8Array(width * height); part = new Int16Array(width * height); }
   W = width; H = height;
   mats.length = 0; mat.fill(0); tone.fill(0); part.fill(0); parts = 0; casters.clear();

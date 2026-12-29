@@ -1,4 +1,5 @@
 // Tıpkısının Aynısı: buğulu aynanın önündeki kişi eğilip kalkar, buğu silinince yansıması birebir çıkar; ayna çatlayıp dökülür.
+import type { GameMode } from '../../../games';
 import type { ThemeId } from '../../../types';
 import { backdrop, foreground } from './backdrop';
 import { dropTitle, impact, screenCracks, shake, shatter, sparks } from './common';
@@ -41,7 +42,7 @@ function mirror(t: number, x: number, mood: 'idle' | 'happy', bob: number) {
   g.restore();
 }
 
-function world(t: number, theme: ThemeId) {
+function world(t: number, theme: ThemeId, mode?: GameMode) {
   backdrop(theme, t);
   const walk = smooth(0, .8, t), x = Math.round(lerp(-20, 112, walk));
   const after = t - CLEAR, mood = after > .1 ? 'happy' : 'idle';
@@ -52,18 +53,18 @@ function world(t: number, theme: ThemeId) {
   impact(GX + GW / 2, GY + GH / 2, after, .9);
   sparks(GX + GW / 2, GY + GH / 2, after);
   if (after > .2) for (let i = 0; i < 5; i++) if ((Math.floor(t * 6) + i) % 3 === 0) twinkle(GX - 6 + i * 18, GY - 4 + ((i * 31) % 76), 3, '#fff');
-  dropTitle('lookalike', theme, t, .3);
+  dropTitle('lookalike', theme, t, .3, mode);
 }
 
 const CENTER: [number, number] = [GX + GW / 2, GY + GH / 2];
 export const lookalikeScene: PixelScene = {
   duration: END,
-  draw(t, theme) {
-    if (t >= BREAK) return shatter(CENTER, t - BREAK, () => world(BREAK, theme));
+  draw(t, theme, mode) {
+    if (t >= BREAK) return shatter(CENTER, t - BREAK, () => world(BREAK, theme, mode));
     const [x, y] = shake(t, t - CLEAR, 3);
     g.save();
     g.translate(x, y);
-    world(t, theme);
+    world(t, theme, mode);
     g.restore();
     if (t > BREAK - .35) screenCracks(CENTER, t - (BREAK - .35));
   },

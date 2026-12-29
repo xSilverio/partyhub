@@ -1,6 +1,6 @@
 // Sürüklenebilir sağ/sol kenar menüsü: herkese "Ana menü", GM'e ayrıca "GM" bölümü.
 // Yalnızca herkese açık durumu kullanır; gizli rol/seçim gösteremez.
-import { GAMES } from '../games';
+import { GAMES, infoOf } from '../games';
 import { useRef, useState } from 'preact/hooks';
 import { MATCH_MODES } from '../engine/iceMatch';
 import { PENALTY_MODES } from '../engine/penalty';
@@ -10,7 +10,8 @@ import { GAME_NAMES, THEMES, type GameId } from '../types';
 import type { ControlProps } from './controls';
 
 const POS = 'ph.gmpos';
-const GROUP_GAMES: GameId[] = ['lookalike', 'whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades', 'twotruths'];
+/** Tıpkısının Aynısı iki oynanışıyla listenin başında ayrıca durur. */
+const GROUP_GAMES: GameId[] = ['whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades', 'twotruths'];
 
 /** Ana ekranın ayarları; TV kendi değerlerini `pub.tv` ile bildirir. */
 function TvSection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
@@ -47,6 +48,7 @@ function TvSection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
 
 export function SideMenu({ pub, me, send }: ControlProps) {
   const [open, setOpen] = useState(false);
+  const start = (game: string) => (send('start_game', game), setOpen(false));
   const [pos, setPos] = useState<{ side: 'left' | 'right'; y: number }>(() =>
     JSON.parse(localStorage.getItem(POS) ?? '{"side":"right","y":40}'),
   );
@@ -152,8 +154,10 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           ) : (
             <>
               <div class="grid">
+                <button onClick={() => start('lookalike')}>{GAME_NAMES.lookalike}<small class="game-hint">en benzeyen kazanır</small></button>
+                <button onClick={() => start('lookalike:funny')}>{infoOf('lookalike', 'funny').name}<small class="game-hint">en komik karakter kazanır</small></button>
                 {GROUP_GAMES.map((g) => (
-                  <button key={g} onClick={() => (send('start_game', g), setOpen(false))}>{GAME_NAMES[g]}</button>
+                  <button key={g} onClick={() => start(g)}>{GAME_NAMES[g]}</button>
                 ))}
               </div>
               <button class="primary" onClick={() => confirm('Parti bitirilip finale geçilsin mi?') && send('final_start')}>Partiyi bitir 🏆</button>

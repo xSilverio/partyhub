@@ -1,6 +1,6 @@
 // Kartın alt satırı: gizli bilgi varsa uyarı, yoksa oyunun kısa kuralı. Ayrıca puan çarpanından zorluk adı.
 import type { PrivateView, PublicGame } from '../../engine/views';
-import { GAMES } from '../../games';
+import { infoOf } from '../../games';
 import { LEVEL_TIERS, snap } from '../../score';
 import { DIFFICULTIES, type Difficulty } from '../../types';
 
@@ -16,7 +16,7 @@ export interface Note {
 
 /** `me` verilmezse TV: kişisel uyarı çıkmaz. */
 export function noteFor(g: PublicGame, me?: PrivateView): Note {
-  const rule = { text: GAMES[g.id].rule };
+  const rule = { text: infoOf(g.id, g.mode).rule };
   if (!me) return rule;
   const card = me.game?.card;
   if (g.id === 'taboo' && card) return { secret: 'Gizli kart', text: card.telling ? 'Kartı takımına gösterme.' : 'Kartı anlatan takıma gösterme.' };

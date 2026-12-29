@@ -1,8 +1,9 @@
-import { DIFFICULTIES, GAME_NAMES, THEMES, MAX_PLAYERS, type Command, type Difficulty, type GameId, type ThemeId } from '../types';
+import { hasMode, infoOf, type GameMode } from '../games';
+import { DIFFICULTIES, THEMES, MAX_PLAYERS, type Command, type Difficulty, type GameId, type ThemeId } from '../types';
 import { OFFLINE_AFTER_MS } from '../net/transport';
 import { activePlayers, HOST_ID, isGm, isStarted, log, nameOf } from './helpers';
 import { setTvPref } from './tv-prefs';
-import type { Ctx, HostState } from './state';
+import type { Ctx, GameState, HostState } from './state';
 import { isAvatar } from '../avatar';
 import { isPerk, perkLocked } from '../perks';
 import { REACTIONS, REACT_COOLDOWN_MS, REACT_KEEP, type Reaction } from '../reactions';
@@ -60,10 +61,11 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (!game) return;
     state.game = null;
     state.pausedAt = null;
-    log(ctx, 'game_end', `${GAME_NAMES[game.id]} bitti.`);
+    log(ctx, 'game_end', `${infoOf(game.id, game.mode).name} bitti.`);
     state.summary = {
       seq: ++state.seq,
       game: game.id,
+      ...(game.mode && { mode: game.mode }),
       rows: activePlayers(state)
         .map((p) => ({ id: p.id, name: p.name, points: game.gained[p.id] ?? 0 }))
         .sort((a, b) => b.points - a.points),
@@ -186,16 +188,18 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         return;
       }
       case 'start_game': {
-        const mod = Object.hasOwn(modules, value) ? modules[value as GameId] : undefined;
-        if (!mod || state.game || state.final) return;
+        // "lookalike" ya da "lookalike:funny"
+        const [gameId = '', mode] = value.split(':');
+        const mod = Object.hasOwn(modules, gameId) ? modules[gameId as GameId] : undefined;
+        if (!mod || (mode !== undefined && !hasMode(gameId as GameId, mode)) || state.game || state.final) return;
         if (!isGm(state, id)) return;
         state.summary = null;
         state.pausedAt = null;
         state.penalties = [];
-        const game = { id: value as GameId, round: 1, data: null as unknown, gained: {} };
+        const game: GameState = { id: gameId as GameId, ...(mode && { mode: mode as GameMode }), round: 1, data: null, gained: {} };
         state.game = game;
         game.data = await mod.start(ctx);
-        log(ctx, 'game_start', `${GAME_NAMES[game.id]} başladı${id === HOST_ID ? '' : ` (${nameOf(state, id)})`}.`);
+        log(ctx, 'game_start', `${infoOf(game.id, game.mode).name} başladı${id === HOST_ID ? '' : ` (${nameOf(state, id)})`}.`);
         return;
       }
       case 'undo_points':
@@ -255,7 +259,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     const game = state.game;
     const mod = game ? modules[game.id] : undefined;
     if (game && mod) {
-      pub.game = { id: game.id, round: game.round, ...mod.pub(state, game.data) };
+      pub.game = { id: game.id, ...(game.mode && { mode: game.mode }), round: game.round, ...mod.pub(state, game.data) };
       // Vampir Köylü'de puan oyun ortasında rolü ele vermesin.
       if (game.id !== 'vampire' || pub.game.phase === 'end') pub.game.gained = { ...game.gained };
       if (game.autoAt) Object.assign(pub.game, { deadline: game.autoAt, auto: true });

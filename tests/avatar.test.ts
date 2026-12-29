@@ -68,26 +68,26 @@ describe('karakter kodu', () => {
 });
 
 describe('Tıpkısının Aynısı', () => {
-  const play = async (names: string[]) => {
+  type Play = Awaited<ReturnType<typeof play>>;
+  const ready = async (p: Play, names: string[], code = CODE) => {
+    for (const n of names) await p.send(n, 'act', code);
+  };
+  /** Karakterler partinin başında yapılmış; `made` verilirse yalnızca onlarınki var. */
+  const play = async (names: string[], made = names, game = 'lookalike') => {
     const p = party(names);
     await p.ready;
-    await p.send(names[0]!, 'start_game', 'lookalike');
+    for (const n of made) await p.send(n, 'set_avatar', CODE);
+    await p.send(names[0]!, 'start_game', game);
     return p;
   };
-  const ready = async (p: Awaited<ReturnType<typeof play>>, names: string[]) => {
-    for (const n of names) await p.send(n, 'act', CODE);
-  };
-  const game = (p: Awaited<ReturnType<typeof play>>) => p.views().pub.game!;
+  const funny = (names: string[]) => play(names, names, 'lookalike:funny');
+  const game = (p: Play) => p.views().pub.game!;
 
   it('üç kişide tek oylama: kendine oy verilemez, en çok oyu alan kazanır', async () => {
     const all = ['Ada', 'Bora', 'Cem'], p = await play(all);
-    expect(game(p).phase).toBe('create');
-    await ready(p, ['Ada', 'Bora']);
-    expect(game(p).answered).toEqual(['Ada', 'Bora']);
-    await p.send('Ada', 'act', 'edit');
-    expect(game(p).answered).toEqual(['Bora']);
-    await ready(p, ['Ada', 'Cem']);
+    // Partinin başında yapılan karakterlerle hemen oylama açılır.
     expect(game(p).phase).toBe('vote');
+    expect(game(p).steps).toEqual({ names: ['Oylama'], at: 0 });
     await p.send('Ada', 'act', 'Ada');
     expect(p.views().privates.Ada!.game!.action!.selected).toBeUndefined();
     expect(p.views().privates.Ada!.game!.action!.options.map((o) => o.value)).toEqual(['Bora', 'Cem']);
@@ -103,8 +103,7 @@ describe('Tıpkısının Aynısı', () => {
 
   it('beş kişide eleme, iki yarı final ve final; kapışanlar oy vermez, oylar sonuçtan önce görünmez', async () => {
     const all = ['A', 'B', 'C', 'D', 'E'], p = await play(all);
-    await ready(p, all);
-    expect(game(p).steps!.names).toEqual(['Benzet', 'Eleme', '1. yarı final', '2. yarı final', 'Final']);
+    expect(game(p).steps!.names).toEqual(['Eleme', '1. yarı final', '2. yarı final', 'Final']);
     for (const [by, to] of [['A', 'B'], ['B', 'A'], ['C', 'A'], ['D', 'B'], ['E', 'A']] as const) {
       expect(game(p).reveal).toBeUndefined();
       await p.send(by, 'act', to);
@@ -132,21 +131,8 @@ describe('Tıpkısının Aynısı', () => {
     expect(p.state.game).toBeNull();
   });
 
-  it('süre bitince eldeki karakterlerle başlar; GM süreyi kısa bir payla keser', async () => {
-    const all = ['A', 'B', 'C', 'D'], p = await play(all);
-    await p.send('B', 'next');
-    await ready(p, ['A', 'B', 'C']);
-    await p.send('A', 'next');
-    expect(game(p).phase).toBe('create');
-    await p.advance(4000);
-    expect(game(p).phase).toBe('vote');
-    expect(game(p).rivals).toEqual(['A', 'B', 'C']);
-    expect(p.views().privates.D!.game!.action!.options).toHaveLength(3);
-  });
-
   it('dört kişide yarışan ayrılırsa rakibi kazanır', async () => {
     const all = ['A', 'B', 'C', 'D'], p = await play(all);
-    await ready(p, all);
     for (const [by, to] of [['A', 'B'], ['B', 'C'], ['C', 'B'], ['D', 'C']] as const) await p.send(by, 'act', to);
     await p.send('A', 'next');
     expect(game(p).rivals).toEqual(['B', 'C']);
@@ -157,19 +143,71 @@ describe('Tıpkısının Aynısı', () => {
     expect(p.state.game).toBeNull();
   });
 
-  it('finalde eşitlik unvanı paylaştırır; karakteri olmayan tek kişi oyunu kilitlemez', async () => {
+  it('finalde eşitlik unvanı paylaştırır', async () => {
     const all = ['A', 'B', 'C', 'D'], p = await play(all);
-    await ready(p, all);
     for (const [by, to] of [['A', 'B'], ['B', 'C'], ['C', 'B'], ['D', 'C']] as const) await p.send(by, 'act', to);
     await p.send('A', 'next');
     await p.send('A', 'act', 'B');
     await p.send('D', 'act', 'C');
     expect([p.state.players.B!.score, p.state.players.C!.score]).toEqual([25, 25]);
+  });
 
-    const q = await play(['A', 'B']);
-    await q.advance(200_000);
-    expect(game(q).phase).toBe('create');
-    await q.send('A', 'next');
-    expect(q.state.game).toBeNull();
+  it('karakteri olmayan yarışmaz ama oy verir; iki karakter bile yoksa eksikler beklenir', async () => {
+    const p = await play(['A', 'B', 'C'], ['A', 'B']);
+    expect(game(p).rivals).toEqual(['A', 'B']);
+    expect(p.views().privates.C!.game!.action!.options).toHaveLength(2);
+
+    const q = await play(['A', 'B', 'C'], ['A']);
+    expect([game(q).phase, game(q).answered]).toEqual(['create', ['A']]);
+    await ready(q, ['B', 'C']);
+    expect(game(q).phase).toBe('vote');
+    expect(q.state.players.B!.avatar).toBe(CODE);
+
+    const r = await play(['A', 'B'], []);
+    await r.advance(200_000);
+    expect(game(r).phase).toBe('create');
+    await r.send('A', 'next');
+    expect(r.state.game).toBeNull();
+  });
+
+  describe('komik mod (Tipe Bak!)', () => {
+    const JOKE = encodeAvatar(OPTIONS.map((o) => Math.max(0, o.values.findIndex((v) => v.silly))));
+
+    it('yapılan karakter asıl karakterin yerine geçmez, oylamadan önce görünmez; puanlar asıl oyuna yazılır', async () => {
+      const all = ['Ada', 'Bora', 'Cem'], p = await funny(all);
+      expect([game(p).phase, game(p).mode, game(p).steps!.names[0]]).toEqual(['create', 'funny', 'Hazırlık']);
+      await ready(p, ['Ada', 'Bora'], JOKE);
+      expect(game(p).answered).toEqual(['Ada', 'Bora']);
+      expect(JSON.stringify(p.views().pub)).not.toContain(JOKE);
+      expect(p.views().privates.Ada!.game!.look).toBe(JOKE);
+      expect(p.views().privates.Cem!.game!.look).toBeUndefined();
+      await p.send('Ada', 'act', 'edit');
+      expect(game(p).answered).toEqual(['Bora']);
+      await ready(p, ['Ada', 'Cem'], JOKE);
+      expect(game(p)).toMatchObject({ phase: 'vote', prompt: 'En komik karakter hangisi?', looks: { Ada: JOKE, Bora: JOKE, Cem: JOKE } });
+      expect(p.views().pub.players.map((x) => x.avatar)).toEqual([CODE, CODE, CODE]);
+      await p.send('Ada', 'act', 'Bora');
+      await p.send('Cem', 'act', 'Bora');
+      await p.send('Bora', 'act', 'Cem');
+      await p.send('Ada', 'next');
+      expect(p.state.summary).toMatchObject({ game: 'lookalike', mode: 'funny' });
+      expect(p.state.players.Bora!.breakdown).toEqual({ lookalike: 10 });
+    });
+
+    it('süre bitince eldeki karakterlerle başlar; GM süreyi kısa bir payla keser', async () => {
+      const p = await funny(['A', 'B', 'C', 'D']);
+      await p.send('B', 'next');
+      await ready(p, ['A', 'B', 'C'], JOKE);
+      await p.send('A', 'next');
+      expect(game(p).phase).toBe('create');
+      await p.advance(4000);
+      expect(game(p).phase).toBe('vote');
+      expect(game(p).rivals).toEqual(['A', 'B', 'C']);
+      expect(p.views().privates.D!.game!.action!.options).toHaveLength(3);
+    });
+
+    it('bilinmeyen mod oyun başlatmaz', async () => {
+      for (const id of ['lookalike:x', 'lookalike:', 'nhie:funny', 'lookalike:toString']) expect((await play(['A', 'B'], ['A', 'B'], id)).state.game).toBeNull();
+    });
   });
 });

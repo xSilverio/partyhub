@@ -1,9 +1,12 @@
 // Host'un (TV) tuttuğu gizli tam durum. Telefonlara asla bu hâliyle gitmez.
+import type { GameMode } from '../games';
 import type { Difficulty, GameId, Player, Question, ThemeId, TimelineEvent, TodKind, QuestionGame } from '../types';
 import type { Rng } from '../questions/rng';
 
 export interface GameState {
   id: GameId;
+  /** Oyunun farklı oynanışı; yoksa asıl hâli. */
+  mode?: GameMode;
   round: number;
   data: any;
   /** Bu oyun oturumunda kazanılan puanlar. */
@@ -18,6 +21,7 @@ export interface GameState {
 export interface Summary {
   seq: number;
   game: GameId;
+  mode?: GameMode;
   rows: { id: string; name: string; points: number }[];
 }
 

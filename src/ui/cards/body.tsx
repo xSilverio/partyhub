@@ -223,6 +223,7 @@ export function GameCard({ g, players, me }: Props) {
   return (
     <CardFrame
       game={g.id}
+      mode={g.mode}
       tone={toneOf(g)}
       level={level}
       x={g.x}

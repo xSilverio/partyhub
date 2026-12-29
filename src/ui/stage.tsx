@@ -1,7 +1,7 @@
 // TV ana sahne içeriği.
 import { useEffect, useState } from 'preact/hooks';
 import type { PublicView } from '../engine/views';
-import { GAME_NAMES } from '../types';
+import { infoOf } from '../games';
 import { Avatar } from './avatar';
 import { GameCard } from './cards/body';
 import { Figure, Mini, RevealNames, useFigureFit } from './cards/cast';
@@ -53,7 +53,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
           </>
         ) : summary ? (
           <>
-            <h1>{GAME_NAMES[summary.game]} özeti</h1>
+            <h1>{infoOf(summary.game, summary.mode).name} özeti</h1>
             <div class="summary-scene">
               {(summary.rows[0]?.points ?? 0) > 0 && (
                 <figure class="cast-one main">
@@ -107,7 +107,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
         </div>
       )}
       {/* Kurallar en altta: sığmazsa takımlar değil, kurallar kaydırılır. */}
-      {g.round === 1 && !['play', 'reveal', 'result', 'check', 'guess'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && (g.id !== 'lookalike' || g.phase === 'create') && <HowTo game={g.id} open />}
+      {g.round === 1 && !['play', 'reveal', 'result', 'check', 'guess'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && (g.id !== 'lookalike' || g.phase === 'create') && <HowTo game={g.id} mode={g.mode} open />}
       <Penalties list={view.penalties} players={view.players} />
       {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
       <DuelLines view={view} live />

@@ -1,5 +1,5 @@
 // Sahnelerin paylaştığı başlık, darbe efekti ve ekran parçalanması.
-import { splashTitle } from '../../../games';
+import { splashTitle, type GameMode } from '../../../games';
 import type { ScoreKey, ThemeId } from '../../../types';
 import { PALETTES } from './backdrop';
 import { COLORS, ICONS, type IconName } from './icons';
@@ -21,10 +21,10 @@ export function icon(name: IconName, size: number) {
 }
 
 /** Başlık `from` anında yukarıdan inip hafifçe seker. */
-export function dropTitle(game: ScoreKey, theme: ThemeId, t: number, from: number) {
+export function dropTitle(game: ScoreKey, theme: ThemeId, t: number, from: number, mode?: GameMode) {
   if (t < from) return;
   const k = smooth(from, from + .5, t);
-  title(titleFor(game), Math.round(lerp(-60, 14, k) + Math.sin(k * Math.PI) * 6), PALETTES[theme].title);
+  title(titleFor(game, mode), Math.round(lerp(-60, 14, k) + Math.sin(k * Math.PI) * 6), PALETTES[theme].title);
 }
 
 /** Anime darbesi: hız çizgileri ve yıldız patlaması. `since` darbeden geçen süre. */

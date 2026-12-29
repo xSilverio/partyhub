@@ -192,7 +192,7 @@ function faceOn(who: Look, t: number, mood: Mood, look: number, P: At, M: At) {
   if (lid) M(2, y - 1, 3, 1, lid, 2);
   if (mood === 'happy') { M(2, y, 2, 1, DARK, 1); M(1, y + 1, 1, 1, DARK, 1); M(4, y + 1, 1, 1, DARK, 1); }
   else {
-    const slim = who.eyes === 'narrow' || who.eyes === 'sleepy' || who.eyes === 'small', tall = who.eyes === 'big' || who.eyes === 'round' || mood === 'shock';
+    const slim = who.eyes === 'narrow' || who.eyes === 'sleepy' || who.eyes === 'small', tall = who.eyes === 'big' || who.eyes === 'round' || who.eyes === 'cross' || mood === 'shock';
     for (const s of [-1, 1]) {
       const inner = s < 0 ? -3 : 2, outer = s < 0 ? -4 : 3;
       const gaze = look === 0 ? inner : look > 0 ? Math.max(inner, outer) : Math.min(inner, outer), white = gaze === inner ? outer : inner;
@@ -215,7 +215,9 @@ function faceOn(who: Look, t: number, mood: Mood, look: number, P: At, M: At) {
   }
   // burun, yanak, ağız
   const ny = t + 8;
-  if (who.nose === 'wide' || who.nose === 'round') P(-2, ny, 4, 1, skin, 1); else P(-1, ny, 2, 1, skin, 1);
+  if (who.nose === 'clown') { P(-1, ny - 1, 2, 2, '#e03038', 2); P(-1, ny - 1, 1, 1, '#e03038', 4); }
+  else if (who.nose === 'pig') { M(0, ny - 1, 2, 2, '#f090a0', 3); M(0, ny, 1, 1, '#a04058', 1); }
+  else if (who.nose === 'wide' || who.nose === 'round') P(-2, ny, 4, 1, skin, 1); else P(-1, ny, 2, 1, skin, 1);
   if (who.nose === 'long' || who.nose === 'hooked' || who.nose === 'straight') P(0, ny - 1, 1, 1, skin, 1);
   M(4, ny, 2, 1, '#f07a70', 3);
   if (who.mark === 'blush') M(3, ny, 3, 2, '#f0706c', 3);
@@ -246,6 +248,8 @@ function faceOn(who: Look, t: number, mood: Mood, look: number, P: At, M: At) {
   }
   if (mood === 'happy') { M(0, my, 2, 1, '#ffffff', 2); M(2, my - 1, 1, 1, lips, 0); }
   else if (mood === 'shock') P(-1, my - 1, 2, 2, '#5a1424', 1);
+  else if (who.mouth === 'tongue') { M(0, my, 2, 1, lips, 0); P(0, my, 2, 3, '#f07088', 3); }
+  else if (who.mouth === 'gap') { M(0, my, 2, 1, '#ffffff', 2); P(0, my, 1, 1, DARK, 0); M(2, my, 1, 1, lips, 0); }
   else if (who.mouth === 'grin') { M(0, my, 2, 1, '#ffffff', 2); M(2, my, 1, 1, lips, 0); }
   else if (who.mouth === 'smirk') { P(-1, my, 3, 1, lips, 1); P(2, my - 1, 1, 1, lips, 1); }
   else if (who.mouth === 'wide' || who.mouth === 'smile') { M(0, my, who.mouth === 'wide' ? 3 : 2, 1, lips, 1); if (who.mouth === 'smile') M(2, my - 1, 1, 1, lips, 1); }
@@ -342,6 +346,7 @@ function glassesOn(who: Look, t: number, look: number, P: At, M: At) {
   const c = who.glassColor, y = t + 5;
   const dark = who.glasses === 'sun' || who.glasses === 'aviator' || who.glasses === 'heart';
   if (who.glasses === 'monocle') { P(1, y, 4, 1, c, 3); P(1, y + 3, 4, 1, c, 2); P(1, y, 1, 4, c, 2); P(4, y, 1, 4, c, 2); P(5, y + 4, 1, 3, c, 2); return; }
+  if (who.glasses === 'groucho') { M(1, y, 4, 1, DARK, 1); M(1, y + 3, 4, 1, DARK, 1); M(4, y + 1, 1, 2, DARK, 1); M(1, y - 2, 4, 1, DARK, 1); P(-1, y + 1, 2, 3, '#f0a888', 3); M(0, y + 4, 3, 1, DARK, 1); return; }
   if (dark) {
     const lens = who.glasses === 'heart' ? c : '#2a2440';
     M(1, y, 4, 3, lens, 1); M(2, y, 1, 1, lens, 4);
@@ -383,6 +388,9 @@ function hatOn(who: Look, t: number, H: number, P: At, M: At, row: (h: number, y
     case 'headphones': for (let k = -H; k < H; k++) { const y = Math.round((1 - Math.sqrt(Math.max(0, 1 - ((k + 0.5) / H) ** 2))) * 5); P(k, t - 3 + y, 1, 2, '#3a3448', 2); } M(H - 1, t + 4, 3, 5, c, 2); M(H + 1, t + 4, 1, 5, c, 1); break;
     case 'flowers': for (let k = -H; k < H; k += 3) { const y = t - 1 + Math.round(Math.abs(k + 1) / 5); P(k, y, 2, 2, [c, '#f4b0c4', '#f4cc3c'][Math.abs(k) % 3]!, 3); P(k + 2, y, 1, 1, '#3f9a58', 2); } break;
     case 'band': row(H, t, c, 2); row(H, t + 1, c, 1); break;
+    case 'cone': for (let i = 0; i < 9; i++) row(1 + Math.floor(i / 2), t - 10 + i, i === 4 || i === 5 ? A : '#f08030', 2); row(H - 1, t - 1, '#f08030', 1); break;
+    case 'bunny': M(1, t - 10, 3, 9, A, 3); M(2, t - 9, 1, 7, '#f4a0b4', 2); break;
+    case 'horns': M(4, t - 4, 3, 3, c, 2); M(6, t - 7, 2, 4, c, 3); break;
     case 'bow': M(1, t - 4, 4, 4, c, 2); M(4, t - 5, 1, 6, c, 3); P(-1, t - 3, 2, 2, c, 0); break;
   }
 }

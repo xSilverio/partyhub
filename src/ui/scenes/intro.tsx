@@ -1,6 +1,7 @@
 // TV'de oyun başlarken tam ekran pixel art giriş ve geçiş sahnesi. Tıklayınca atlanır.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PublicView } from '../../engine/views';
+import type { GameMode } from '../../games';
 import type { ThemeId } from '../../types';
 import type { SceneKey } from './pixel';
 import { PixelStage } from './PixelStage';
@@ -16,13 +17,13 @@ export function GameIntro({ view }: { view: PublicView }) {
   // İlk görünümde oyun zaten sürüyorsa (TV yenilendi) sahne tekrar oynamaz.
   const previous = useRef(game);
   useEffect(preloadSounds, []);
-  const [playing, setPlaying] = useState<{ game: SceneKey; theme: ThemeId; run: number } | null>(null);
-  const play = (next: SceneKey) => introEnabled() && setPlaying((p) => ({ game: next, theme: view.theme, run: (p?.run ?? 0) + 1 }));
+  const [playing, setPlaying] = useState<{ game: SceneKey; mode?: GameMode; theme: ThemeId; run: number } | null>(null);
+  const play = (next: SceneKey, mode?: GameMode) => introEnabled() && setPlaying((p) => ({ game: next, mode, theme: view.theme, run: (p?.run ?? 0) + 1 }));
 
   useEffect(() => {
     if (game === previous.current) return;
     previous.current = game;
-    if (game) play(game);
+    if (game) play(game, view.game?.mode);
     else setPlaying(null);
   }, [game]);
 
@@ -32,7 +33,7 @@ export function GameIntro({ view }: { view: PublicView }) {
   useNewcomers(view.duels.filter((d) => d.status === 'picking').map((d) => d.id), () => !game && play('duel'));
 
   if (!playing) return null;
-  return <PixelStage key={playing.run} game={playing.game} theme={playing.theme} onDone={() => setPlaying(null)} />;
+  return <PixelStage key={playing.run} game={playing.game} mode={playing.mode} theme={playing.theme} onDone={() => setPlaying(null)} />;
 }
 
 /** Listede ilk kez görülen bir kimlik olduğunda `onNew` çağrılır. */

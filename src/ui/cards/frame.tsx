@@ -1,6 +1,6 @@
 // Bütün oyunların ortak kart iskeleti. Üst: oyun adı, tur, zorluk, süre. Orta: odak. Alt: kural ya da gizlilik.
 import type { ComponentChildren } from 'preact';
-import { GAMES } from '../../games';
+import { infoOf, type GameMode } from '../../games';
 import { MULTIPLIERS } from '../../score';
 import { DIFFICULTY_NAMES, type Difficulty, type ScoreKey } from '../../types';
 import { EmojiIcon } from '../scenes/PixelIcon';
@@ -13,6 +13,7 @@ export function LevelBadge({ level, x }: { level: Difficulty; x?: number }) {
 
 interface Props {
   game: ScoreKey;
+  mode?: GameMode;
   /** Renk tonu: gece, doğruluk, cesaret… (bkz. cards.css). */
   tone?: string;
   level?: Difficulty;
@@ -24,11 +25,11 @@ interface Props {
   children?: ComponentChildren;
 }
 
-export function CardFrame({ game, tone = '', level, x, tags, clock, note, children }: Props) {
+export function CardFrame({ game, mode, tone = '', level, x, tags, clock, note, children }: Props) {
   return (
     <article class={`game-card ${tone}`} data-game={game}>
       <header class="gc-head">
-        <span class="gc-name"><EmojiIcon emoji={GAMES[game].icon} /> {GAMES[game].name}</span>
+        <span class="gc-name"><EmojiIcon emoji={infoOf(game, mode).icon} /> {infoOf(game, mode).name}</span>
         <span class="gc-tags">
           {tags}
           {level && <LevelBadge level={level} x={x} />}

@@ -1,14 +1,15 @@
-// Tıpkısının Aynısı: herkes karakterini kendine benzetir, sonra ayna turnuvası başlar.
+// Tıpkısının Aynısı: partinin başında yapılan karakterler ayna turnuvasında yarışır; kendine en çok benzeyen kazanır.
+// Komik mod (Tipe Bak!): herkes süreye karşı yalnızca bu oyun için bir karakter yapar; en çok güldüren kazanır.
 // 5+ karakter: eleme (ilk 4) → iki yarı final → final. 4 karakter: eleme (ilk 2) → final. Daha azı: tek oylama.
 import { isAvatar } from '../../avatar';
-import { GAMES } from '../../games';
+import { infoOf } from '../../games';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import { timeOf } from '../times';
 import type { Ctx, HostState } from '../state';
 
 type Stage = 'create' | 'single' | 'cut' | 'semi1' | 'semi2' | 'final';
-const NAMES: Record<Stage, string> = { create: 'Benzet', single: 'Oylama', cut: 'Eleme', semi1: '1. yarı final', semi2: '2. yarı final', final: 'Final' };
+const NAMES: Record<Stage, string> = { create: 'Hazırlık', single: 'Oylama', cut: 'Eleme', semi1: '1. yarı final', semi2: '2. yarı final', final: 'Final' };
 /** GM süreyi keserse telefonlardaki yarım karakterler bu arada gelir. */
 const GRACE_MS = 4000;
 /** Puan çarpanları: elemeyi geçmek, yarı finali kazanmak, turnuvayı kazanmak. */
@@ -19,6 +20,8 @@ interface Data {
   stage: Stage;
   plan: Stage[];
   deadline: number;
+  /** Komik modda bu oyun için yapılan karakterler; asıl karakterlere dokunulmaz. */
+  looks?: Record<string, string>;
   /** Karakterini bitirenler. */
   ready: string[];
   /** Bu turda oylananlar. */
@@ -34,14 +37,21 @@ interface Data {
 }
 
 const fresh = (): Data => ({ phase: 'create', stage: 'create', plan: ['create'], deadline: 0, ready: [], rivals: [], votes: {}, total: {}, pairs: [], finalists: [], passed: [] });
-const entrants = (state: HostState) => activePlayers(state).filter((p) => p.avatar);
+const funny = (state: HostState) => state.game?.mode === 'funny';
+const lookFor = (state: HostState, data: Data, id: string) => (funny(state) ? data.looks?.[id] : state.players[id]?.avatar);
+const entrants = (state: HostState, data: Data) => activePlayers(state).filter((p) => lookFor(state, data, p.id));
+const QUESTIONS = {
+  same: { duel: 'Hangisi daha çok benziyor?', all: 'Kimin karakteri kendisine en çok benziyor?', best: 'Kendine en çok benzeyen', make: 'Karakterini oluştur!' },
+  funny: { duel: 'Hangisi daha komik?', all: 'En komik karakter hangisi?', best: 'En komik karakter', make: 'En komik karakteri yap!' },
+};
+const words = (state: HostState) => QUESTIONS[funny(state) ? 'funny' : 'same'];
 const isDuel = (data: Data) => data.stage !== 'single' && data.stage !== 'cut';
 /** Kapışan iki kişi oy vermez; kalabalık turlarda herkes kendisi dışında birine verir. */
 const voters = (state: HostState, data: Data) =>
   activePlayers(state).filter((p) => (isDuel(data) ? !data.rivals.includes(p.id) : data.rivals.some((r) => r !== p.id)));
 const votesFor = (data: Data, id: string) => Object.keys(data.votes).filter((v) => data.votes[v] === id);
 const planFor = (count: number): Stage[] =>
-  count >= 5 ? ['create', 'cut', 'semi1', 'semi2', 'final'] : count === 4 ? ['create', 'cut', 'final'] : ['create', 'single'];
+  count >= 5 ? ['cut', 'semi1', 'semi2', 'final'] : count === 4 ? ['cut', 'final'] : ['single'];
 const isLast = (data: Data) => data.stage === data.plan.at(-1) && data.stage !== 'create';
 
 /** Oya, eşitse önceki turların oyuna, o da eşitse kuraya göre sıralar. */
@@ -70,7 +80,7 @@ function settle(ctx: Ctx, data: Data) {
     data.passed = top ? order.filter((id) => votesFor(data, id).length === top) : isDuel(data) && order.length === 1 ? order : [];
     data.passed.forEach((id) => give(ctx, id, 'lookalike', data.stage === 'final' ? TITLE : 1));
     const names = data.passed.map((id) => nameOf(state, id)).join(', ');
-    if (names) log(ctx, 'lookalike', data.stage === 'final' ? `${GAMES.lookalike.short} şampiyonu: ${names} 🏆` : `Kendine en çok benzeyen: ${names} (${top} oy)`, true);
+    if (names) log(ctx, 'lookalike', data.stage === 'final' ? `${infoOf('lookalike', state.game?.mode).short} şampiyonu: ${names} 🏆` : `${words(state).best}: ${names} (${top} oy)`, true);
   }
   for (const id of data.rivals) data.total[id] = (data.total[id] ?? 0) + votesFor(data, id).length;
 }
@@ -79,27 +89,33 @@ function openVote(ctx: Ctx, data: Data, stage: Stage) {
   const { state } = ctx;
   const here = (ids: string[]) => ids.filter((id) => state.players[id]?.status === 'active');
   data.stage = stage;
-  data.rivals = here(stage === 'semi1' ? data.pairs[0] ?? [] : stage === 'semi2' ? data.pairs[1] ?? [] : stage === 'final' ? data.finalists : entrants(state).map((p) => p.id));
+  data.rivals = here(stage === 'semi1' ? data.pairs[0] ?? [] : stage === 'semi2' ? data.pairs[1] ?? [] : stage === 'final' ? data.finalists : entrants(state, data).map((p) => p.id));
   Object.assign(data, { phase: 'vote', deadline: 0, votes: {}, passed: [] });
   if (data.rivals.length < 2 || !voters(state, data).length) settle(ctx, data);
 }
 
-/** Karakter süresi biter; en az iki karakter yoksa beklenir. */
+/** Turnuvayı açar; en az iki karakter yoksa beklenir. */
 function begin(ctx: Ctx, data: Data): boolean {
-  const count = entrants(ctx.state).length;
+  const count = entrants(ctx.state, data).length;
   data.deadline = 0;
   if (count < 2) return false;
-  data.plan = planFor(count);
-  openVote(ctx, data, data.plan[1]!);
+  const [first] = (data.plan = planFor(count));
+  openVote(ctx, data, first!);
   return true;
 }
 
-const allReady = (ctx: Ctx, data: Data) => activePlayers(ctx.state).every((p) => p.avatar && data.ready.includes(p.id));
+const allReady = (ctx: Ctx, data: Data) => activePlayers(ctx.state).every((p) => lookFor(ctx.state, data, p.id) && data.ready.includes(p.id));
 const allVoted = (ctx: Ctx, data: Data) => voters(ctx.state, data).every((p) => data.votes[p.id]);
 
 export const lookalike: GameModule<Data> = {
   async start(ctx) {
-    return { ...fresh(), deadline: ctx.now + timeOf(ctx.state, 'lookalike') * 1000 };
+    const data = fresh(), { state } = ctx;
+    if (funny(state)) data.looks = {};
+    // Karakterler partinin başında yapıldı: hemen oylanır. Yalnızca iki karakter bile yoksa eksikler beklenir.
+    else if (begin(ctx, data)) return data;
+    else data.ready = entrants(state, data).map((p) => p.id);
+    data.deadline = ctx.now + timeOf(state, 'lookalike') * 1000;
+    return data;
   },
   act(ctx, data, id, value) {
     if (data.phase === 'create') {
@@ -107,7 +123,8 @@ export const lookalike: GameModule<Data> = {
       if (!p || p.status !== 'active') return;
       data.ready = data.ready.filter((x) => x !== id);
       if (!isAvatar(value)) return; // "edit": karakterine geri döner
-      p.avatar = value;
+      if (funny(ctx.state)) (data.looks ??= {})[id] = value;
+      else p.avatar = value;
       data.ready.push(id);
       if (allReady(ctx, data)) begin(ctx, data);
       return;
@@ -154,14 +171,15 @@ export const lookalike: GameModule<Data> = {
   // Aralık: turnuvanın tamamı.
   checkpoint: (_s, data) => data.phase === 'reveal' && isLast(data),
   pub(state, data) {
-    const plan = data.phase === 'create' ? planFor(Math.max(activePlayers(state).length, 2)) : data.plan;
+    const say = words(state);
+    const plan: Stage[] = data.phase === 'create' ? ['create', ...planFor(Math.max(activePlayers(state).length, 2))] : data.plan;
     const base = { phase: data.phase, title: NAMES[data.stage], steps: { names: plan.map((s) => NAMES[s]), at: plan.indexOf(data.stage) } };
     if (data.phase === 'create') {
       const all = activePlayers(state);
       return {
         ...base,
-        title: 'Karakterini kendine benzet',
-        prompt: data.deadline || entrants(state).length > 1 ? 'Karakterini kendine benzet!' : 'Turnuva için en az iki karakter gerekli.',
+        title: say.make.slice(0, -1),
+        prompt: data.deadline || entrants(state, data).length > 1 ? say.make : 'Turnuva için en az iki karakter gerekli.',
         deadline: data.deadline || undefined,
         answered: data.ready,
         progress: { done: data.ready.length, total: all.length },
@@ -175,7 +193,8 @@ export const lookalike: GameModule<Data> = {
     return {
       ...base,
       rivals: data.rivals,
-      prompt: isDuel(data) ? 'Hangisi daha çok benziyor?' : 'Kimin karakteri kendisine en çok benziyor?',
+      looks: funny(state) ? Object.fromEntries(data.rivals.flatMap((id) => (data.looks?.[id] ? [[id, data.looks[id]]] : []))) : undefined,
+      prompt: isDuel(data) ? say.duel : say.all,
       progress: { done: voted.length, total: able.length },
       answered: open ? voted : undefined,
       reveal: open
@@ -191,12 +210,14 @@ export const lookalike: GameModule<Data> = {
     };
   },
   priv(state, data, id) {
+    const say = words(state);
     if (data.phase === 'create') {
-      return data.ready.includes(id) ? { action: { command: 'act', title: 'Karakterin hazır. Diğerleri bekleniyor.', options: [{ value: 'edit', label: 'Karakterime dön', icon: '✏️' }] } } : { info: ['Karakterini kendine benzet!'] };
+      const look = funny(state) ? data.looks?.[id] : undefined;
+      return data.ready.includes(id) ? { look, action: { command: 'act', title: 'Karakterin hazır. Diğerleri bekleniyor.', options: [{ value: 'edit', label: 'Karakterime dön', icon: '✏️' }] } } : { look, info: [say.make] };
     }
     if (data.phase !== 'vote') return {};
     if (!voters(state, data).some((p) => p.id === id)) return { info: [data.rivals.includes(id) ? 'Yarışıyorsun! Oylar geliyor 🤞' : 'Oylama sürüyor.'] };
-    const options = data.rivals.filter((r) => r !== id).map((r) => ({ value: r, label: nameOf(state, r), avatar: state.players[r]?.avatar }));
-    return { action: { command: 'act', title: isDuel(data) ? 'Hangisi daha çok benziyor?' : 'En çok kendine benzeyen kim?', options, selected: data.votes[id] } };
+    const options = data.rivals.filter((r) => r !== id).map((r) => ({ value: r, label: nameOf(state, r), avatar: lookFor(state, data, r) }));
+    return { action: { command: 'act', title: isDuel(data) ? say.duel : say.all, options, selected: data.votes[id] } };
   },
 };

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { applyTheme, THEME_NAMES } from '../theme';
 import type { SceneKey } from './scenes/pixel';
+import { infoOf, type GameMode } from '../games';
 import { GAME_NAMES, THEMES, type ThemeId } from '../types';
 import { SCENES } from './scenes/pixel';
 import { PixelStage } from './scenes/PixelStage';
@@ -12,7 +13,7 @@ const BACKGROUNDS: BgGame[] = ['ice_breaker', 'truth_or_dare', 'nhie', 'most_lik
 export function ScenePreview() {
   const [bg, setBg] = useState<BgGame>('ice_breaker');
   const [theme, setTheme] = useState<ThemeId>('christmas');
-  const [shown, setShown] = useState<{ game: SceneKey; run: number } | null>(null);
+  const [shown, setShown] = useState<{ game: SceneKey; mode?: GameMode; run: number } | null>(null);
   useEffect(() => applyTheme(theme), [theme]);
   return (
     <main class="join col">
@@ -44,7 +45,10 @@ export function ScenePreview() {
           {GAME_NAMES[game]} ▶
         </button>
       ))}
-      {shown && <PixelStage key={shown.run} game={shown.game} theme={theme} onDone={() => setShown(null)} />}
+      <button class="primary" data-game="funny" onClick={() => setShown({ game: 'lookalike', mode: 'funny', run: (shown?.run ?? 0) + 1 })}>
+        {infoOf('lookalike', 'funny').name} ▶
+      </button>
+      {shown && <PixelStage key={shown.run} game={shown.game} mode={shown.mode} theme={theme} onDone={() => setShown(null)} />}
     </main>
   );
 }

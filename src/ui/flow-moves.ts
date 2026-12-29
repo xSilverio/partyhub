@@ -1,8 +1,7 @@
 // TV oyun akışı: art arda gelen iki herkese açık görünümün farkından hamle çıkarır.
 // Yalnızca PublicView okur; TV'ye gitmeyen bir bilgi (rol, yazar, oy, kart) buraya da gelemez.
 import type { PublicGame, PublicView } from '../engine/views';
-import { GAMES } from '../games';
-import type { GameId } from '../types';
+import { GAMES, infoOf } from '../games';
 
 export interface Move {
   /** Aynı kimlikli hamle yeni satır açmaz, öncekinin yerine geçer. */
@@ -64,8 +63,8 @@ export function movesBetween(prev: PublicView, next: PublicView, at: number): Mo
   const g = next.game;
   const p = prev.game?.id === g?.id ? prev.game : null;
   if (g) {
-    const icon = GAMES[g.id].icon;
-    if (!p) out.push({ id: `start:${g.id}`, icon, text: `${GAMES[g.id].short} başladı`, big: true });
+    const { icon, short } = infoOf(g.id, g.mode);
+    if (!p) out.push({ id: `start:${g.id}`, icon, text: `${short} başladı`, big: true });
     const turn = `${g.id}:${g.round}:${g.title ?? ''}`;
     if (g.kind && (g.kind !== p?.kind || g.round !== p.round) && g.activeId) {
       out.push({ id: `kind:${turn}`, icon: g.kind === 'dare' ? '🔥' : '🗣️', text: `${name(g.activeId)} ${g.kind === 'dare' ? 'Cesaret' : 'Doğruluk'} seçti` });
@@ -100,7 +99,7 @@ export function movesBetween(prev: PublicView, next: PublicView, at: number): Mo
 
   if (next.summary && next.summary.seq !== prev.summary?.seq) {
     const [first] = next.summary.rows;
-    out.push({ id: `sum:${next.summary.seq}`, icon: '🏁', text: `${GAMES[next.summary.game as GameId].short} bitti`, note: first?.points ? `${first.name} +${first.points}` : undefined, big: true });
+    out.push({ id: `sum:${next.summary.seq}`, icon: '🏁', text: `${infoOf(next.summary.game, next.summary.mode).short} bitti`, note: first?.points ? `${first.name} +${first.points}` : undefined, big: true });
   }
   return out.map((m) => ({ ...m, at }));
 }

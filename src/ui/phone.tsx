@@ -1,5 +1,5 @@
 // Telefon kabuğu: üst düello menüsü, ara zorluk bandı, orta alan, popup, alt Jukebox çekmecesi.
-import { GAMES } from '../games';
+import { GAMES, infoOf } from '../games';
 import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
@@ -128,7 +128,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   const controls = { pub, me, send };
   // Oyun sürerken ekran kendiliğinden araya girmez.
   const creating = !pub.game && !pub.final && (editing ?? !me.avatar);
-  // Tıpkısının Aynısı'nda herkes karakterini oyunun içinde, süreye karşı yapar.
+  // Tipe Bak!'ta herkes bu oyuna özel bir karakteri süreye karşı yapar; Tıpkısının Aynısı'nda yalnızca karakteri olmayanlar.
   const racing = pub.game?.id === 'lookalike' && pub.game.phase === 'create' && !pub.game.answered?.includes(me.id) ? pub.game : null;
   const bg = pub.final ? 'final' : (pub.game?.id ?? (me.ice ? 'ice_breaker' : me.duel ? 'duel' : undefined));
   return (
@@ -166,7 +166,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
               </div>
             )}
             {/* Kelime kartı açıkken ekranda yalnızca kart ve düğmeler kalır. */}
-            {(pub.game || me.ice) && !me.game?.card && <HowTo game={pub.game?.id ?? 'ice_breaker'} open={false} />}
+            {(pub.game || me.ice) && !me.game?.card && <HowTo game={pub.game?.id ?? 'ice_breaker'} mode={pub.game?.mode} open={false} />}
             <Central {...controls} />
             {pub.final && pub.final.step >= FINAL_STEPS - 1 && (
               <button class="primary" onClick={() => void saveMemory(pub)}>📸 Gece hatırasını kaydet</button>
@@ -183,7 +183,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
             {popup === 'invite' && me.iceInvite && <ActionPanel data={me.iceInvite} send={send} />}
             {popup === 'summary' && pub.summary && (
               <>
-                <h2>{GAME_NAMES[pub.summary.game]} bitti</h2>
+                <h2>{infoOf(pub.summary.game, pub.summary.mode).name} bitti</h2>
                 <div class="big">+{mine?.points ?? 0}</div>
                 <p>Toplam puanın: <b>{me.score}</b></p>
               </>

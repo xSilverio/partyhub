@@ -1,4 +1,5 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
+import type { GameMode } from '../games';
 import type { ReactionEvent } from '../reactions';
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent, TodKind } from '../types';
 import type { PerkId } from '../perks';
@@ -14,6 +15,7 @@ export interface Reveal {
 
 export interface PublicGame {
   id: GameId;
+  mode?: GameMode;
   round: number;
   phase: string;
   title?: string;
@@ -28,6 +30,8 @@ export interface PublicGame {
   crew?: string[];
   /** Bu turda oylanan oyuncular (Tıpkısının Aynısı). */
   rivals?: string[];
+  /** Oylananların yalnızca bu oyun için yaptığı karakterler; oylama açılınca görünür. */
+  looks?: Record<string, string>;
   /** Turnuvanın adımları ve sıradaki. */
   steps?: { names: string[]; at: number };
   /** Takımlı oyunlarda skor; `turn` sıradaki takım. */
@@ -69,6 +73,8 @@ export interface PrivateGame {
   info?: string[];
   /** Yalnızca görmesi gereken telefona giden kelime kartı. `telling` false ise rakip takımın kopyası. */
   card?: { word: string; banned?: string[]; level?: Difficulty; telling: boolean };
+  /** Oyuncunun bu oyun için gönderdiği kendi karakteri. */
+  look?: string;
   /** Oyuncunun takımı. */
   team?: string;
 }

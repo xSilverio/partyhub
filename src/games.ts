@@ -31,11 +31,20 @@ export const GAMES: Record<ScoreKey, GameInfo> = {
   twotruths: { name: 'İki Doğru Bir Yalan', short: 'İki Doğru Bir Yalan', icon: '🤥', rule: 'Yalanı bulan puan alır.', splash: 2 },
 };
 
+/** Bir oyunun farklı oynanışı. Puanlar ve kayıtlar asıl oyunun kimliğiyle tutulur; yalnızca görünen metin değişir. */
+export type GameMode = 'funny';
+const MODES: Partial<Record<ScoreKey, Record<GameMode, GameInfo>>> = {
+  lookalike: { funny: { name: 'Tipe Bak!', short: 'Tipe Bak', icon: '🤪', rule: 'En çok güldüren kazanır; her turu geçen puan alır.' } },
+};
+/** Oyunun, seçilen oynanışa göre ekranda görünen bilgisi. */
+export const infoOf = (game: ScoreKey, mode?: GameMode): GameInfo => (mode && MODES[game]?.[mode]) || GAMES[game];
+export const hasMode = (game: ScoreKey, mode: string): mode is GameMode => Object.hasOwn(MODES[game] ?? {}, mode);
+
 export const GAME_NAMES = Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, g.name])) as Record<ScoreKey, string>;
 
 /** Açılış sahnesindeki büyük harfli başlık, en fazla iki satır. */
-export function splashTitle(game: ScoreKey): string[] {
-  const { name, splash, lang = 'tr' } = GAMES[game];
+export function splashTitle(game: ScoreKey, mode?: GameMode): string[] {
+  const { name, splash, lang = 'tr' } = infoOf(game, mode);
   const words = name.toLocaleUpperCase(lang).split(' ');
   return splash ? [words.slice(0, splash).join(' '), words.slice(splash).join(' ')] : [words.join(' ')];
 }

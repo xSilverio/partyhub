@@ -18,10 +18,10 @@ export interface HairStyle {
   tie?: Tie;
 }
 export type Face = 'oval' | 'round' | 'square' | 'heart' | 'long' | 'diamond' | 'pointed' | 'full';
-export type Eyes = 'almond' | 'round' | 'big' | 'narrow' | 'upturned' | 'downturned' | 'sleepy' | 'lashes' | 'hooded' | 'small';
+export type Eyes = 'almond' | 'round' | 'big' | 'narrow' | 'upturned' | 'downturned' | 'sleepy' | 'lashes' | 'hooded' | 'small' | 'cross';
 export type Brows = 'straight' | 'arched' | 'thick' | 'thin' | 'raised' | 'angry' | 'bushy' | 'short' | 'uni' | 'none';
-export type Nose = 'small' | 'straight' | 'hooked' | 'wide' | 'snub' | 'long' | 'round' | 'pointed' | 'button';
-export type Mouth = 'smile' | 'flat' | 'full' | 'thin' | 'grin' | 'smirk' | 'tiny' | 'serious' | 'wide';
+export type Nose = 'small' | 'straight' | 'hooked' | 'wide' | 'snub' | 'long' | 'round' | 'pointed' | 'button' | 'clown' | 'pig';
+export type Mouth = 'smile' | 'flat' | 'full' | 'thin' | 'grin' | 'smirk' | 'tiny' | 'serious' | 'wide' | 'tongue' | 'gap';
 export type Mark = 'none' | 'freckles' | 'freckles2' | 'mole' | 'lipmole' | 'blush' | 'dimples' | 'scar' | 'wrinkles' | 'eyebags';
 export type Makeup = 'none' | 'liner' | 'blue' | 'purple' | 'gold' | 'rose';
 export type Beard = 'none' | 'stubble' | 'moustache' | 'thickstache' | 'handlebar' | 'goatee' | 'chin' | 'short' | 'full' | 'long' | 'strap' | 'burns' | 'vandyke';
@@ -30,8 +30,8 @@ export type Outfit =
   | 'suit' | 'vest' | 'overalls' | 'apron' | 'dress' | 'blouse' | 'tank' | 'jersey' | 'coat';
 export type Bottom = 'pants' | 'jeans' | 'shorts' | 'skirt' | 'longskirt' | 'leggings' | 'joggers' | 'wide';
 export type Shoes = 'boots' | 'sneakers' | 'loafers' | 'heels' | 'sandals' | 'highboots';
-export type Glasses = 'none' | 'round' | 'square' | 'thick' | 'thin' | 'cat' | 'sun' | 'aviator' | 'half' | 'big' | 'heart' | 'monocle';
-export type Hat = 'none' | 'cap' | 'backcap' | 'beanie' | 'straw' | 'fedora' | 'cowboy' | 'scarf' | 'bandana' | 'crown' | 'headphones' | 'flowers' | 'tophat' | 'bucket' | 'band' | 'beret' | 'bow' | 'turban';
+export type Glasses = 'none' | 'round' | 'square' | 'thick' | 'thin' | 'cat' | 'sun' | 'aviator' | 'half' | 'big' | 'heart' | 'monocle' | 'groucho';
+export type Hat = 'none' | 'cap' | 'backcap' | 'beanie' | 'straw' | 'fedora' | 'cowboy' | 'scarf' | 'bandana' | 'crown' | 'headphones' | 'flowers' | 'tophat' | 'bucket' | 'band' | 'beret' | 'bow' | 'turban' | 'cone' | 'bunny' | 'horns';
 export type Earring = 'none' | 'stud' | 'hoop' | 'pearl' | 'drop' | 'multi' | 'single';
 export type Neck = 'none' | 'necklace' | 'chain' | 'bowtie' | 'tie' | 'scarf' | 'pearls' | 'pendant' | 'choker';
 export type Prop = 'none' | 'cane' | 'backpack' | 'coffee' | 'phone' | 'book' | 'guitar' | 'cat' | 'flower' | 'ball';
@@ -52,10 +52,12 @@ export type Group = 'Yüz' | 'Göz' | 'Saç' | 'Vücut' | 'Giysi' | 'Ekstra';
 export const GROUPS: { name: Group; icon: string }[] = [
   { name: 'Yüz', icon: '🙂' }, { name: 'Göz', icon: '👁️' }, { name: 'Saç', icon: '💇' }, { name: 'Vücut', icon: '🧍' }, { name: 'Giysi', icon: '👕' }, { name: 'Ekstra', icon: '👓' },
 ];
-export interface Value { name: string; swatch?: string; v: unknown }
+/** `silly`: yalnızca en komik karakter modunda sunulan şaka parçası. */
+export interface Value { name: string; swatch?: string; v: unknown; silly?: boolean }
 export interface Option { key: keyof Look; label: string; group: Group; values: Value[] }
 
 const named = <T,>(list: [T, string][]): Value[] => list.map(([v, name]) => ({ v, name }));
+const silly = <T,>(list: [T, string][]): Value[] => named(list).map((o) => ({ ...o, silly: true }));
 const colors = (list: string[], first?: string): Value[] => [
   ...(first ? [{ v: null, name: first }] : []),
   ...list.map((c, i) => ({ v: c, name: `${i + 1}`, swatch: c })),
@@ -142,13 +144,13 @@ const HAIRS: [HairStyle, string][] = [
 
 /** Kodun sırası bu listedir. */
 export const OPTIONS: Option[] = [
-  { key: 'skin', label: 'Ten', group: 'Yüz', values: colors(SKINS) },
+  { key: 'skin', label: 'Ten', group: 'Yüz', values: [...colors(SKINS), ...['#7cc85c', '#5cace8', '#b07ce0', '#f484b4'].map((c, i) => ({ v: c, name: ['Yeşil', 'Mavi', 'Mor', 'Pembe'][i]!, swatch: c, silly: true }))] },
   { key: 'face', label: 'Yüz şekli', group: 'Yüz', values: named<Face>([['oval', 'Oval'], ['round', 'Yuvarlak'], ['square', 'Köşeli'], ['heart', 'Kalp'], ['long', 'Uzun'], ['diamond', 'Elmas'], ['pointed', 'Sivri çene'], ['full', 'Dolgun']]) },
-  { key: 'nose', label: 'Burun', group: 'Yüz', values: named<Nose>([['small', 'Küçük'], ['straight', 'Düz'], ['hooked', 'Kemerli'], ['wide', 'Geniş'], ['snub', 'Kalkık'], ['long', 'Uzun'], ['round', 'Yuvarlak'], ['pointed', 'Sivri'], ['button', 'Düğme']]) },
-  { key: 'mouth', label: 'Ağız', group: 'Yüz', values: named<Mouth>([['smile', 'Gülümseyen'], ['flat', 'Düz'], ['full', 'Dolgun'], ['thin', 'İnce'], ['grin', 'Dişlerini gösteren'], ['smirk', 'Yandan gülen'], ['tiny', 'Küçük'], ['serious', 'Ciddi'], ['wide', 'Geniş']]) },
+  { key: 'nose', label: 'Burun', group: 'Yüz', values: named<Nose>([['small', 'Küçük'], ['straight', 'Düz'], ['hooked', 'Kemerli'], ['wide', 'Geniş'], ['snub', 'Kalkık'], ['long', 'Uzun'], ['round', 'Yuvarlak'], ['pointed', 'Sivri'], ['button', 'Düğme']]).concat(silly<Nose>([['clown', 'Palyaço'], ['pig', 'Domuzcuk']])) },
+  { key: 'mouth', label: 'Ağız', group: 'Yüz', values: named<Mouth>([['smile', 'Gülümseyen'], ['flat', 'Düz'], ['full', 'Dolgun'], ['thin', 'İnce'], ['grin', 'Dişlerini gösteren'], ['smirk', 'Yandan gülen'], ['tiny', 'Küçük'], ['serious', 'Ciddi'], ['wide', 'Geniş']]).concat(silly<Mouth>([['tongue', 'Dil çıkaran'], ['gap', 'Eksik dişli']])) },
   { key: 'lips', label: 'Dudak rengi', group: 'Yüz', values: colors(LIPS, 'Doğal') },
   { key: 'mark', label: 'Yüz detayı', group: 'Yüz', values: named<Mark>([['none', 'Yok'], ['freckles', 'Çil'], ['freckles2', 'Bol çil'], ['mole', 'Yanakta ben'], ['lipmole', 'Dudak üstünde ben'], ['blush', 'Al yanak'], ['dimples', 'Gamze'], ['scar', 'Yara izi'], ['wrinkles', 'Kırışık'], ['eyebags', 'Göz altı']]) },
-  { key: 'eyes', label: 'Göz şekli', group: 'Göz', values: named<Eyes>([['almond', 'Badem'], ['round', 'Yuvarlak'], ['big', 'İri'], ['narrow', 'Kısık'], ['upturned', 'Çekik'], ['downturned', 'Düşük'], ['sleepy', 'Uykulu'], ['lashes', 'Uzun kirpikli'], ['hooded', 'Derin'], ['small', 'Küçük']]) },
+  { key: 'eyes', label: 'Göz şekli', group: 'Göz', values: named<Eyes>([['almond', 'Badem'], ['round', 'Yuvarlak'], ['big', 'İri'], ['narrow', 'Kısık'], ['upturned', 'Çekik'], ['downturned', 'Düşük'], ['sleepy', 'Uykulu'], ['lashes', 'Uzun kirpikli'], ['hooded', 'Derin'], ['small', 'Küçük']]).concat(silly<Eyes>([['cross', 'Şaşı']])) },
   { key: 'eyeColor', label: 'Göz rengi', group: 'Göz', values: colors(EYES) },
   { key: 'brows', label: 'Kaş', group: 'Göz', values: named<Brows>([['straight', 'Düz'], ['arched', 'Kavisli'], ['thick', 'Kalın'], ['thin', 'İnce'], ['raised', 'Kalkık'], ['angry', 'Çatık'], ['bushy', 'Gür'], ['short', 'Kısa'], ['uni', 'Birleşik'], ['none', 'Yok']]) },
   { key: 'makeup', label: 'Göz makyajı', group: 'Göz', values: named<Makeup>([['none', 'Yok'], ['liner', 'Göz kalemi'], ['blue', 'Mavi far'], ['purple', 'Mor far'], ['gold', 'Altın far'], ['rose', 'Pembe far']]) },
@@ -169,9 +171,9 @@ export const OPTIONS: Option[] = [
   { key: 'pants', label: 'Alt rengi', group: 'Giysi', values: colors(PANTS) },
   { key: 'shoes', label: 'Ayakkabı', group: 'Giysi', values: named<Shoes>([['boots', 'Bot'], ['sneakers', 'Spor ayakkabı'], ['loafers', 'Makosen'], ['heels', 'Topuklu'], ['sandals', 'Sandalet'], ['highboots', 'Çizme']]) },
   { key: 'shoeColor', label: 'Ayakkabı rengi', group: 'Giysi', values: colors(SHOES) },
-  { key: 'glasses', label: 'Gözlük', group: 'Ekstra', values: named<Glasses>([['none', 'Yok'], ['round', 'Yuvarlak'], ['square', 'Köşeli'], ['thick', 'Kalın çerçeve'], ['thin', 'İnce çerçeve'], ['cat', 'Kedi gözü'], ['sun', 'Güneş gözlüğü'], ['aviator', 'Damla güneş gözlüğü'], ['half', 'Yarım çerçeve'], ['big', 'Büyük çerçeve'], ['heart', 'Kalpli'], ['monocle', 'Tek gözlük']]) },
+  { key: 'glasses', label: 'Gözlük', group: 'Ekstra', values: named<Glasses>([['none', 'Yok'], ['round', 'Yuvarlak'], ['square', 'Köşeli'], ['thick', 'Kalın çerçeve'], ['thin', 'İnce çerçeve'], ['cat', 'Kedi gözü'], ['sun', 'Güneş gözlüğü'], ['aviator', 'Damla güneş gözlüğü'], ['half', 'Yarım çerçeve'], ['big', 'Büyük çerçeve'], ['heart', 'Kalpli'], ['monocle', 'Tek gözlük']]).concat(silly<Glasses>([['groucho', 'Bıyıklı maske']])) },
   { key: 'glassColor', label: 'Çerçeve rengi', group: 'Ekstra', values: colors(['#2c2a38', '#6a4028', '#c89c3c', '#a8a8b8', '#566ab0', '#c0384c', '#3f8a58', '#e88cb0', '#f0ecf0']) },
-  { key: 'hat', label: 'Başlık', group: 'Ekstra', values: named<Hat>([['none', 'Yok'], ['cap', 'Kep'], ['backcap', 'Ters kep'], ['beanie', 'Bere'], ['straw', 'Hasır şapka'], ['fedora', 'Fötr'], ['cowboy', 'Kovboy şapkası'], ['scarf', 'Başörtüsü'], ['bandana', 'Bandana'], ['crown', 'Taç'], ['headphones', 'Kulaklık'], ['flowers', 'Çiçek tacı'], ['tophat', 'Silindir şapka'], ['bucket', 'Balıkçı şapkası'], ['band', 'Saç bandı'], ['beret', 'Ressam beresi'], ['bow', 'Kurdele'], ['turban', 'Bone']]) },
+  { key: 'hat', label: 'Başlık', group: 'Ekstra', values: named<Hat>([['none', 'Yok'], ['cap', 'Kep'], ['backcap', 'Ters kep'], ['beanie', 'Bere'], ['straw', 'Hasır şapka'], ['fedora', 'Fötr'], ['cowboy', 'Kovboy şapkası'], ['scarf', 'Başörtüsü'], ['bandana', 'Bandana'], ['crown', 'Taç'], ['headphones', 'Kulaklık'], ['flowers', 'Çiçek tacı'], ['tophat', 'Silindir şapka'], ['bucket', 'Balıkçı şapkası'], ['band', 'Saç bandı'], ['beret', 'Ressam beresi'], ['bow', 'Kurdele'], ['turban', 'Bone']]).concat(silly<Hat>([['cone', 'Trafik konisi'], ['bunny', 'Tavşan kulağı'], ['horns', 'Boynuz']])) },
   { key: 'hatColor', label: 'Başlık rengi', group: 'Ekstra', values: colors(CLOTHES) },
   { key: 'earring', label: 'Küpe', group: 'Ekstra', values: named<Earring>([['none', 'Yok'], ['stud', 'Tek taş'], ['hoop', 'Halka'], ['pearl', 'İnci'], ['drop', 'Sallantılı'], ['multi', 'Üçlü'], ['single', 'Tek kulak']]) },
   { key: 'neck', label: 'Boyun', group: 'Ekstra', values: named<Neck>([['none', 'Yok'], ['necklace', 'İnce kolye'], ['chain', 'Kalın zincir'], ['bowtie', 'Papyon'], ['tie', 'Kravat'], ['scarf', 'Atkı'], ['pearls', 'İnci kolye'], ['pendant', 'Uçlu kolye'], ['choker', 'Tasma kolye']]) },
@@ -185,8 +187,15 @@ const nearest = (key: keyof Look, hex: string) => Math.max(0, OPTIONS[at(key)]!.
 
 /** Rastgele karakterde her aksesuar birden çıkmasın diye "Yok" ağırlığı. */
 const RARE: Partial<Record<keyof Look, number>> = { lips: 0.75, mark: 0.6, makeup: 0.85, streak: 0.85, beard: 0.6, beardColor: 0.95, glasses: 0.65, hat: 0.7, earring: 0.6, neck: 0.7, prop: 0.75, height: 0.5 };
-export const randomAvatar = (rng: () => number = Math.random) =>
-  OPTIONS.map((o) => (RARE[o.key] && rng() < RARE[o.key]! ? 0 : Math.floor(rng() * o.values.length)));
+/** `joke`: şaka parçaları da çıkabilir, hatta sık çıkar. */
+export const randomAvatar = (rng: () => number = Math.random, joke = false) =>
+  OPTIONS.map((o) => {
+    const fun = o.values.flatMap((v, i) => (v.silly ? i : []));
+    if (joke && fun.length && rng() < 0.45) return fun[Math.floor(rng() * fun.length)]!;
+    if (RARE[o.key] && rng() < RARE[o.key]! * (joke ? 0.5 : 1)) return 0;
+    const plain = o.values.flatMap((v, i) => (v.silly ? [] : i));
+    return plain[Math.floor(rng() * plain.length)]!;
+  });
 export const encodeAvatar = (picks: number[]) => picks.join('.');
 
 /** Dokuz seçenekli ilk sürümün kodları: aynı kişiye en yakın yeni seçimler. */

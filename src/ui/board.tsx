@@ -2,7 +2,8 @@
 import { useRef } from 'preact/hooks';
 import type { PublicView } from '../engine/views';
 import { REACTIONS } from '../reactions';
-import { DIFFICULTY_NAMES, GAME_NAMES } from '../types';
+import { infoOf } from '../games';
+import { DIFFICULTY_NAMES } from '../types';
 import { Avatar } from './avatar';
 import { useAutoScroll } from './auto-scroll';
 import { PixelIcon } from './scenes/PixelIcon';
@@ -21,7 +22,7 @@ export function Board({ view }: { view: PublicView }) {
 
   return (
     <div class="card board-card">
-      <div class="muted">{g ? `${GAME_NAMES[g.id]} · bu oyunun puanları` : `Oyuncular · ${view.difficulties.map((d) => DIFFICULTY_NAMES[d]).join(' + ')}`}</div>
+      <div class="muted">{g ? `${infoOf(g.id, g.mode).name} · bu oyunun puanları` : `Oyuncular · ${view.difficulties.map((d) => DIFFICULTY_NAMES[d]).join(' + ')}`}</div>
       {g?.progress && !g.reveal && (
         <>
           <div class="board-bar"><i style={{ width: `${(100 * g.progress.done) / Math.max(1, g.progress.total)}%` }} /></div>
