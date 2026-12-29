@@ -50,7 +50,7 @@ export function Board({ view }: { view: PublicView }) {
               {penalty && '🥃'}
               {!view.started ? (p.avatar ? '✅' : '✏️') : dead ? '💀' : turn ? '🎯' : waiting ? (done ? '✅' : '⏳') : ''}
             </span>
-            {score > 0 && <b key={score} class="board-points">+{score}{score === best ? ' ⭐' : ''}</b>}
+            {score > 0 && <b key={score} class="board-points">+{score}{score === best && <span class="board-star"> ⭐</span>}</b>}
           </div>
         );
       })}

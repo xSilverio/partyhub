@@ -1,0 +1,46 @@
+/* TV oyun akışı. Tasarım 1280×720; ekran büyüdükçe tümüyle ölçeklenir (tv-scale.ts). */
+.tv .stage { flex-direction: column; }
+.tv .stage-scroll { min-height: 0; }
+.flow { flex: none; position: relative; z-index: 1; display: grid; gap: .5em; padding: .7em 1em; min-width: 0;
+  background: color-mix(in srgb, var(--bg) 90%, transparent); border-top: var(--px) solid var(--accent2); }
+.flow-now { display: flex; align-items: center; gap: .55em; min-width: 0; font-size: 1.7em; line-height: 1.15; animation: flow-in .4s steps(5); }
+/* 'big' adı puan yazılarının stilinde kullanılıyor. */
+.flow-now.hot { color: #ffe27a; }
+.flow-icon { flex: none; }
+.flow-text { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.flow-note { flex: none; max-width: 45%; margin-left: auto; padding: .1em .45em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--card); color: var(--text); box-shadow: var(--frame); }
+.flow-old { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1em; font-size: 1.2em; }
+.flow-old li { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+.flow-old li:only-child { grid-column: 1 / -1; }
+.flow.compact { padding-block: .45em; }
+.flow.compact .flow-now { font-size: 1.45em; }
+.flow.compact .flow-text { -webkit-line-clamp: 1; }
+@keyframes flow-in { from { transform: translateY(60%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .flow-now { animation: none; } }
+
+/* Uzaktan okunurluk: TV sahnesinde hiçbir yazı 20 pikselin (720p) altına inmez. */
+.tv .stage-inner > .muted, .tv .stage-inner > .how, .tv .lobby-panel .muted { font-size: 1.2em; }
+.tv .stage-inner > .card:not(.how) { font-size: 1.2em; }
+.tv .game-card { font-size: 1.3em; }
+.tv .gc-focus.xl, .tv .gc-quote.xl { font-size: 2.2em; }
+.tv .gc-focus.l, .tv .gc-quote.l { font-size: 1.85em; }
+.tv .gc-focus.m, .tv .gc-quote.m { font-size: 1.5em; }
+.tv .gc-focus.s, .tv .gc-quote.s { font-size: 1.25em; }
+.tv .gc-choices.lines { grid-template-columns: 1fr; }
+.tv .gc-foot { font-size: .95em; }
+.tv .gc-person b { font-size: 1.9em; }
+.tv .game-card > .countdown { font-size: 3em; }
+.tv .reveal { font-size: 1.2em; margin-top: .6em; display: flex; flex-flow: row wrap; align-items: stretch; justify-content: center; }
+.tv .reveal h2 { font-size: 1.35em; flex: 1 0 100%; }
+.tv .reveal .card { flex: 1 1 11em; min-width: 0; overflow-wrap: anywhere; }
+.tv .active-games { font-size: 1.2em; }
+.tv .stage-scroll { padding: 1.2em; }
+.tv .ice-pairs { font-size: 1.2em; }
+/* Yan yana iki sütunlu pano (11+ oyuncu). */
+.tv .board-card { font-size: 1.18em; }
+.tv .board-rows.two { font-size: .92em; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tv .two .board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv .two .board-face { width: 1.7em; }
+.tv .two .board-row { gap: .35em; }
+.tv .two .board-star { display: none; }

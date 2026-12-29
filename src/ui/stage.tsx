@@ -85,8 +85,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
   return (
     <div class="stage-inner">
       <GameCard g={g} players={view.players} />
-      {g.round === 1 && !['play', 'reveal', 'result', 'check'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
-      {g.progress && !g.reveal && <p class="muted">{g.progress.done}/{g.progress.total} cevapladı</p>}
+      {g.round === 1 && !['play', 'reveal', 'result', 'check', 'guess'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
       {g.reveal && (
         <div class={`reveal ${g.id === 'know' && g.phase === 'result' ? 'board' : ''}`}>
           <h2>{g.reveal.title}</h2>
@@ -101,7 +100,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
       <Penalties list={view.penalties} />
       {g.alive && <p class="muted">Hayatta: {g.alive.map(name).join(', ')}</p>}
       {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
-      <DuelLines view={view} />
+      <DuelLines view={view} live />
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { TextSizeControl } from './text-size';
 import { useTvPrefs } from './tv-prefs';
 import { TvExtras } from './tv-extras';
 import { Board } from './board';
+import { Flow } from './flow';
 
 export function Tv({ transport, slot, code }: { transport: Transport<PublicView, PrivateView>; slot: string; code: string }) {
   const host = useRef<Host | null>(null);
@@ -87,6 +88,8 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
         <div class="stage-scroll" ref={scroller}>
           <Stage view={view} join={hero ? join : undefined} />
         </div>
+        {/* Sonuç açılınca şerit incelir, yer sonuca kalır. */}
+        <Flow view={view} hidden={hero || !!view.final} compact={!!view.game?.reveal} />
       </section>
       <aside class="status">
         {error && <div class="card">⚠️ {error}</div>}

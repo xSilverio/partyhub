@@ -1,11 +1,12 @@
-// TV'de 1v1: süren eşleşmeler ve yeni biten düellonun sonucu (grup oyunu olsun olmasın).
+// TV'de Düello: süren eşleşmeler ve yeni biten düellonun sonucu (grup oyunu olsun olmasın).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PublicView } from '../engine/views';
 
 const SHOW_MS = 10000;
 const HAND: Record<string, string> = { rock: '🪨', paper: '📄', scissors: '✂️' };
 
-export function DuelLines({ view }: { view: PublicView }) {
+/** `live`: yalnızca sürenler; biten düelloyu oyun akışı duyurur. */
+export function DuelLines({ view, live }: { view: PublicView; live?: boolean }) {
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
   const done = view.duels.filter((d) => d.status === 'done');
   // Ekran açılmadan biten düellolar tekrar duyurulmaz.
@@ -24,8 +25,8 @@ export function DuelLines({ view }: { view: PublicView }) {
 
   return (
     <>
-      {view.duels.filter((d) => d.status === 'picking').map((d) => <p key={d.id}>⚔️ {name(d.a)} vs {name(d.b)}</p>)}
-      {done.filter((d) => fresh.includes(d.id)).map((d) => (
+      {view.duels.filter((d) => d.status === 'picking').map((d) => <p key={d.id}>⚔️ {name(d.a)} VS {name(d.b)}</p>)}
+      {!live && done.filter((d) => fresh.includes(d.id)).map((d) => (
         <div class="card" key={d.id}>
           ⚔️ {name(d.a)} {HAND[d.picks?.[d.a] ?? '']} · {name(d.b)} {HAND[d.picks?.[d.b] ?? '']}
           <b> — {d.winnerId ? `${name(d.winnerId)} kazandı!` : 'Berabere!'}</b>

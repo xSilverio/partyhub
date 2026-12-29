@@ -253,11 +253,12 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .board-face canvas { display: block; }
 .board-row.done .board-face, .board-row.scored .board-face { animation: hop .5s steps(4); }
 .board-name { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: left; }
-.board-points { color: var(--accent2); animation: pop .6s steps(5); }
+.board-points { color: var(--accent2); animation: pop-points .6s steps(5); }
 .board-react { animation: react-bubble 3.2s steps(12) forwards; }
 .board-react .pixel-icon { width: 1.6em; height: 1.6em; }
 @keyframes hop { 40% { transform: translateY(-.5em); } }
-@keyframes pop { 0% { transform: scale(2); } 100% { transform: scale(1); } }
+/* Adı ayrı durur: 'pop' ile aynı adı taşıyınca sonuç kutuları iki kat büyük açılıyordu. */
+@keyframes pop-points { 0% { transform: scale(2); } 100% { transform: scale(1); } }
 @keyframes urgent-soft { 50% { outline-color: var(--accent); } }
 @keyframes react-bubble { 0% { transform: scale(.3); } 10% { transform: scale(1.4); } 20%, 80% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .board-row, .board-face, .board-points { animation: none !important; } }

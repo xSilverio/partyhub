@@ -61,7 +61,7 @@ const Picks = ({ items }: { items: [tone: string, icon: string, label: string][]
 function Choices({ list, letters }: { list?: string[]; letters?: boolean }) {
   if (!list) return null;
   return (
-    <ul class="gc-choices">
+    <ul class={`gc-choices ${letters ? '' : 'lines'}`}>
       {list.map((c, i) => <li key={c}>{letters && <b>{'ABCDEFGH'[i]}</b>}<span>{c}</span></li>)}
     </ul>
   );
@@ -147,8 +147,10 @@ function Body({ g, players, me }: Props) {
       return (
         <>
           <Steps at={stepOf(g.phase)} names={['Yaz', 'Tahmin', 'Sonuç']} />
-          {person(g.activeId, `Kimin cümleleri · ${countOf(g.title) ?? ''}`)}
-          <Focus text={g.prompt} />
+          <div class="gc-row">
+            {person(g.activeId, `Kimin cümleleri · ${countOf(g.title) ?? ''}`)}
+            <Focus text={g.prompt} />
+          </div>
           {tv && <Choices list={g.choices} />}
         </>
       );
