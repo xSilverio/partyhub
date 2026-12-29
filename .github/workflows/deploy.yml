@@ -24,16 +24,18 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Yayın için Supabase değişkenleri gerekli
-        if: env.PUBLISH == 'true' && (vars.VITE_SUPABASE_URL == '' || vars.VITE_SUPABASE_ANON_KEY == '')
+      - name: Yayın için Firebase ya da Supabase değişkenleri gerekli
+        if: env.PUBLISH == 'true' && (vars.VITE_SUPABASE_URL == '' || vars.VITE_SUPABASE_ANON_KEY == '') && (vars.VITE_FIREBASE_API_KEY == '' || vars.VITE_FIREBASE_DATABASE_URL == '')
         run: |
-          echo "::error::Actions değişkenleri VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY tanımlı değil (DEPLOY.md)."
+          echo "::error::Actions değişkenlerinde ne Firebase ne Supabase ayarı tanımlı (DEPLOY.md)."
           exit 1
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_SPOTIFY_CLIENT_ID: ${{ vars.VITE_SPOTIFY_CLIENT_ID }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_DATABASE_URL: ${{ vars.VITE_FIREBASE_DATABASE_URL }}
       - if: env.PUBLISH == 'true'
         uses: actions/upload-pages-artifact@v3
         with:

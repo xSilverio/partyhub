@@ -7,11 +7,13 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify:supabase": "vitest run tests/live.test.ts --mode live",
+    "verify:supabase": "vitest run tests/supabase.live.test.ts --mode live",
+    "verify:firebase": "vitest run tests/firebase.live.test.ts --mode live",
     "build": "vite build",
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "preact": "^11.3.0",
     "qrcode": "^1.5.4"
   },

@@ -67,3 +67,18 @@ Diğer dallara yapılan push'larda yalnızca tip kontrolü, testler ve build ko�
 | "Supabase anahtarı reddedildi" | URL veya anahtar yanlış |
 | "Sunucuya ulaşılamıyor" | İnternet, proje duraklatılmış veya URL hatalı |
 | Yayında "Yerel mod" | Actions değişkenleri eklendikten sonra iş akışını yeniden çalıştırın |
+
+## Firebase ile çalıştırma (isteğe bağlı, daha düşük gecikme)
+
+Firebase ayarı doluysa oyun Supabase yerine Realtime Database kullanır.
+
+1. [console.firebase.google.com](https://console.firebase.google.com): proje açın (ücretsiz Spark planı yeterli).
+2. Realtime Database oluşturun (konum `europe-west1`, kilitli mod).
+3. **Rules** sekmesine `firebase/database.rules.json` dosyasının tamamını yapıştırıp **Publish** deyin.
+4. Authentication > Sign-in method: **Anonymous** girişini açın.
+5. Web uygulaması ekleyin; `apiKey` ve `databaseURL` değerlerini `.env.local` dosyasına
+   (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_DATABASE_URL`) ve yayın için Actions değişkenlerine yazın.
+6. `npm run verify:firebase` ile kuralları ve bağlantıyı doğrulayın.
+
+Supabase'e dönmek için iki Firebase değişkenini silmek yeterli. Eski odalar otomatik silinmez;
+gerekirse konsoldan silinebilir.

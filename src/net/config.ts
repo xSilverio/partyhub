@@ -5,6 +5,24 @@ export interface SupabaseConfig {
   key: string;
 }
 
+export interface FirebaseConfig {
+  apiKey: string;
+  databaseURL: string;
+}
+
+/** İkisi de boşsa null. Web anahtarı herkese açıktır; güvenlik veritabanı kurallarındadır. */
+export function resolveFirebase(rawKey?: string, rawUrl?: string): FirebaseConfig | null {
+  const apiKey = (rawKey ?? '').trim();
+  const databaseURL = (rawUrl ?? '').trim().replace(/\/+$/, '');
+  if (!apiKey && !databaseURL) return null;
+  if (!apiKey || !databaseURL) throw new Error('VITE_FIREBASE_API_KEY ve VITE_FIREBASE_DATABASE_URL birlikte verilmeli.');
+  if (!apiKey.startsWith('AIza')) throw new Error('VITE_FIREBASE_API_KEY web uygulamasının apiKey değeri olmalı (hizmet hesabı anahtarı değil).');
+  if (!/^https:\/\/[\w-]+(\.[\w-]+)?\.(firebasedatabase\.app|firebaseio\.com)$/.test(databaseURL)) {
+    throw new Error('VITE_FIREBASE_DATABASE_URL bir Realtime Database adresi olmalı.');
+  }
+  return { apiKey, databaseURL };
+}
+
 function jwtRole(key: string): string | null {
   try {
     const body = key.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/');

@@ -1,0 +1,60 @@
+{
+  "rules": {
+    "owners": {
+      "$code": {
+        "uid": { ".read": "auth != null" },
+        ".write": "auth != null && $code.matches(/^[A-Z0-9]{4,8}$/) && newData.exists() && (!data.exists() || newData.child('token').val() === data.child('token').val())",
+        ".validate": "newData.hasChildren(['uid', 'token']) && newData.child('uid').val() === auth.uid && newData.child('token').isString() && newData.child('token').val().length >= 32 && newData.child('token').val().length <= 128"
+      }
+    },
+    "players": {
+      "$code": {
+        "$pid": {
+          ".write": "auth != null && $pid.matches(/^[0-9a-f]{16}$/) && root.child('owners/' + $code).exists() && newData.exists() && (!data.exists() || newData.child('token').val() === data.child('token').val())",
+          ".validate": "newData.hasChildren(['uid', 'token']) && newData.child('uid').val() === auth.uid && newData.child('token').isString() && newData.child('token').val().length >= 32 && newData.child('token').val().length <= 128"
+        }
+      }
+    },
+    "cmd": {
+      "$code": {
+        ".read": "auth != null && root.child('owners/' + $code + '/uid').val() === auth.uid",
+        "$pid": {
+          "$slot": {
+            ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('players/' + $code + '/' + $pid + '/uid').val() === auth.uid) || (!newData.exists() && root.child('owners/' + $code + '/uid').val() === auth.uid))",
+            ".validate": "$slot.matches(/^s([0-9]|[12][0-9])$/) && newData.hasChildren(['type', 'body', 'at', 'n'])",
+            "type": { ".validate": "newData.isString() && newData.val().length <= 32" },
+            "body": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+            "at": { ".validate": "newData.val() === now" },
+            "n": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "presence": {
+      "$code": {
+        ".read": "auth != null && root.child('owners/' + $code + '/uid').val() === auth.uid",
+        "$pid": {
+          ".write": "auth != null && root.child('players/' + $code + '/' + $pid + '/uid').val() === auth.uid",
+          ".validate": "newData.val() === now"
+        }
+      }
+    },
+    "public": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('owners/' + $code + '/uid').val() === auth.uid",
+        ".validate": "newData.isString()"
+      }
+    },
+    "private": {
+      "$code": {
+        "$pid": {
+          ".read": "auth != null && root.child('players/' + $code + '/' + $pid + '/uid').val() === auth.uid",
+          ".write": "auth != null && root.child('owners/' + $code + '/uid').val() === auth.uid",
+          ".validate": "newData.isString()"
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ export const HEARTBEAT_MS = 5000;
 export const OFFLINE_AFTER_MS = 16000;
 
 export interface Transport<Pub = unknown, Priv = unknown> {
-  readonly kind: 'local' | 'supabase';
+  readonly kind: 'local' | 'supabase' | 'firebase';
   /** Anlık bildirim kanalı; yoksa yalnızca yoklanır. */
   live?(code: string, on: (kind: Ping) => void): Live;
   /** Oda başkasına aitse 'room_taken' fırlatır; aynı host token ile tekrar çağrılabilir. */
