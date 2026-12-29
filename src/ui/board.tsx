@@ -28,7 +28,7 @@ export function Board({ view }: { view: PublicView }) {
           <div class="muted">{g.progress.done}/{g.progress.total} cevapladı</div>
         </>
       )}
-      <div class={`board-rows ${rows.length > 13 ? 'two' : ''}`} ref={scroller}>
+      <div class={`board-rows ${rows.length > 10 ? 'two' : ''}`} ref={scroller}>
       {rows.map((p) => {
         const turn = g?.activeId === p.id;
         const done = waiting && g!.answered!.includes(p.id);
