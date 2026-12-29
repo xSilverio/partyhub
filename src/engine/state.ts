@@ -112,6 +112,13 @@ export interface FinalState {
   ai: boolean;
 }
 
+export interface TvPrefs {
+  volume?: number;
+  text?: number;
+  device?: 'computer' | 'tablet';
+  intro?: boolean;
+}
+
 export interface HostState {
   code: string;
   theme: ThemeId;
@@ -139,6 +146,12 @@ export interface HostState {
   awards?: Award[];
   penaltyMode?: PenaltyMode;
   qr?: boolean;
+  /** GM partiyi başlattı; öncesinde bekleme odası. */
+  partyStarted?: boolean;
+  /** GM, TV'deki kurulum ayarlarını geri açtı. */
+  tvSettings?: boolean;
+  /** TV ekranı tercihleri (GM telefonundan da değişir). */
+  tv?: TvPrefs;
   /** Son aralığın cezaları. */
   penalties?: Penalty[];
   /** 1v1 ceza aralığı: kazanınca +1, kaybedince -1. */

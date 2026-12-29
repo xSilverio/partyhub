@@ -4,7 +4,8 @@ import { EXTENSIONS, MODULES } from '../src/engine/games';
 import { newState, type Ctx } from '../src/engine/state';
 import { levelMultiplier } from '../src/score';
 
-export function party(names: string[]) {
+/** `lobby` verilmezse parti GM tarafından başlatılmış olur. */
+export function party(names: string[], { lobby = false } = {}) {
   const engine = createEngine(MODULES, EXTENSIONS);
   const state = newState('TEST');
   let now = Date.now();
@@ -24,6 +25,7 @@ export function party(names: string[]) {
       now += 1;
       await send(name, 'join', name);
     }
+    if (!lobby) await send(names[0]!, 'start_party');
   })();
   const self = {
     /** Cesaret görevleri ikinci oyuncu istesin. */

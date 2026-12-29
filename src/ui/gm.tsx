@@ -10,6 +10,39 @@ import type { ControlProps } from './controls';
 const POS = 'ph.gmpos';
 const GROUP_GAMES: GameId[] = ['lookalike', 'whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades', 'twotruths'];
 
+/** Ana ekranın ayarları; TV kendi değerlerini `pub.tv` ile bildirir. */
+function TvSection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
+  const { volume = 70, text = 100, device = 'computer', intro = true } = pub.tv;
+  const set = (value: string) => send('tv_set', value);
+  return (
+    <>
+      <div class="muted">Ana ekran (TV)</div>
+      <div class="row between nowrap">
+        <span class="grow">Sahne sesi %{volume}</span>
+        <button aria-label="TV sesini kıs" disabled={volume <= 0} onClick={() => set(`volume:${Math.max(0, volume - 10)}`)}>−</button>
+        <button aria-label="TV sesini aç" disabled={volume >= 100} onClick={() => set(`volume:${Math.min(100, volume + 10)}`)}>+</button>
+      </div>
+      <div class="row between nowrap">
+        <span class="grow">Yazı boyutu %{text}</span>
+        <button aria-label="TV yazılarını küçült" disabled={text <= 80} onClick={() => set(`text:${Math.max(80, text - 10)}`)}>A−</button>
+        <button aria-label="TV yazılarını büyüt" disabled={text >= 180} onClick={() => set(`text:${Math.min(180, text + 10)}`)}>A+</button>
+      </div>
+      <div class="grid">
+        <button class={device === 'computer' ? 'on' : ''} onClick={() => set('device:computer')}>🖥️ Bilgisayar</button>
+        <button class={device === 'tablet' ? 'on' : ''} onClick={() => set('device:tablet')}>📱 Tablet</button>
+      </div>
+      <button class={intro ? 'on' : ''} aria-pressed={intro} onClick={() => set(`intro:${intro ? 'off' : 'on'}`)}>
+        Giriş animasyonları: {intro ? 'açık' : 'kapalı'}
+      </button>
+      {pub.started && (
+        <button class={pub.tvSettings ? 'on' : ''} aria-pressed={pub.tvSettings} onClick={() => send('toggle_tv_settings')}>
+          ⚙️ {pub.tvSettings ? 'TV kurulum ayarlarını gizle' : 'TV kurulum ayarlarını göster'}
+        </button>
+      )}
+    </>
+  );
+}
+
 export function SideMenu({ pub, me, send }: ControlProps) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ side: 'left' | 'right'; y: number }>(() =>
@@ -58,7 +91,7 @@ export function SideMenu({ pub, me, send }: ControlProps) {
             <b>Ana menü</b>
             <button aria-label="Menüyü kapat" onClick={() => setOpen(false)}>✕</button>
           </div>
-          {!pub.final && (
+          {!pub.final && pub.started && (
             <>
               <div class="muted">İkili oyun isteği: 🧊 Ice Breaker · ⚔️ 1v1</div>
               {others.map((p) => (
@@ -76,7 +109,9 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           <>
           <h3 class="menu-head">GM</h3>
           {/* İleri götüren düğme sağda, bitiren solda. */}
-          {pub.game ? (
+          {!pub.started ? (
+            <button class="primary" onClick={() => (send('start_party'), setOpen(false))}>▶ Oyunu başlat</button>
+          ) : pub.game ? (
             <>
               <button class={pub.game.paused ? 'on' : ''} onClick={() => send('toggle_pause')}>
                 {pub.game.paused ? '▶ Süreyi sürdür' : '⏸ Süreyi durdur'}
@@ -122,6 +157,7 @@ export function SideMenu({ pub, me, send }: ControlProps) {
               </select>
             </label>
           ))}
+          <TvSection pub={pub} send={send} />
           <div class="muted">Tema</div>
           <div class="grid">
             {THEMES.map((t) => (

@@ -107,10 +107,38 @@ function GmNext({ pub, me, send }: ControlProps) {
   return <button onClick={() => send('next')}>{label}</button>;
 }
 
+/** GM başlatana kadar herkes burada bekler. */
+function WaitingRoom({ pub, me, send }: ControlProps) {
+  const pending = pub.players.filter((p) => !p.avatar);
+  const start = () => {
+    if (!pending.length || confirm(`${pending.map((p) => p.name).join(', ')} henüz karakterini bitirmedi. Yine de başlatılsın mı?`)) send('start_party');
+  };
+  return (
+    <>
+      <div class="stack">
+        <h2>Bekleme odası</h2>
+        <p class="muted">{me.isGm ? 'Herkes hazır olunca oyunu başlat.' : 'GM oyunu başlatınca başlıyoruz.'}</p>
+        <div class="waiting">
+          {pub.players.map((p) => (
+            <figure key={p.id}>
+              <Avatar code={p.avatar} />
+              <figcaption>{p.avatar ? '✅' : '✏️'} {p.name}{p.id === pub.gmId ? ' 👑' : ''}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <div class="dock">
+        {me.isGm && <button class="primary" onClick={start}>▶ Oyunu başlat</button>}
+      </div>
+    </>
+  );
+}
+
 // Bilgi ortada (.stack), o an basılacak düğmeler altta, başparmağın yanında (.dock).
 export function Central({ pub, me, send }: ControlProps) {
   const g = pub.game;
   const invite = me.iceInvite && <ActionPanel data={me.iceInvite} send={send} />;
+  if (!pub.started) return <WaitingRoom pub={pub} me={me} send={send} />;
   if (!g) {
     return (
       <>

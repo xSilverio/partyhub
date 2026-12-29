@@ -142,7 +142,8 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
   }, [connected, current?.id, background]);
 }
 
-export function TvJukebox({ current, playlist, host }: { current: Track | null; playlist: Playlist | null; host: Host }) {
+/** `setup` kapalıyken ayarlar gizlenir; oynatıcı bağlı kalır ki müzik kesilmesin. */
+export function TvJukebox({ current, playlist, host, setup }: { current: Track | null; playlist: Playlist | null; host: Host; setup: boolean }) {
   const files = useRef(new Map<string, string>());
   const [error, setError] = useState('');
   const [client, setClient] = useState(spotify.clientId);
@@ -163,22 +164,22 @@ export function TvJukebox({ current, playlist, host }: { current: Track | null; 
   };
 
   return (
-    <div class="card col">
+    <div class="card col" hidden={!setup && !current}>
       <b>🎵 {current ? current.label : 'Jukebox boş'}</b>
       {current && <div class="muted">İsteyen: {current.by}</div>}
       {playlist && <div class="muted">📻 Arka plan: {playlist.name}</div>}
       {current?.source === 'youtube' && <YouTube key={current.id} track={current} host={host} />}
       {localUrl && <audio key={current!.id} src={localUrl} autoplay controls onEnded={() => host.command('jb_ended', current!.id)} />}
       {error && <div>{error}</div>}
-      {current && <button onClick={() => host.command('jb_next')}>Atla ⏭️</button>}
-      {connected ? (
+      {setup && current && <button onClick={() => host.command('jb_next')}>Atla ⏭️</button>}
+      {!setup ? null : connected ? (
         <div class="muted">✅ Spotify bağlı: telefonlardan şarkı aranabilir.</div>
       ) : client ? (
         <button class="primary" onClick={() => void spotify.login()}>Spotify'a bağlan (telefondan şarkı ara)</button>
       ) : (
         <div class="muted">Telefondan şarkı aramak için "Kaynaklar" altına Spotify Client ID girin.</div>
       )}
-      <details>
+      <details hidden={!setup}>
         <summary>Kaynaklar</summary>
         <div class="col">
           <label class="muted">

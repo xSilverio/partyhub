@@ -118,9 +118,9 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
       <header class="topbar">
         <button onClick={() => setPopup('leave')}>Ayrıl</button>
         <b>{me.name}</b>
-        <button onClick={() => setPopup('duel')}>⚔️ 1v1</button>
+        {pub.started ? <button onClick={() => setPopup('duel')}>⚔️ 1v1</button> : <span />}
       </header>
-      <nav class="band">
+      <nav class="band" hidden={!pub.started}>
         {DIFFICULTIES.map((d) => (
           <button key={d} disabled={!me.isGm} class={pub.difficulties.includes(d) ? 'active' : ''} aria-pressed={pub.difficulties.includes(d)} onClick={() => send('toggle_difficulty', d)}>
             {DIFFICULTY_NAMES[d]}
@@ -181,7 +181,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
         </div>
       )}
 
-      <section class={`drawer ${drawer ? 'open' : ''}`}>
+      <section class={`drawer ${drawer ? 'open' : ''}`} hidden={!pub.started}>
         <button class="drawer-handle" onClick={() => setDrawer(!drawer)}>
           🎵 Jukebox {drawer ? '▼' : '▲'}
         </button>

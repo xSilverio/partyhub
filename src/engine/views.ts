@@ -4,7 +4,8 @@ import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent
 import type { PerkId } from '../perks';
 import { timeOf, type TimerId } from './times';
 import type { Penalty, PenaltyMode } from './penalty';
-import type { HostState, NowPlaying, Playlist, SongSearch, Summary, Track } from './state';
+import type { HostState, NowPlaying, Playlist, SongSearch, Summary, Track, TvPrefs } from './state';
+import { isStarted } from './helpers';
 
 export interface Reveal {
   title: string;
@@ -94,8 +95,10 @@ export interface PublicView {
   penalties: Penalty[];
   /** GM karekodu sağ sütunda açtı. */
   qr: boolean;
-  /** Partide en az bir grup oyunu başladı. */
+  /** GM partiyi başlattı; false iken bekleme odası. */
   started: boolean;
+  tvSettings: boolean;
+  tv: TvPrefs;
   /** Yayınlandığı anda TV saati. */
   at?: number;
 }
@@ -151,7 +154,9 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     penaltyMode: s.penaltyMode ?? 'mix',
     penalties: s.penalties ?? [],
     qr: !!s.qr,
-    started: !!s.game || !!s.final || s.timeline.some((e) => e.type === 'game_start'),
+    started: isStarted(s),
+    tvSettings: !!s.tvSettings,
+    tv: s.tv ?? {},
     times: { taboo: timeOf(s, 'taboo'), charades: timeOf(s, 'charades'), day: timeOf(s, 'day') },
   };
 }

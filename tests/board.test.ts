@@ -5,7 +5,6 @@ describe('TV panosu', () => {
   it('kim cevapladı görünür, ne seçtiği görünmez; puanlar sonuçta gelir', async () => {
     const p = party(['Ada', 'Bora']);
     await p.ready;
-    expect(p.views().pub.started).toBe(false);
     await p.send('Ada', 'start_game', 'nhie');
     await p.send('Ada', 'act', 'yes');
     let pub = p.views().pub;

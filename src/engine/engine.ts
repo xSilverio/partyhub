@@ -1,6 +1,7 @@
 import { DIFFICULTIES, GAME_NAMES, THEMES, MAX_PLAYERS, type Command, type Difficulty, type GameId, type ThemeId } from '../types';
 import { OFFLINE_AFTER_MS } from '../net/transport';
-import { activePlayers, HOST_ID, isGm, log, nameOf } from './helpers';
+import { activePlayers, HOST_ID, isGm, isStarted, log, nameOf } from './helpers';
+import { setTvPref } from './tv-prefs';
 import type { Ctx, HostState } from './state';
 import { isAvatar } from '../avatar';
 import { isPerk, perkLocked } from '../perks';
@@ -120,7 +121,20 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     // Eski sürümde kaydedilmiş, artık modülü olmayan oyun (ör. grup Ice Breaker) kapatılır.
     if (state.game && !modules[state.game.id]) state.game = null;
 
+    // Bekleme odasında oyun, 1v1 ve Ice Breaker açılamaz.
+    if (['start_game', 'duel_challenge', 'ice_start', 'final_start'].includes(cmd.type) && !isStarted(state)) return;
+
     switch (cmd.type) {
+      case 'start_party':
+        if (isGm(state, id)) state.partyStarted = true;
+        return;
+      case 'toggle_tv_settings':
+        if (isGm(state, id)) state.tvSettings = !state.tvSettings;
+        return;
+      case 'tv_set':
+        // TV kendi ekranındaki değişikliği de bu komutla bildirir.
+        if (id === HOST_ID || isGm(state, id)) setTvPref(state, value);
+        return;
       case 'react': {
         if (id === HOST_ID || !Object.hasOwn(REACTIONS, value)) return;
         const last = (state.reactedAt ??= {});

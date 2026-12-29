@@ -5,6 +5,8 @@ import type { Ctx, HostState } from './state';
 import { record } from './undo';
 
 /** TV'deki host arayüzünden gelen komutların kimliği (GM yetkili). */
+export const isStarted = (s: HostState) => !!s.partyStarted || !!s.game || !!s.final || s.timeline.some((e) => e.type === 'game_start');
+
 export const HOST_ID = 'host';
 
 export const activePlayers = (s: HostState): Player[] =>

@@ -45,7 +45,7 @@ export function Board({ view }: { view: PublicView }) {
             <span>
               {busy(p.id)}
               {penalty && '🥃'}
-              {dead ? '💀' : turn ? '🎯' : waiting ? (done ? '✅' : '⏳') : ''}
+              {!view.started ? (p.avatar ? '✅' : '✏️') : dead ? '💀' : turn ? '🎯' : waiting ? (done ? '✅' : '⏳') : ''}
             </span>
             {score > 0 && <b key={score} class="board-points">+{score}{score === best ? ' ⭐' : ''}</b>}
           </div>

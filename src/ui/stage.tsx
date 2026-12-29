@@ -33,7 +33,9 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
             {join.qr && <img class="qr hero-qr" src={join.qr} alt="Katılım QR kodu" />}
             <p><a class="muted link" href={join.url} target="_blank">Katılım bağlantısı</a></p>
             {join.local && <p class="muted">Yerel mod: telefonlar yalnızca bu tarayıcıdaki sekmeler.</p>}
-            <p class="muted">{view.players.length ? `${view.players.length} oyuncu hazır. GM bir oyun seçsin.` : 'İlk katılan GM olur.'}</p>
+            <p class="muted">
+              {view.players.length ? `${view.players.filter((p) => p.avatar).length}/${view.players.length} oyuncu hazır. GM başlatınca başlıyoruz.` : 'İlk katılan GM olur.'}
+            </p>
           </>
         ) : view.summary ? (
           <>

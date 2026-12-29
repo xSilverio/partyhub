@@ -255,3 +255,7 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 @keyframes urgent-soft { 50% { outline-color: var(--accent); } }
 @keyframes react-bubble { 0% { transform: scale(.3); } 10% { transform: scale(1.4); } 20%, 80% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .board-row, .board-face, .board-points { animation: none !important; } }
+
+[hidden] { display: none !important; }
+.waiting { display: flex; flex-wrap: wrap; gap: .6em; justify-content: center; }
+.waiting figure { margin: 0; display: grid; justify-items: center; }

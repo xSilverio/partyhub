@@ -4,11 +4,11 @@ import type { Host } from '../engine/host';
 import type { PublicView } from '../engine/views';
 import { TvJukebox } from '../jukebox/player';
 
-export function TvExtras({ view, host }: { view: PublicView; host: Host }) {
+export function TvExtras({ view, host, setup }: { view: PublicView; host: Host; setup: boolean }) {
   return (
     <>
-      <LibraryCard host={host} />
-      <TvJukebox current={view.jukebox.current} playlist={view.jukebox.playlist} host={host} />
+      {setup && <LibraryCard host={host} />}
+      <TvJukebox current={view.jukebox.current} playlist={view.jukebox.playlist} host={host} setup={setup} />
     </>
   );
 }

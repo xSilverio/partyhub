@@ -12,24 +12,22 @@ import { useAutoScroll } from './auto-scroll';
 import { useWakeLock } from './wake';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
-import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
+import { GameIntro } from './scenes/intro';
 import { VolumeControl } from './scenes/VolumeControl';
 import { Stage } from './stage';
-import { TextSizeControl, useTextSize } from './text-size';
+import { TextSizeControl } from './text-size';
+import { useTvPrefs } from './tv-prefs';
 import { TvExtras } from './tv-extras';
 import { Board } from './board';
-
-type Device = 'computer' | 'tablet';
 
 export function Tv({ transport, slot, code }: { transport: Transport<PublicView, PrivateView>; slot: string; code: string }) {
   const host = useRef<Host | null>(null);
   const [view, setView] = useState<PublicView | null>(null);
-  const [device, setDevice] = useState<Device>(() => (localStorage.getItem('ph.device') as Device) ?? 'computer');
   const [qr, setQr] = useState('');
   const [hasKey, setHasKey] = useState(false);
   const [error, setError] = useState('');
   const scroller = useAutoScroll<HTMLDivElement>();
-  const [textSize, setTextSize] = useTextSize();
+  const prefs = useTvPrefs(view?.tv, (type, value) => host.current?.command(type, value));
   useWakeLock();
 
   useEffect(() => {
@@ -73,10 +71,12 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   // İlk kurulumda (ve partide kimse kalmayınca) karekod ortada durur; sonra yalnızca GM açarsa sağda görünür.
   const hero = !view.game && !view.final && (!view.started || !view.players.length);
   const join = { qr, url: joinUrl, local: transport.kind === 'local' };
-  const pickDevice = (d: Device) => (localStorage.setItem('ph.device', d), setDevice(d));
+  // Parti başlayınca kurulum ayarları gizlenir; GM panelinden geri açılabilir.
+  const setup = !view.started || view.tvSettings;
+  const device = prefs.device;
 
   return (
-    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`} style={{ '--ts': textSize / 100 }}>
+    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`} style={{ '--ts': prefs.text / 100 }}>
       <PixelBg theme={view.theme} class="lobby-art" />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
         <ReactionRain events={view.reactions} />
@@ -97,8 +97,10 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
         )}
         <Board view={view} />
         {!hero && !view.qr && <div class="card center room-line">Oda kodu <b>{view.code}</b></div>}
-        <VolumeControl />
-        <TextSizeControl size={textSize} change={setTextSize} />
+        {setup && (
+        <>
+        <VolumeControl level={prefs.volume} change={(n) => prefs.set('volume', n)} />
+        <TextSizeControl size={prefs.text} change={(n) => prefs.set('text', n)} />
         <details class="card">
           <summary>Ayarlar</summary>
           <div class="col">
@@ -108,7 +110,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
             <div class="muted">Bu ekran</div>
             <div class="row">
               {(['computer', 'tablet'] as const).map((d) => (
-                <button key={d} class={device === d ? 'on' : ''} aria-pressed={device === d} onClick={() => pickDevice(d)}>
+                <button key={d} class={device === d ? 'on' : ''} aria-pressed={device === d} onClick={() => prefs.set('device', d)}>
                   {d === 'computer' ? '🖥️ Bilgisayar' : '📱 Tablet'}
                 </button>
               ))}
@@ -122,7 +124,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
               ))}
             </div>
             <label class="row">
-              <input type="checkbox" defaultChecked={introEnabled()} onChange={(e) => setIntroEnabled(e.currentTarget.checked)} />
+              <input type="checkbox" checked={prefs.intro} onChange={(e) => prefs.set('intro', e.currentTarget.checked)} />
               Giriş animasyonları
             </label>
             <input
@@ -146,11 +148,15 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
             </button>
           </div>
         </details>
-        <TvExtras view={view} host={h} />
+        </>
+        )}
+        <TvExtras view={view} host={h} setup={setup} />
+        {setup && (
         <nav class="row status-nav">
           <a class="link" href="#/"><button>← Ana sayfa</button></a>
           <a class="link" href={`#/tv${slot ? `?p=${slot}` : ''}`}><button>📋 Partiler / yeni parti</button></a>
         </nav>
+        )}
       </aside>
       <GameIntro view={view} />
       {view.jukebox.now && <NowBar now={view.jukebox.now} />}
