@@ -26,7 +26,7 @@ const MAX_NAMES = 3;
 export const listNames = (names: string[]) =>
   names.length > MAX_NAMES + 1 ? `${names.slice(0, MAX_NAMES).join(', ')} ve ${names.length - MAX_NAMES} kişi` : names.join(', ');
 
-const verb = (g: PublicGame) => (g.phase === 'write' ? 'yazdı' : g.phase === 'vote' ? 'oy verdi' : g.phase === 'guess' ? 'tahmin etti' : 'cevapladı');
+const verb = (g: PublicGame) => (g.phase === 'write' ? 'yazdı' : g.phase === 'create' ? 'hazır' : g.phase === 'vote' ? 'oy verdi' : g.phase === 'guess' ? 'tahmin etti' : 'cevapladı');
 /** Takım listesi gibi sonuç olmayan açıklamalar akışa girmez. */
 const isResult = (g: PublicGame) => !!g.reveal && ['reveal', 'result', 'end'].includes(g.phase);
 /** Sonucun tek cümlesi. */

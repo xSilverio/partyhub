@@ -26,6 +26,10 @@ export interface PublicGame {
   subjectId?: string;
   /** Sahnede asıl oyuncunun yanındakiler: anlatanın takımı, görev eşi, köy halkı. Gizli bilgi taşımaz. */
   crew?: string[];
+  /** Bu turda oylanan oyuncular (Tıpkısının Aynısı). */
+  rivals?: string[];
+  /** Turnuvanın adımları ve sıradaki. */
+  steps?: { names: string[]; at: number };
   /** Takımlı oyunlarda skor; `turn` sıradaki takım. */
   teams?: { name: string; score: number; turn?: boolean }[];
   /** Herkese açık şıklar (kimin neyi seçtiği değil). */
@@ -171,6 +175,6 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     started: isStarted(s),
     tvSettings: !!s.tvSettings,
     tv: s.tv ?? {},
-    times: { taboo: timeOf(s, 'taboo'), charades: timeOf(s, 'charades'), day: timeOf(s, 'day') },
+    times: { taboo: timeOf(s, 'taboo'), charades: timeOf(s, 'charades'), lookalike: timeOf(s, 'lookalike'), day: timeOf(s, 'day') },
   };
 }

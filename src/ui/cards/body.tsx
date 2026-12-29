@@ -8,6 +8,7 @@ import { CastRow } from './cast';
 import { useFit } from './fit';
 import { CardFrame } from './frame';
 import { levelOf, noteFor } from './notes';
+import { Mirror } from './mirror';
 import { TabooWords } from './taboo';
 
 type Players = PublicView['players'];
@@ -166,8 +167,10 @@ function Body({ g, players, me }: Props) {
     case 'lookalike':
       return (
         <>
-          {g.reveal ? beside(<Focus text={g.prompt} />) : <Focus text={g.prompt} />}
-          {tv && !g.reveal && <Lineup players={players} />}
+          {/* Telefonda soru, oy düğmelerinin başlığında zaten yazar. */}
+          {tv && g.steps ? !(g.reveal && g.steps.at === g.steps.names.length - 1) && <Steps at={g.steps.at} names={g.steps.names} /> : <Kicker>🏆 {g.title}</Kicker>}
+          {!g.reveal && (tv || !me!.game?.action) && <Focus text={g.prompt} />}
+          {tv && (g.phase === 'create' ? cast() : <Mirror g={g} players={players} />)}
         </>
       );
     case 'wavelength':
@@ -207,18 +210,6 @@ function Body({ g, players, me }: Props) {
         </>
       );
   }
-}
-
-/** Oylanan karakterler yan yana. */
-function Lineup({ players }: Pick<Props, 'players'>) {
-  const size = players.length > 8 ? 1.1 : players.length > 4 ? 1.5 : 2.2;
-  return (
-    <div class={`roster ${players.length > 8 ? 'crowd' : ''}`}>
-      {players.filter((p) => p.avatar).map((p) => (
-        <figure key={p.id}><Avatar code={p.avatar} size={size} /><figcaption>{p.name}</figcaption></figure>
-      ))}
-    </div>
-  );
 }
 
 const toneOf = (g: PublicGame) =>

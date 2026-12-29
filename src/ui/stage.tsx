@@ -107,7 +107,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
         </div>
       )}
       {/* Kurallar en altta: sığmazsa takımlar değil, kurallar kaydırılır. */}
-      {g.round === 1 && !['play', 'reveal', 'result', 'check', 'guess'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
+      {g.round === 1 && !['play', 'reveal', 'result', 'check', 'guess'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && (g.id !== 'lookalike' || g.phase === 'create') && <HowTo game={g.id} open />}
       <Penalties list={view.penalties} players={view.players} />
       {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
       <DuelLines view={view} live />

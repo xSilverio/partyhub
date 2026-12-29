@@ -4,6 +4,8 @@
 const mats: string[] = [];
 export const matId = (hex: string) => { const i = mats.indexOf(hex); return i < 0 ? mats.push(hex) - 1 : i; };
 let W = 0, H = 0;
+/** Düz tonlu boyama: tarama yok, üç ana ton (karakter portreleri). */
+let flat = false;
 export let mat = new Int16Array(0);
 let tone = new Int8Array(0), part = new Int16Array(0);
 let parts = 0;
@@ -17,6 +19,7 @@ const TOP = 8;
 function shade(x: number, y: number, nx: number, ny: number) {
   const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
   const lit = -0.48 * nx - 0.56 * ny + 0.68 * nz;
+  if (flat) return lit > 0.9 ? 6 : lit > 0.42 ? 4 : lit > 0.02 ? 2 : 1;
   const level = 1.1 + lit * 5.4 + (BAYER[(y & 3) * 4 + (x & 3)]! / 16 - 0.5) * 0.5;
   return Math.max(0, Math.min(TOP, Math.floor(level + 0.5)));
 }
@@ -103,7 +106,8 @@ const ramp = (c: string) => {
 
 
 /** Yeni bir çizime başlar; ölçüler boyama pikselidir, sonuç bunun yarısı olur. */
-export function begin(width: number, height: number) {
+export function begin(width: number, height: number, cel = false) {
+  flat = cel;
   if (width * height !== mat.length) { mat = new Int16Array(width * height); tone = new Int8Array(width * height); part = new Int16Array(width * height); }
   W = width; H = height;
   mats.length = 0; mat.fill(0); tone.fill(0); part.fill(0); parts = 0; casters.clear();

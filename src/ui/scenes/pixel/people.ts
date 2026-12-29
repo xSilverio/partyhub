@@ -1,259 +1,428 @@
-// Sahne karakterleri: her biri ayrı iskelette (boy, omuz, bel, kalça, baş, çene).
-// Boyama ve gölgeleme `paint.ts`'te; sonuç bir kez üretilip saklanır.
-import { g } from './kit';
-import { begin, column, decal, dot, finish, limb, mat, matId, oval, paint, strand } from './paint';
+// Küçük karakterler: çiftlik oyunlarındaki gibi iri piksel, büyük baş, kısa gövde. 32×44'lük ızgaraya elle basılır,
+// iki kat büyütülür; kontur ve ton geçişleri paint.ts'ten gelir. Yüzün ayrıntılı hali bust.ts'tedir.
+import { codeFrom, lookOf, type HairStyle, type Look } from '../../../avatar';
+import { hash, g } from './kit';
+import { begin, finish, type Put } from './paint';
 
-const W = 128, H = 176, CX = 64, FEET = 166;
-
+export type { Look } from '../../../avatar';
 export type Mood = 'idle' | 'happy' | 'shock' | 'point';
-export type Hair = 'long' | 'curly' | 'cap' | 'short' | 'bun' | 'elder' | 'bob' | 'ponytail' | 'buzz' | 'bald';
-type Outfit = 'cardigan' | 'hoodie' | 'jacket' | 'overalls' | 'apron' | 'vest';
 
-export interface Look {
-  hair: Hair;
-  hairColor: string;
-  skin: string;
-  eyes: string;
-  shirt: string;
-  outfit: Outfit;
-  accent: string;
-  pants: string;
-  shoes: string;
-  extra?: 'freckles' | 'glasses' | 'earrings' | 'stubble' | 'cane';
-  body: {
-    leg: number; torso: number;
-    /** yarım genişlikler */
-    shoulder: number; waist: number; hip: number;
-    head: [number, number];
-    /** çene genişliği, baş genişliğine oranla */
-    jaw: number;
-    arm: number; thigh: number;
-  };
+const GW = 32, GH = 44, CX = 16, GROUND = 41;
+const DARK = '#2a1424';
+
+/** Yüzün satır satır yarı genişliği; yukarıdan çeneye. */
+const FACES: Record<Look['face'], number[]> = {
+  oval: [5, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 3],
+  round: [5, 6, 7, 7, 7, 7, 7, 7, 7, 6, 5, 4],
+  square: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5],
+  heart: [6, 7, 7, 7, 7, 6, 6, 6, 5, 5, 4, 2],
+  long: [4, 5, 5, 6, 6, 6, 6, 5, 5, 5, 5, 4, 3],
+  diamond: [4, 5, 6, 6, 7, 7, 7, 6, 5, 5, 4, 2],
+  pointed: [5, 6, 6, 6, 6, 6, 6, 5, 5, 4, 3, 2],
+  full: [6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6, 5],
+};
+/** Saçın alında indiği satır; `u`: soldan sağa -1..1. */
+export function fringeDepth(f: HairStyle['fringe'], u: number, c: number): number {
+  switch (f) {
+    case 'bangs': return 4 + (c & 1) * 0.6;
+    case 'bowl': return 4;
+    case 'side': return u < -0.35 ? 1 + (-0.35 - u) * 4 : 1.2 + (u + 0.35) * 2.4;
+    case 'sideR': return fringeDepth('side', -u, c);
+    case 'middle': return 0.6 + Math.abs(u) * 4.2;
+    case 'swept': return 3.6 - (u + 1) * 1.3;
+    case 'messy': return [3, 1.6, 4, 2.4, 3.4, 1.4, 3.8, 2, 3][Math.abs(c) % 9]!;
+    case 'spiky': return 1 + (Math.abs(c) % 3) * 0.9;
+    case 'slick': return 0.8 + Math.abs(u) * 0.6;
+    case 'wispy': return Math.abs(u) > 0.55 ? 4.4 : 1 + (Math.abs(c) % 4 === 1 ? 2 : 0);
+    case 'high': return Math.abs(u) > 0.6 ? 0.2 : 0.7;
+    default: return 0;
+  }
 }
+const SIDE_ROWS = [2, 6, 10, 15];
+const BACK_ROWS = [0, 11, 14, 19, 25];
 
 function build(who: Look, mood: Mood, look: number, step: boolean): HTMLCanvasElement {
-  begin(W, H);
-  const { body: b, skin, hairColor: hair, shirt, accent, pants, shoes } = who;
-  const stoop = who.extra === 'cane' ? 4 : 0;
-  const hipY = FEET - b.leg, shoulderY = hipY - b.torso, [rx, ry] = b.head;
-  const headY = shoulderY - ry + 3 + stoop, headX = CX + look;
-  const points = mood === 'point' && look !== 0;
+  begin(GW * 2, GH * 2);
+  const { skin, pants, shirt, accent, hairColor: hair } = who;
+  const b = who.body;
+  const leg = b.leg + who.height, torso = b.torso + (who.height > 1 ? 1 : who.height < -1 ? -1 : 0);
+  const hipY = GROUND + 1 - leg, top = hipY - torso;
+  const face = FACES[who.face], t = top - face.length + 2;
+  const H = Math.max(...face) + 1;
+  const covered = who.hat === 'scarf' || who.hat === 'turban';
+  const hs = who.hair;
 
-  // arkaya dökülen saç
-  if (who.hair === 'bob') column(CX, headY - 8, headY + 24, (k) => rx + 5 - k * k * 3, hair);
-  if (who.hair === 'ponytail') { limb(headX + rx - 2, headY - 14, 8, headX + rx + 13, headY + 6, 9, hair); limb(headX + rx + 13, headY + 6, 9, headX + rx + 7, headY + 32, 2, hair); }
-  if (who.hair === 'long') {
-    column(CX, headY - 6, shoulderY + 30, (k) => rx + 6 - 4 * k * k + Math.sin(k * 9) * 1.5, hair);
-    for (let i = -3; i <= 3; i++) strand(hair, CX + i * 7, headY, CX + i * 6, shoulderY + 28, i % 2 ? -1 : 1, i);
-  }
-  if (who.hair === 'curly') for (const [x, y, r] of [[-19, -4, 11], [19, -4, 11], [-22, 9, 9], [22, 9, 9], [-17, 19, 8], [17, 19, 8], [0, -10, 22]] as const) oval(headX + x, headY + y, r, r, hair);
+  return finish((put: Put) => {
+    /** Ortaya göre: dx = 0 orta çizginin hemen sağı. */
+    const P = (dx: number, y: number, w: number, h: number, c: string, tone = 2) => put(CX + dx, y, w, h, c, tone);
+    /** İki yana aynalı. */
+    const M = (dx: number, y: number, w: number, h: number, c: string, tone = 2) => { put(CX + dx, y, w, h, c, tone); put(CX - dx - w, y, w, h, c, tone); };
+    /** Ortalanmış satır; soldan ışık, sağdan gölge. */
+    const row = (half: number, y: number, c: string, tone = 2) => { P(-half, y, half * 2, 1, c, tone); P(-half, y, 1, 1, c, Math.min(4, tone + 1)); P(half - 1, y, 1, 1, c, Math.max(0, tone - 1)); };
+    const halfAt = (y: number) => { const k = (y - top) / Math.max(1, torso - 1); return y === top ? b.shoulder - 1 : k < 0.5 ? Math.round(b.shoulder + (b.waist - b.shoulder) * k * 2) : Math.round(b.waist + (b.hip - b.waist) * (k - 0.5) * 2); };
+    /** Saç rengi: röfle varsa tutam tutam. */
+    const lock = (c: number) => (who.streak && ((c % 4) + 4) % 4 === 1 ? who.streak : hair);
+    const tex = (c: number, y: number, base = 2) =>
+      hs.tex === 'curly' ? (hash(c * 3 + y * 17, 5) > 0.62 ? 3 : hash(c + y * 9, 7) > 0.66 ? 1 : base)
+      : hs.tex === 'wavy' ? ((c + Math.round(Math.sin(y * 0.9) * 1.4) + 40) % 4 === 0 ? 1 : base)
+      : hs.tex === 'dreads' ? ((c + 40) % 3 === 0 ? 0 : (y % 3 === 0 ? 1 : base))
+      : (c + 40) % 4 === 0 ? 1 : base;
 
-  // bacaklar ve ayakkabılar
-  for (const s of [-1, 1]) {
-    const lift = step && s > 0 ? 7 : 0;
-    const top = CX + s * (b.hip - b.thigh - 0.5), foot = CX + s * (b.hip - b.thigh + (who.hair === 'cap' ? 3 : 0));
-    const knee = hipY + b.leg * 0.48 - lift * 0.6;
-    limb(top, hipY + 2, b.thigh, (top + foot) / 2, knee, b.thigh * 0.82, pants);
-    const shin = limb((top + foot) / 2, knee, b.thigh * 0.82, foot, FEET - 8 - lift, b.thigh * 0.68, pants);
-    decal(shin, pants, (_, y) => y > FEET - 12 - lift && y < FEET - 9 - lift, -1);
-    oval(foot + s * 2, FEET - 4 - lift, b.thigh + 3, 6, shoes, (_, y) => y <= FEET - lift);
-    dot(foot + s * 2 - b.thigh - 1, FEET - 1 - lift, b.thigh * 2 + 3, 2, shoes, 0);
-    dot(foot - 2, FEET - 8 - lift, 5, 1, '#ffe2b0', 2);
-  }
+    // sırt çantası ve gitar gövdenin arkasında
+    if (who.prop === 'backpack') { M(b.shoulder - 1, top, 3, torso - 1, accent, 1); M(b.shoulder + 1, top + 1, 1, torso - 3, accent, 2); }
+    if (who.prop === 'guitar') { for (let i = 0; i < 11; i++) P(5 + Math.floor(i * 0.7), top + 3 - i, 2, 1, '#6a3a22', 1); P(12, top - 9, 3, 3, '#4a2a1c', 2); }
 
-  // boyun ve gövde
-  limb(CX, shoulderY + 4, 6, headX, shoulderY - 6 + stoop, 6, skin);
-  const torso = column(CX, shoulderY, hipY + 5, (k) => {
-    const w = k < 0.55 ? b.shoulder + (b.waist - b.shoulder) * (k / 0.55) : b.waist + (b.hip - b.waist) * ((k - 0.55) / 0.45);
-    return k < 0.16 ? w * (0.55 + 0.45 * Math.sqrt(k / 0.16)) : w;
-  }, shirt);
-  const belt = hipY - 1, mid = shoulderY + b.torso * 0.5;
-  const dx = (x: number) => Math.abs(x - CX);
-  decal(torso, pants, (_, y) => y > belt);
-  decal(torso, '#6a3a22', (_, y) => y > belt - 3 && y <= belt + 1);
-  dot(CX - 4, belt - 3, 8, 5, '#ffcc3c', 3); dot(CX - 2, belt - 2, 4, 3, '#6a3a22', 1);
-  if (who.outfit === 'cardigan') {
-    decal(torso, '#fff0d8', (x, y) => dx(x) < (mid - y) * 0.55 && y < mid);
-    decal(torso, shirt, (x, y) => dx(x) < 1.5 && y >= mid && y < belt - 3, -2);
-    for (let y = mid + 3; y < belt - 6; y += 8) { dot(CX - 2, y, 4, 4, '#ffcc3c', 2); dot(CX - 2, y, 2, 2, '#ffcc3c', 4); }
-    decal(torso, shirt, (x, y) => y > belt - 7 && y <= belt - 3, -1);
-    for (const s of [-1, 1]) { dot(CX + s * 10 - 4, belt - 14, 9, 1, shirt, 0); dot(CX + s * 10 - 4, belt - 13, 9, 1, shirt, 3); }
-  } else if (who.outfit === 'hoodie') {
-    oval(CX, shoulderY + 4, b.shoulder * 0.66, 7, shirt, (x, y) => y > shoulderY + 1 || dx(x) > 7);
-    oval(CX, shoulderY + 1, 7, 5, skin);
-    for (const s of [-4, 3]) { dot(CX + s, shoulderY + 9, 1, 13, '#ffffff', 3); dot(CX + s - 1, shoulderY + 22, 3, 4, '#d8d0e8', 2); }
-    decal(torso, shirt, (x, y) => y > mid + 4 && y < belt - 6 && dx(x) < 9 + (y - mid - 4) * 0.6, -1);
-    decal(torso, shirt, (x, y) => y > belt - 8 && y <= belt - 3, -1);
-    for (let x = CX - b.waist; x < CX + b.waist; x += 3) dot(x, belt - 7, 1, 4, shirt, 1);
-  } else if (who.outfit === 'jacket') {
-    decal(torso, '#f4ecdc', (x, y) => dx(x) < 7 + Math.max(0, shoulderY + 14 - y) * 0.6 && y < belt - 3);
-    decal(torso, shirt, (x, y) => y < shoulderY + 16 && dx(x) >= 6 && dx(x) < 6 + (shoulderY + 16 - y) * 0.7, 1);
-    for (const s of [-1, 1]) { dot(CX + s * 7 - (s < 0 ? 1 : 0), shoulderY + 12, 1, belt - shoulderY - 15, shirt, 0); dot(CX + s * 14 - 5, mid + 8, 11, 2, shirt, 0); }
-    dot(CX - 1, shoulderY + 6, 2, 9, accent, 2);
-  } else if (who.outfit === 'overalls') {
-    decal(torso, pants, (x, y) => (y > mid - 2 && dx(x) < 12) || (y <= mid && dx(x) > 8 && dx(x) < 12) || y > belt - 8);
-    for (const s of [-1, 1]) { dot(CX + s * 10 - 2, mid - 3, 5, 5, '#ffcc3c', 2); dot(CX + s * 10 - 2, mid - 3, 2, 2, '#ffcc3c', 4); }
-    dot(CX - 7, mid + 4, 14, 1, pants, 0); dot(CX - 7, mid + 5, 1, 8, pants, 0); dot(CX + 6, mid + 5, 1, 8, pants, 0); dot(CX - 6, mid + 12, 12, 1, pants, 0);
-  } else if (who.outfit === 'apron') {
-    decal(torso, '#fff0d8', (x, y) => (y > mid - 8 && dx(x) < 11 + (y - mid) * 0.35) || (y <= mid - 8 && y > shoulderY + 3 && Math.abs(dx(x) - 8) < 1.6));
-    column(CX, belt - 4, hipY + 16, (k) => b.hip * (0.82 + k * 0.16), '#fff0d8');
-    for (let x = CX - b.hip + 4; x < CX + b.hip - 3; x += 5) dot(x, hipY + 13, 3, 2, accent, 3);
-    oval(CX, mid + 4, 5, 5, accent); dot(CX - 1, mid - 3, 2, 4, '#3b7a48'); dot(CX + 1, mid - 3, 4, 2, '#58a858', 3);
-  } else {
-    decal(torso, accent, (x, y) => dx(x) > 3 + Math.max(0, mid - y) * 0.45 && y < belt - 3);
-    decal(torso, accent, (x, y) => dx(x) <= 3 && y > mid && y < belt - 3, -1);
-    for (let y = mid + 3; y < belt - 5; y += 7) dot(CX - 1, y, 3, 3, '#ffcc3c', 3);
-    for (const s of [-1, 1]) dot(CX + s * 13 - 4, mid + 9, 9, 1, accent, 0);
-    dot(CX - 4, shoulderY + 6, 8, 5, '#c2405a', 2); dot(CX - 1, shoulderY + 7, 3, 3, '#c2405a', 1);
-  }
-
-  // baş: kulaklar, kafatası, çene
-  for (const s of [-1, 1]) { oval(headX + s * (rx - 1), headY + 5, 4, 6, skin); dot(headX + s * (rx - 1) - 1, headY + 4, 2, 4, skin, 1); }
-  paint(skin, [headX - rx, headY - ry, headX + rx, headY + ry], (x, y) => {
-    const v = (y - headY) / ry;
-    if (v < -1 || v > 1) return null;
-    const round = Math.sqrt(1 - v * v);
-    const w = rx * (v < 0.1 ? round : round * (1 - b.jaw) + b.jaw * (1 - Math.max(0, v - 0.1) ** 3 * 0.55));
-    const u = (x - headX) / w;
-    return Math.abs(u) <= 1 ? [u * 0.62, v * 0.5 - 0.1] : null;
-  }, 4);
-
-
-  // yüz
-  const gx = look * 3, eyeY = headY + 3;
-  const lash = '#2a1020';
-  for (const s of [-1, 1]) {
-    const cheek = headX + gx + s * Math.round(rx * 0.58);
-    for (let j = 0; j < 4; j++) for (let i = -4; i <= 4; i++) if ((i + j) % 2 === 0 && Math.abs(i) + Math.abs(j - 1.5) < 5) dot(cheek + i, eyeY + 7 + j, 1, 1, '#f4766a', 3);
-  }
-  dot(headX + gx - 1, eyeY + 6, 3, 2, skin, 1); dot(headX + gx - 1, eyeY + 5, 2, 1, skin, 4);
-  const my = eyeY + 11, mx = headX + gx;
-  if (who.extra === 'freckles') for (const [x, y] of [[-14, 8], [-11, 6], [-9, 9], [9, 9], [11, 6], [14, 8], [-6, 7], [6, 7]] as const) dot(mx + x, eyeY + y, 1, 1, skin, 0);
-  if (who.extra === 'stubble') for (let y = my - 3; y < headY + ry - 1; y += 2) for (let x = mx - 13; x <= mx + 13; x += 2) if (mat[y * W + x] === matId(skin) + 1 && Math.abs(y - my - 1) > 2) dot(x + ((y >> 1) & 1), y, 1, 1, skin, 1);
-  // ön saç
-  const top = headY - ry;
-  const cap = (line: (u: number) => number, grow = 3, up = 3) =>
-    oval(headX, headY - up, rx + grow, ry + 1, hair, (x, y) => y < headY + line((x - headX) / rx), 4);
-  if (who.hair === 'long') {
-    cap((u) => (Math.abs(u) > 0.82 ? 14 : -ry * 0.62 + Math.max(0, u + 0.15) * 17 + Math.max(0, -u - 0.5) * 20));
-    for (let i = 0; i < 9; i++) strand(hair, headX - 4, top - 1, headX - 22 + i * 6, headY - 2 + (i % 3) * 3, i % 2 ? -1 : 1, (i - 4) * 1.5);
-    for (const s of [-1, 1]) limb(headX + s * (rx + 1), headY, 4, headX + s * (rx + 3), shoulderY + 16, 2, hair);
-  } else if (who.hair === 'curly') {
-    for (const [x, y, r] of [[-15, -14, 9], [-6, -20, 10], [6, -20, 10], [15, -14, 9], [-20, -3, 7], [20, -3, 7], [0, -17, 8]] as const) {
-      oval(headX + x, headY + y, r, r, hair, undefined, 3);
-      for (let a = 0; a < 20; a++) dot(headX + x + Math.round(Math.cos(a / 4) * a * r / 26), headY + y + Math.round(Math.sin(a / 4) * a * r / 26), 1, 1, hair, a % 8 < 4 ? 4 : 1);
+    // arkaya dökülen saç
+    if (!covered && hs.back) {
+      const end = t + BACK_ROWS[hs.back]!, wide = H + (hs.tex === 'curly' ? 1 : 0) + (hs.top > 2 ? 1 : 0);
+      for (let y = t + 1; y <= end; y++) {
+        const w = wide - (y > end - 2 ? 1 : 0) + (hs.tex === 'curly' ? Math.round(hash(y, 3)) : hs.tex === 'wavy' ? (y >> 1) & 1 : 0);
+        for (let c = -w; c < w; c++) if (hs.tex !== 'dreads' || (c + 40) % 3 || y < t + 10) P(c, y, 1, 1, lock(c), y > end - 3 ? 1 : tex(c, y, 1));
+      }
     }
-  } else if (who.hair === 'short') {
-    cap((u) => (Math.abs(u) > 0.8 ? 4 : -ry * 0.55 + Math.abs(Math.sin(u * 7)) * 5));
-    for (const [x, y, tx, ty] of [[-14, -18, -24, -24], [-4, -22, -8, -33], [7, -22, 12, -34], [16, -17, 27, -23]] as const) limb(headX + x, headY + y, 6, headX + tx, headY + ty, 0.8, hair);
-    for (let i = 0; i < 10; i++) strand(hair, headX + 2, top, headX - 22 + i * 5, headY - 7, i % 2 ? -1 : 1, 2);
-  } else if (who.hair === 'bun') {
-    oval(headX, top - 8, 13, 11, hair);
-    for (let i = -2; i <= 2; i++) strand(hair, headX - 11, top - 8 + i * 4, headX + 11, top - 12 + i * 4, i % 2 ? -1 : 1, 3);
-    cap((u) => (Math.abs(u) > 0.76 ? 12 : -ry * 0.55 + u * u * 8));
-    for (let i = -4; i <= 4; i++) strand(hair, headX, top - 2, headX + i * 6, headY - 6, i % 2 ? -1 : 1, i);
-    limb(headX - 9, top + 1, 2.5, headX + 9, top + 1, 2.5, accent);
-    for (const s of [-1, 1]) limb(headX + s * (rx - 1), headY - 4, 2.5, headX + s * (rx + 1), headY + 15, 1, hair);
-  } else if (who.hair === 'bob') {
-    cap((u) => (Math.abs(u) > 0.78 ? 18 : -ry * 0.34 + Math.sin(u * 9) * 1.5), 4);
-    for (let i = -4; i <= 4; i++) strand(hair, headX + i * 2, top - 2, headX + i * 7, headY - 5, i % 2 ? -1 : 1, i);
-  } else if (who.hair === 'ponytail') {
-    cap((u) => (Math.abs(u) > 0.84 ? 6 : -ry * 0.6 + Math.max(0, -u) * 9));
-    for (let i = 0; i < 8; i++) strand(hair, headX + rx - 4, top + 4, headX - rx + i * 5, headY - 9, i % 2 ? -1 : 1, -2);
-    limb(headX + rx - 4, headY - 17, 3, headX + rx + 3, headY - 10, 3, accent);
-  } else if (who.hair === 'buzz') {
-    cap((u) => (Math.abs(u) > 0.86 ? 0 : -ry * 0.58), 1, 1);
-    for (let y = top - 2; y < headY - ry * 0.55; y += 3) for (let x = headX - rx; x <= headX + rx; x += 3) strand(hair, x + (y % 2), y, x + (y % 2), y, -2);
-  } else if (who.hair === 'bald') {
-    dot(headX - 9, top + 5, 8, 2, skin, 4);
-  } else if (who.hair === 'cap') {
-    for (const s of [-1, 1]) limb(headX + s * (rx - 1), headY - 8, 4, headX + s * (rx - 1), headY + 4, 2, hair);
-    for (let i = -1; i <= 1; i++) limb(headX + i * 8 - 3, headY - ry * 0.52, 4, headX + i * 8 + 4, headY - ry * 0.34, 1, hair);
-    const hat = oval(headX, headY - ry * 0.55, rx + 3, ry * 0.68, shirt, (_, y) => y < headY - ry * 0.52, 3);
-    decal(hat, shirt, (x) => Math.abs(x - headX) > rx * 0.55 && Math.abs(x - headX) < rx * 0.55 + 1, -2);
-    oval(headX + look * 5, headY - ry * 0.52, rx + 5, 4, shirt, undefined, 4);
-    oval(headX, headY - ry * 0.9, 6, 6, '#fff0d8');
-    for (let j = -3; j <= 3; j++) dot(headX - (3 - Math.abs(j)), headY - ry * 0.9 + j, 7 - Math.abs(j) * 2, 1, '#ffb42c', j < 0 ? 3 : 2);
-  } else {
-    for (const s of [-1, 1]) { limb(headX + s * (rx - 1), headY - 9, 5, headX + s * (rx + 1), headY + 6, 5, hair); strand(hair, headX + s * (rx - 2), headY - 12, headX + s * (rx + 2), headY + 8, -1, s * 2); }
-    dot(headX - 9, top + 6, 8, 2, skin, 4);
-    column(headX + gx, headY + 9, headY + ry + 15, (k) => Math.max(3, rx * (0.92 - k ** 2 * 0.78) + Math.sin(k * 14) * 1.4), hair);
-    for (let i = -4; i <= 4; i++) strand(hair, mx + i * 4, my + 2, mx + i * 2, headY + ry + 14, i % 2 ? -1 : 1, i);
-    for (const s of [-1, 1]) limb(mx, my - 2, 3.5, mx + s * 11, my + 2, 1, hair);
-  }
-  if (who.extra === 'earrings') for (const s of [-1, 1]) { oval(headX + s * (rx + 1), headY + 14, 4, 4, '#ffcc3c'); oval(headX + s * (rx + 1), headY + 14, 1.6, 1.6, skin); }
+    if (!covered && hs.tie) tieBack(hs, t, H, P, M, lock, tex);
 
-  // kollar: omuz, dirsek, bilek, el
-  for (const s of [-1, 1]) {
-    const sx = CX + s * (b.shoulder - 2), sy = shoulderY + 9;
-    const sleeve = who.outfit === 'vest' ? '#f0dcb4' : shirt;
-    const pointing = points && s === look;
-    const cane = who.extra === 'cane' && s > 0 && !pointing;
-    const [ex, ey] = pointing ? [sx + s * 13, sy + 3] : [sx + s * 5, sy + b.torso * 0.45];
-    const [hx, hy] = pointing ? [sx + s * 25, sy - 8] : cane ? [sx + s * 9, hipY - 8] : [sx + s * 4, sy + b.torso * 0.9];
-    if (cane) { limb(hx + 1, hy, 2, hx + 6, FEET - 2, 1.6, '#8a5230'); }
-    limb(sx, sy, b.arm + 1, ex, ey, b.arm, sleeve);
-    const fore = limb(ex, ey, b.arm, hx, hy, b.arm - 1, sleeve);
-    decal(fore, who.outfit === 'overalls' || who.outfit === 'apron' ? skin : sleeve, (x, y) => Math.hypot(x - hx, y - hy) < (who.outfit === 'overalls' || who.outfit === 'apron' ? 11 : 6), who.outfit === 'overalls' || who.outfit === 'apron' ? 0 : -1);
-    if (pointing) {
-      oval(hx + s * 3, hy - 2, 5, 5, skin); limb(hx + s * 5, hy - 4, 2.2, hx + s * 13, hy - 7, 1.8, skin); limb(hx + s * 2, hy - 6, 2, hx + s * 4, hy - 9, 1.6, skin);
-    } else {
-      oval(hx, hy + 4, b.arm - 0.5, b.arm + 0.5, skin); limb(hx - s * 3, hy + 1, 1.8, hx - s * 4, hy + 7, 1.4, skin);
-      for (const f of [-1, 2]) dot(hx + f, hy + 6, 1, 4, skin, 1);
+    // bacaklar
+    const cloth = GROUND - 1;
+    const drop = who.outfit === 'dress' || who.outfit === 'coat';
+    for (const s of [-1, 1]) {
+      const lift = step && s > 0 ? 2 : 0;
+      const x = s < 0 ? -b.hip : 0, w = b.hip;
+      const bare = who.bottom === 'shorts' || who.bottom === 'skirt' || who.outfit === 'dress';
+      P(x, hipY, w, leg - 1 - lift, bare ? skin : pants, 2);
+      if (who.bottom === 'shorts' && who.outfit !== 'dress') P(x, hipY, w, Math.max(3, Math.round(leg * 0.5)), pants, 2);
+      P(s < 0 ? x : w - 1, hipY + 1, 1, leg - 2 - lift, bare ? skin : pants, s < 0 ? 3 : 1);
+      if (!bare && who.bottom === 'jeans') { P(s < 0 ? x + 1 : 1, cloth - 2 - lift, w - 2, 1, pants, 3); P(s < 0 ? x + 1 : 1, hipY + 3, w - 2, 1, pants, 3); }
+      if (!bare && who.bottom === 'joggers') { P(s < 0 ? x : w - 1, hipY, 1, leg - 3 - lift, '#f4f0f4', 2); P(x, cloth - 2 - lift, w, 1, pants, 0); }
+      if (!bare && who.bottom === 'wide') P(s < 0 ? x - 1 : x, cloth - 3 - lift, w + 1, 3, pants, 2);
+      const sy = GROUND - 1 - lift, sc = who.shoeColor, sx = s < 0 ? x - 1 : x, sw = w + 1;
+      if (who.shoes === 'highboots') { P(x, sy - 3, w, 4, sc, 2); P(x, sy - 3, w, 1, sc, 3); }
+      if (who.shoes === 'boots') P(x, sy - 1, w, 2, sc, 2);
+      if (who.shoes === 'sandals') { P(sx, sy + 1, sw, 1, sc, 1); P(x, sy, w, 1, skin, 2); P(x + 1, sy, 1, 1, sc, 2); } else {
+        P(sx, sy, sw, 2, sc, 2); P(sx, sy, sw - 1, 1, sc, 3);
+        P(sx, sy + 1, sw, 1, who.shoes === 'sneakers' ? '#f4f0f4' : sc, who.shoes === 'sneakers' ? 2 : 0);
+        if (who.shoes === 'heels') P(s < 0 ? sx + 1 : x + w - 1, sy + 1, 1, 1, skin, 0);
+      }
     }
-  }
-  if (who.extra === 'cane') { const x = CX + b.shoulder + 7; limb(x, hipY - 8, 2.5, x + 5, hipY - 10, 2.5, '#8a5230'); }
-  if (mood === 'shock') { const x = headX + rx + 8, y = top + 6; limb(x, y - 8, 0.8, x, y + 3, 4.5, '#8cdcf8'); dot(x - 2, y + 1, 2, 3, '#ffffff', 4); }
+    P(-1, hipY + 2, 2, leg - 3, who.bottom === 'shorts' && leg > 5 ? skin : who.outfit === 'dress' ? skin : pants, 0);
+    if (who.bottom === 'skirt' || who.bottom === 'longskirt' || drop) {
+      const c = drop ? shirt : pants, end = who.outfit === 'coat' ? hipY + 3 : who.bottom === 'longskirt' && !drop ? cloth - 2 : hipY + Math.max(2, Math.round(leg * 0.45));
+      for (let y = hipY - 1; y <= end; y++) {
+        const w = b.hip + (who.outfit === 'coat' ? 0 : Math.min(2, Math.round((y - hipY + 1) * 0.5)));
+        row(w, y, c);
+        for (let k = -w + 2; k < w; k += 3) if (y > hipY) P(k, y, 1, 1, c, 1);
+        if (who.outfit === 'coat') P(-1, y, 1, 1, c, 0);
+      }
+      P(-b.hip, end, b.hip * 2, 1, c, drop && who.outfit === 'dress' ? 3 : 1);
+    }
 
-  return finish((put) => {
-  // yüzün ince çizgileri küçültmede dağılmasın diye doğrudan sahne pikselinde çizilir
-  const ey = Math.round(eyeY / 2), fx = Math.round((headX + gx) / 2), side = Math.round(rx * 0.43 / 2);
-  for (const s of [-1, 1]) {
-    const x = fx + s * side;
-    put(x - 2, ey - (mood === 'shock' ? 7 : 5), 5, 1, hair, 0);
-    if (mood === 'happy') {
-      put(x - 1, ey - 1, 3, 1, lash); put(x - 2, ey, 1, 1, lash); put(x + 2, ey, 1, 1, lash);
-    } else {
-      const top = ey - (mood === 'shock' ? 3 : 2), tall = mood === 'shock' ? 6 : 4;
-      put(x - 2, top - 1, 5, 1, lash); put(x + s * 3, top, 1, 1, lash);
-      put(x - 2, top, 5, tall, '#ffffff');
-      const ix = x - 1 + Math.sign(look);
-      put(ix, top, 3, tall, who.eyes); put(ix, top, 3, 1, who.eyes, 0);
-      put(ix + 1, top + 1, 1, 2, lash); put(ix, top + 1, 1, 1, '#ffffff', 4);
-    }
-    if (who.extra === 'glasses') {
-      const frame = '#566ab0';
-      put(x - 2, ey - 4, 5, 1, frame); put(x - 2, ey + 3, 5, 1, frame);
-      put(x - 4, ey - 2, 1, 4, frame); put(x + 4, ey - 2, 1, 4, frame);
-      for (const [i, j] of [[-3, -3], [3, -3], [-3, 2], [3, 2]] as const) put(x + i, ey + j, 1, 1, frame);
-    }
-  }
-  if (who.extra === 'glasses') put(fx - side + 4, ey - 2, side * 2 - 7, 1, '#566ab0');
-  const lips = '#8c2c3c', ly = ey + 6;
-  if (mood === 'shock') { put(fx - 1, ly - 1, 3, 4, '#4a1020'); put(fx - 1, ly + 2, 3, 1, '#e8687c'); }
-  else if (mood === 'happy') { put(fx - 3, ly - 1, 7, 1, lash); put(fx - 2, ly, 5, 1, '#ffffff', 3); put(fx - 1, ly + 1, 3, 1, '#e8687c'); }
-  else if (who.hair !== 'elder') { put(fx - 1, ly, 3, 1, lips); put(fx - 2, ly - 1, 1, 1, lips); put(fx + 2, ly - 1, 1, 1, lips); }
+    // gövde ve üst giysi
+    for (let y = top; y < hipY; y++) row(halfAt(y), y, shirt);
+    dress(who, top, hipY, halfAt, P, M, row);
 
+    // kollar
+    const sleeve = who.outfit === 'vest' || who.outfit === 'overalls' || who.outfit === 'apron' ? accent : who.outfit === 'suit' || who.outfit === 'coat' ? shirt : who.outfit === 'tank' ? skin : shirt;
+    const short = ['tee', 'striped', 'polo', 'jersey', 'dress', 'blouse', 'apron'].includes(who.outfit);
+    for (const s of [-1, 1]) {
+      const pointing = mood === 'point' && s === look;
+      if (pointing) {
+        const x = s < 0 ? -b.shoulder - 6 : b.shoulder - 1;
+        P(x, top + 1, 7, b.arm + 1, short ? skin : sleeve, 2); P(x, top + 1 + b.arm, 7, 1, short ? skin : sleeve, 1);
+        if (short) P(s < 0 ? x + 4 : x, top + 1, 3, b.arm + 1, sleeve, 2);
+        P(s < 0 ? x - 2 : x + 7, top + 1, 2, 2, skin, 3); P(s < 0 ? x - 3 : x + 9, top + 1, 1, 1, skin, 2);
+        continue;
+      }
+      const raise = mood === 'shock' ? 2 : 0, len = torso + 1 - raise;
+      for (let k = 0; k < len; k++) {
+        const y = top + 1 + k, off = Math.max(b.shoulder - 1, Math.min(b.waist, halfAt(Math.min(hipY - 1, y))) - 1);
+        const hand = k >= len - 2, c = hand || (short && k > 2) ? skin : sleeve;
+        const x = s < 0 ? -off - b.arm - 1 : off;
+        P(x, y, b.arm + 1, 1, c, k === 0 ? 3 : 2);
+        P(s < 0 ? x + b.arm : x, y, 1, 1, c, 0);
+        if (s > 0) P(x + b.arm, y, 1, 1, c, 1);
+        if (!hand && who.outfit === 'jersey' && k === 2) P(x, y, b.arm + 1, 1, accent, 2);
+      }
+    }
+
+    // boyun aksesuarı
+    const nc = who.neckColor;
+    if (who.neck === 'scarf') { P(-b.shoulder + 1, top, b.shoulder * 2 - 2, 2, nc, 2); P(-b.shoulder + 1, top + 1, b.shoulder * 2 - 2, 1, nc, 1); P(2, top + 2, 2, 4, nc, 2); P(2, top + 5, 2, 1, nc, 3); }
+    if (who.neck === 'tie') { P(-1, top + 1, 2, 5, nc, 2); P(0, top + 1, 1, 5, nc, 1); }
+    if (who.neck === 'bowtie') { M(1, top + 1, 1, 2, nc, 2); P(-1, top + 1, 2, 1, nc, 1); }
+    if (who.neck === 'necklace' || who.neck === 'pendant' || who.neck === 'chain') { M(2, top + 1, 1, 1, '#f4c83c', 3); M(0, top + 2, 2, who.neck === 'chain' ? 2 : 1, '#f4c83c', 2); if (who.neck === 'pendant') P(-1, top + 3, 2, 2, nc, 3); }
+    if (who.neck === 'pearls') for (const k of [-3, -1, 1, 3]) P(k > 0 ? k - 1 : k, top + (Math.abs(k) > 1 ? 1 : 2), 1, 1, '#fff8f0', 3);
+    if (who.neck === 'choker') M(0, top, 3, 1, nc, 1);
+
+    // baş
+    M(face[6]!, t + 6, 1, 3, skin, 1); M(face[6]!, t + 6, 1, 1, skin, 2);
+    face.forEach((w, i) => { P(-w, t + i, w * 2, 1, skin, 2); P(w - 1, t + i, 1, 1, skin, 1); if (i > 2 && i < 9) P(-w, t + i, 1, 1, skin, 3); });
+    const chin = t + face.length - 1;
+    P(-face.at(-1)!, chin, face.at(-1)! * 2, 1, skin, 1);
+    faceOn(who, t, mood, look, P, M);
+    const ear = face[6]!;
+    if (!covered && who.earring !== 'none') {
+      const at = (x: number) => {
+        const c = who.earring === 'pearl' ? '#fff8f0' : '#f4c83c';
+        P(x, t + 9, 1, who.earring === 'drop' ? 3 : who.earring === 'hoop' ? 2 : 1, c, 3);
+        if (who.earring === 'multi') P(x, t + 7, 1, 1, c, 3);
+      };
+      at(ear); if (who.earring !== 'single') at(-ear - 1);
+    }
+
+    // ön saç
+    if (!covered) hairFront(who, face, t, H, P, M, lock, tex);
+    if (who.glasses !== 'none') glassesOn(who, t, look, P, M);
+    if (who.hat !== 'none') hatOn(who, t, H, P, M, row, chin);
+    prop(who, top, hipY, b.shoulder + b.arm, P);
+    if (mood === 'shock') { P(H + 1, t - 1, 1, 3, '#8cdcf8', 3); P(H + 1, t + 1, 2, 2, '#8cdcf8', 2); }
   }, (x, y) => {
-    // ayak altı gölgesi
-    const u = (x * 2 - CX) / (b.hip + 16), v = (y * 2 - FEET) / 6;
-    return u * u + v * v < 1 && (x + y) % 2 === 0 ? [26, 28, 74] : undefined;
+    const u = (x + 0.5 - CX) / (b.hip + 5), v = (y - GROUND) / 2.2;
+    return u * u + v * v < 1 && y >= GROUND ? [26, 28, 74] : undefined;
   });
+}
+
+type At = (dx: number, y: number, w: number, h: number, c: string, tone?: number) => void;
+type Lock = (c: number) => string;
+type Tex = (c: number, y: number, base?: number) => number;
+
+function faceOn(who: Look, t: number, mood: Mood, look: number, P: At, M: At) {
+  const { skin } = who, y = t + 6, brow = who.hairColor;
+  // makyaj
+  const lid = { none: '', liner: DARK, blue: '#4c8cd8', purple: '#8c50b8', gold: '#e0b040', rose: '#ec7496' }[who.makeup];
+  if (lid) M(2, y - 1, 3, 1, lid, 2);
+  if (mood === 'happy') { M(2, y, 2, 1, DARK, 1); M(1, y + 1, 1, 1, DARK, 1); M(4, y + 1, 1, 1, DARK, 1); }
+  else {
+    const slim = who.eyes === 'narrow' || who.eyes === 'sleepy' || who.eyes === 'small', tall = who.eyes === 'big' || who.eyes === 'round' || mood === 'shock';
+    for (const s of [-1, 1]) {
+      const inner = s < 0 ? -3 : 2, outer = s < 0 ? -4 : 3;
+      const gaze = look === 0 ? inner : look > 0 ? Math.max(inner, outer) : Math.min(inner, outer), white = gaze === inner ? outer : inner;
+      if (!slim) { P(gaze, y, 1, 1, who.eyeColor, 0); P(white, y, 1, 1, '#ffffff', 2); }
+      P(gaze, y + 1, 1, 1, who.eyeColor, slim ? 0 : 2); P(white, y + 1, 1, 1, '#ffffff', slim ? 1 : 2);
+      if (tall) { P(gaze, y - 1, 1, 1, who.eyeColor, 0); P(white, y - 1, 1, 1, '#ffffff', 2); }
+      const lashY = tall ? y - 2 : slim ? y : y - 1;
+      if (who.eyes !== 'small') P(Math.min(inner, outer), lashY, 2, 1, DARK, 1);
+      if (who.eyes === 'lashes' || who.eyes === 'upturned') P(s < 0 ? outer - 1 : outer + 1, y - 1, 1, 1, DARK, 1);
+      if (who.eyes === 'downturned') P(s < 0 ? outer - 1 : outer + 1, y + 1, 1, 1, DARK, 1);
+    }
+  }
+  if (who.brows !== 'none') {
+    const by = t + (mood === 'shock' ? 2 : 3), wide = who.brows === 'thick' || who.brows === 'bushy' ? 4 : who.brows === 'short' ? 2 : 3;
+    const tone = who.brows === 'thin' ? 2 : 0;
+    if (who.brows === 'angry') { M(1, by + 1, 2, 1, brow, tone); M(3, by, 2, 1, brow, tone); }
+    else if (who.brows === 'raised' || who.brows === 'arched') { M(2, by, 2, 1, brow, tone); M(4, by + 1, 1, 1, brow, tone); }
+    else M(who.brows === 'uni' ? 0 : 1 + (wide < 4 ? 1 : 0), by, who.brows === 'uni' ? 5 : wide, 1, brow, tone);
+    if (who.brows === 'bushy') M(2, by + 1, 2, 1, brow, 1);
+  }
+  // burun, yanak, ağız
+  const ny = t + 8;
+  if (who.nose === 'wide' || who.nose === 'round') P(-2, ny, 4, 1, skin, 1); else P(-1, ny, 2, 1, skin, 1);
+  if (who.nose === 'long' || who.nose === 'hooked' || who.nose === 'straight') P(0, ny - 1, 1, 1, skin, 1);
+  M(4, ny, 2, 1, '#f07a70', 3);
+  if (who.mark === 'blush') M(3, ny, 3, 2, '#f0706c', 3);
+  if (who.mark === 'freckles' || who.mark === 'freckles2') { M(3, ny, 1, 1, skin, 0); M(5, ny, 1, 1, skin, 0); if (who.mark === 'freckles2') { M(4, ny + 1, 1, 1, skin, 0); P(-1, ny - 1, 1, 1, skin, 0); } }
+  if (who.mark === 'mole') P(4, ny + 1, 1, 1, DARK, 1);
+  if (who.mark === 'lipmole') P(2, ny + 1, 1, 1, DARK, 1);
+  if (who.mark === 'scar') { P(4, ny - 3, 1, 1, '#d87870', 3); P(4, ny + 1, 1, 1, '#d87870', 3); }
+  if (who.mark === 'eyebags' || who.mark === 'wrinkles') M(2, y + 2, 2, 1, skin, 1);
+  const my = t + 10, lips = who.lips ?? '#8c2c3c';
+  // sakal
+  const bc = who.beardColor ?? who.hairColor, f = FACES[who.face], end = t + f.length - 1;
+  const fill = (from: number, tone: number, gap = 0) => { for (let r = from; r <= end; r++) { const w = f[r - t]!; for (let c = gap; c < w; c++) M(c, r, 1, 1, bc, (c + r) % 3 ? tone : tone - 1); } };
+  switch (who.beard) {
+    case 'stubble': for (let r = t + 9; r <= end; r++) for (let c = r === t + 9 ? 3 : 0; c < f[r - t]!; c++) if ((c + r) % 2) M(c, r, 1, 1, skin, 1); break;
+    case 'short': fill(end - 1, 2); M(f[8]! - 1, t + 8, 1, 3, bc, 1); break;
+    case 'full': case 'long': fill(t + 9, 2); M(f[7]! - 1, t + 7, 1, 2, bc, 1); M(0, end + 1, 4, 1, bc, 1);
+      if (who.beard === 'long') { M(0, end + 1, 5, 2, bc, 2); M(0, end + 3, 4, 2, bc, 2); M(0, end + 5, 2, 1, bc, 1); } break;
+    case 'strap': fill(end, 1); M(f[8]! - 1, t + 7, 1, 4, bc, 1); break;
+    case 'burns': M(f[8]! - 1, t + 6, 1, 4, bc, 1); break;
+    case 'goatee': case 'chin': M(0, end, 2, 1, bc, 2); if (who.beard === 'goatee') M(0, end + 1, 1, 1, bc, 1); break;
+    case 'vandyke': M(0, end, 2, 2, bc, 2); break;
+  }
+  if (['moustache', 'thickstache', 'handlebar', 'vandyke', 'full', 'long', 'short'].includes(who.beard)) {
+    M(0, t + 9, who.beard === 'moustache' ? 2 : 3, 1, bc, 1);
+    if (who.beard === 'thickstache') M(0, t + 10, 3, 1, bc, 2);
+    if (who.beard === 'handlebar') { M(3, t + 9, 1, 1, bc, 1); M(4, t + 8, 1, 1, bc, 1); }
+    if (who.beard === 'thickstache') return;
+  }
+  if (mood === 'happy') { M(0, my, 2, 1, '#ffffff', 2); M(2, my - 1, 1, 1, lips, 0); }
+  else if (mood === 'shock') P(-1, my - 1, 2, 2, '#5a1424', 1);
+  else if (who.mouth === 'grin') { M(0, my, 2, 1, '#ffffff', 2); M(2, my, 1, 1, lips, 0); }
+  else if (who.mouth === 'smirk') { P(-1, my, 3, 1, lips, 1); P(2, my - 1, 1, 1, lips, 1); }
+  else if (who.mouth === 'wide' || who.mouth === 'smile') { M(0, my, who.mouth === 'wide' ? 3 : 2, 1, lips, 1); if (who.mouth === 'smile') M(2, my - 1, 1, 1, lips, 1); }
+  else M(0, my, who.mouth === 'tiny' ? 1 : 2, 1, lips, who.mouth === 'full' ? 2 : 1);
+}
+
+/** Bağlanan saçın başın arkasında kalan parçası. */
+function tieBack(hs: HairStyle, t: number, H: number, P: At, M: At, lock: Lock, tex: Tex) {
+  const blob = (x: number, y: number, w: number, h: number, both = false) => {
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      if ((j === 0 || j === h - 1) && (i === 0 || i === w - 1)) continue;
+      (both ? M : P)(x + i, y + j, 1, 1, lock(i + j), i === 1 && j < h / 2 ? 3 : j === h - 1 ? 1 : tex(i, j + y));
+    }
+  };
+  switch (hs.tie) {
+    case 'pony': blob(H - 1, t + 2, 4, 13); break;
+    case 'sidepony': blob(H - 1, t + 8, 3, 11); break;
+    case 'highpony': blob(-2, t - 5, 5, 4); blob(H - 3, t - 3, 5, 5); blob(H - 1, t, 4, 12); break;
+    case 'topbun': blob(-3, t - 6, 6, 5); break;
+    case 'messybun': blob(-4, t - 6, 8, 5); P(-5, t - 5, 1, 1, lock(0), 1); P(4, t - 6, 1, 1, lock(0), 1); break;
+    case 'lowbun': blob(H - 1, t + 7, 4, 5); break;
+    case 'twinbuns': blob(2, t - 5, 5, 5, true); break;
+    case 'twintails': blob(H - 1, t + 3, 4, 13, true); break;
+  }
+}
+
+function hairFront(who: Look, face: number[], t: number, H: number, P: At, M: At, lock: Lock, tex: Tex) {
+  const hs = who.hair, hair = who.hairColor;
+  if (hs.kind === 'bald') return P(-3, t + 1, 3, 1, who.skin, 4);
+  const thin = hs.kind === 'thin', buzz = hs.kind === 'buzz', hawk = hs.tie === 'mohawk';
+  const rise = buzz ? 1 : 2 + (hs.top > 2 ? 1 : 0), shaved = hs.sides === 0;
+  for (let c = -H; c < H; c++) {
+    const u = (c + 0.5) / H, e = Math.abs(u), edge = Math.abs(c + 0.5) > (face[3] ?? 6) - 0.5;
+    const arch = Math.round((1 - Math.sqrt(Math.max(0, 1 - e * e))) * 5);
+    let from = t - rise + arch, to = t + Math.round(fringeDepth(hs.fringe, u, c));
+    if (hs.fringe === 'spiky') from -= [2, 0, 1][((c % 3) + 3) % 3]!;
+    if (hs.fringe === 'messy' && hs.tex !== 'curly' && (c + 40) % 4 === 0) from -= 1;
+    if (hs.tex === 'curly') from -= Math.round(hash(c, 11));
+    if (thin && e < 0.7) continue;
+    if (hawk && Math.abs(c + 0.5) < 2) { from = t - 6; to = t + 1; }
+    else if (hawk) { from = t - 1 + arch; to = t + 1; }
+    if (edge) to = Math.max(to, t + SIDE_ROWS[hs.sides]! - (Math.abs(c + 0.5) > H - 1 ? 1 : 0));
+    const inner = hs.sides > 1 && Math.abs(c + 0.5) > (face[8] ?? 6) - 0.5;
+    if (inner) to = Math.max(to, t + SIDE_ROWS[hs.sides]! - 2);
+    for (let y = from; y <= to; y++) {
+      const flat = buzz || (hawk && Math.abs(c + 0.5) > 2) || (shaved && edge);
+      const shine = !flat && y === t + (rise > 2 ? -1 : 0) && c < 3 && c > -H + 1;
+      const tone = flat ? ((c + y) % 2 ? 1 : 2) : shine ? 4 : y === from ? 3 : y === to ? 1 : u > 0.75 ? 1 : tex(c, y);
+      P(c, y, 1, 1, flat ? hair : lock(c), tone);
+    }
+  }
+  if (hs.tie === 'pony' || hs.tie === 'sidepony' || hs.tie === 'twintails') { P(H - 1, t + (hs.tie === 'sidepony' ? 8 : 3), 2, 1, who.accent, 3); if (hs.tie === 'twintails') P(-H - 1, t + 3, 2, 1, who.accent, 3); }
+  if (hs.tie === 'halfup') P(-2, t - 4, 4, 2, hair, 3);
+  const braid = (x: number) => { for (let y = 0; y < 11; y++) { P(x, t + 9 + y, 3, 1, hair, y % 3 === 0 ? 0 : y % 3 === 1 ? 3 : 2); } P(x, t + 20, 3, 1, who.accent, 3); P(x + 1, t + 21, 1, 1, hair, 1); };
+  if (hs.tie === 'braid') braid(H - 3);
+  if (hs.tie === 'twinbraids') { braid(H - 2); braid(-H - 1); }
+}
+
+function dress(who: Look, top: number, hipY: number, halfAt: (y: number) => number, P: At, M: At, row: (h: number, y: number, c: string, tone?: number) => void) {
+  const { outfit, shirt, accent, skin, pants } = who, W = '#f4f0f4', mid = Math.round((top + hipY) / 2);
+  const each = (from: number, to: number, f: (y: number) => void) => { for (let y = from; y < to; y++) f(y); };
+  const v = (d: number, c = skin) => { for (let i = 0; i < d; i++) M(0, top + i, Math.max(1, d - i - (d > 2 ? 1 : 0)), 1, c, i ? 1 : 2); };
+  /** Önü açık giysi: ortada `under` görünür. */
+  const open = (under: string, w: number) => { each(top, hipY, (y) => { M(0, y, w, 1, under, 2); M(w, y, 1, 1, shirt, 0); }); };
+  const buttons = (c: string) => each(top + 2, hipY, (y) => (y - top) % 2 === 0 && P(-1, y, 1, 1, c, 3));
+  const belt = () => { row(halfAt(hipY - 1), hipY - 1, '#5a3424', 1); P(-1, hipY - 1, 2, 1, '#f4c83c', 3); };
+  switch (outfit) {
+    case 'tee': v(1); break;
+    case 'striped': each(top + 1, hipY, (y) => (y - top) % 2 === 0 && row(halfAt(y), y, accent)); v(1); break;
+    case 'longsleeve': v(1); P(-halfAt(hipY - 1), hipY - 1, halfAt(hipY - 1) * 2, 1, shirt, 1); break;
+    case 'shirt': v(2); buttons(W); M(1, top, 2, 1, shirt, 4); belt(); break;
+    case 'plaid': each(top, hipY, (y) => { const w = halfAt(y); for (let c = -w; c < w; c++) if ((c + 30) % 3 === 0 || (y - top) % 3 === 2) P(c, y, 1, 1, accent, (c + 30) % 3 === 0 && (y - top) % 3 === 2 ? 1 : 2); }); v(2); buttons(W); break;
+    case 'polo': v(2); M(1, top, 2, 1, accent, 2); P(-1, top + 2, 1, 1, W, 3); break;
+    case 'sweater': each(mid - 1, mid + 2, (y) => row(halfAt(y), y, accent, y === mid ? 3 : 2)); each(mid, mid + 1, (y) => { const w = halfAt(y); for (let c = -w; c < w; c += 2) P(c, y, 1, 1, shirt, 2); }); P(-2, top, 4, 1, shirt, 1); row(halfAt(hipY - 1), hipY - 1, shirt, 1); break;
+    case 'turtleneck': P(-3, top - 0, 6, 1, shirt, 3); P(-3, top + 1, 6, 1, shirt, 1); row(halfAt(hipY - 1), hipY - 1, shirt, 1); break;
+    case 'hoodie': P(-4, top, 8, 1, shirt, 3); P(-3, top + 1, 6, 1, shirt, 0); M(1, top + 2, 1, 2, W, 2); M(0, hipY - 3, 3, 2, shirt, 1); row(halfAt(hipY - 1), hipY - 1, shirt, 1); break;
+    case 'cardigan': open(accent, 2); buttons('#f4c83c'); break;
+    case 'jacket': open(accent, 2); P(-1, top, 2, 1, skin, 1); M(3, mid + 1, 1, 1, shirt, 0); break;
+    case 'leather': open(accent, 1); M(1, top, 3, 2, shirt, 4); M(1, top + 1, 1, 2, shirt, 0); belt(); break;
+    case 'denim': open(accent, 2); M(2, top, 2, 1, shirt, 4); M(3, mid - 1, 2, 1, shirt, 0); M(3, mid, 1, 1, '#f4c83c', 3); break;
+    case 'suit': v(3, W); each(top + 1, mid + 1, (y) => P(-1, y, 2, 1, accent, y === top + 1 ? 1 : 2)); M(3, top + 1, 1, 2, shirt, 4); P(-1, mid + 2, 1, 1, W, 1); break;
+    case 'vest': each(top, hipY, (y) => { const w = halfAt(y); M(Math.max(2, w - 1), y, 1, 1, accent, 2); }); v(2, accent); buttons('#f4c83c'); break;
+    case 'overalls': each(top, hipY, (y) => row(halfAt(y), y, accent)); each(mid - 1, hipY, (y) => row(Math.min(halfAt(y), 4), y, pants)); M(2, top, 2, mid - top, pants, 2); M(2, mid - 1, 1, 1, '#f4c83c', 3); M(0, mid + 1, 2, 1, pants, 0); break;
+    case 'apron': each(top, hipY, (y) => row(halfAt(y), y, accent)); each(mid - 2, hipY, (y) => row(Math.min(halfAt(y), 4), y, shirt)); M(2, top, 1, mid - top, shirt, 1); P(-1, mid, 2, 2, '#f4c83c', 3); break;
+    case 'dress': v(2); row(halfAt(mid + 1), mid + 1, accent, 2); break;
+    case 'blouse': v(2); M(1, top + 1, 1, 2, accent, 3); M(2, top, 2, 1, accent, 3); row(halfAt(hipY - 1), hipY - 1, shirt, 3); break;
+    case 'tank': each(top, top + 2, (y) => M(halfAt(y) - 1, y, 1, 1, skin, 2)); v(2); break;
+    case 'jersey': v(1, accent); M(halfAt(mid) - 1, top + 1, 1, hipY - top - 1, accent, 2); P(-1, mid - 1, 2, 3, accent, 3); break;
+    case 'coat': v(2, accent); M(2, top, 2, 2, shirt, 4); buttons('#f4c83c'); P(1, top + 2, 1, hipY - top - 2, shirt, 0); break;
+  }
+}
+
+function glassesOn(who: Look, t: number, look: number, P: At, M: At) {
+  const c = who.glassColor, y = t + 5;
+  const dark = who.glasses === 'sun' || who.glasses === 'aviator' || who.glasses === 'heart';
+  if (who.glasses === 'monocle') { P(1, y, 4, 1, c, 3); P(1, y + 3, 4, 1, c, 2); P(1, y, 1, 4, c, 2); P(4, y, 1, 4, c, 2); P(5, y + 4, 1, 3, c, 2); return; }
+  if (dark) {
+    const lens = who.glasses === 'heart' ? c : '#2a2440';
+    M(1, y, 4, 3, lens, 1); M(2, y, 1, 1, lens, 4);
+    M(1, y, 4, 1, c, who.glasses === 'heart' ? 3 : 2); if (who.glasses === 'aviator') M(2, y + 3, 2, 1, lens, 1);
+  } else {
+    const thick = who.glasses === 'thick' || who.glasses === 'big';
+    M(1, y, 4, 1, c, 1);
+    if (who.glasses !== 'half') { M(who.glasses === 'round' ? 2 : 1, y + 3, who.glasses === 'round' ? 2 : 4, 1, c, 1); if (who.glasses !== 'thin') { M(4, y + 1, 1, 2, c, 1); if (thick) M(1, y + 1, 1, 2, c, 1); } }
+    if (who.glasses === 'cat') M(5, y - 1, 1, 1, c, 2);
+  }
+  P(-1, y + 1, 2, 1, c, 1); M(5, y + 1, 1, 1, c, 1);
+  void look;
+}
+
+function hatOn(who: Look, t: number, H: number, P: At, M: At, row: (h: number, y: number, c: string, tone?: number) => void, chin: number) {
+  const c = who.hatColor, A = '#f4f0f4';
+  const dome = (from: number, to: number, w = H) => { for (let y = from; y <= to; y++) row(y === from ? w - 3 : y === from + 1 ? w - 1 : w, y, c); P(-w + 3, from + 1, 3, 1, c, 4); };
+  switch (who.hat) {
+    case 'cap': dome(t - 4, t + 1); row(H + 1, t + 2, c, 1); P(-H - 1, t + 2, H * 2 + 2, 1, c, 3); row(H, t + 3, c, 0); P(-2, t - 2, 4, 3, A, 3); break;
+    case 'backcap': dome(t - 4, t + 1); P(-3, t, 6, 1, c, 0); P(-2, t + 1, 4, 1, who.hairColor, 2); break;
+    case 'beanie': dome(t - 5, t); for (let k = -H; k < H; k++) P(k, t + 1, 1, 2, c, k % 2 ? 3 : 1); P(-2, t - 7, 4, 3, A, 3); break;
+    case 'straw': dome(t - 4, t, H - 1); row(H - 1, t, '#c0402c', 2); for (const y of [t + 1, t + 2]) row(H + 4, y, '#e8c46c', y === t + 1 ? 3 : 1); for (let y = t - 4; y < t; y++) row(y === t - 4 ? H - 4 : H - 2, y, '#e8c46c', (y - t) % 2 ? 2 : 3); break;
+    case 'fedora': dome(t - 5, t - 1, H - 1); P(-1, t - 5, 2, 2, c, 0); row(H - 1, t, DARK, 1); row(H + 2, t + 1, c, 2); row(H + 2, t + 2, c, 0); break;
+    case 'cowboy': dome(t - 5, t - 1, H - 1); P(-1, t - 5, 2, 2, c, 0); row(H - 1, t, '#f4c83c', 2); row(H + 4, t + 1, c, 3); row(H + 2, t + 2, c, 0); M(H + 2, t - 1, 2, 2, c, 2); break;
+    case 'tophat': for (let y = t - 9; y < t; y++) row(H - 2, y, c); row(H - 2, t - 1, '#c0402c', 2); row(H + 2, t, c, 3); row(H + 2, t + 1, c, 0); break;
+    case 'bucket': dome(t - 4, t - 1, H - 1); row(H, t, c, 2); row(H + 1, t + 1, c, 3); row(H + 2, t + 2, c, 1); break;
+    case 'beret': dome(t - 4, t - 1, H + 1); row(H, t, c, 1); P(0, t - 5, 1, 1, c, 1); P(H, t - 2, 2, 3, c, 2); break;
+    case 'scarf': case 'turban': {
+      dome(t - 3, t + 1); for (let y = t; y < t + 3; y++) P(-H + 1, y, H * 2 - 2, 1, c, y === t ? 3 : 2);
+      const last = who.hat === 'scarf' ? chin + 1 : t + 7;
+      for (let y = t + 2; y <= last; y++) { M(FACES[who.face][Math.min(y - t, 9)]! - 1, y, 3, 1, c, y % 3 ? 2 : 1); }
+      if (who.hat === 'scarf') { row(H - 1, chin, c, 2); P(-H + 2, chin - 0, 3, 1, c, 3); row(H, chin + 1, c, 2); row(H - 1, chin + 2, c, 1); row(H - 2, chin + 3, c, 2); P(0, chin + 4, 4, 3, c, 1); }
+      M(H - 3, t + 3, 1, 1, c, 0);
+      if (who.hat === 'turban') { P(-2, t - 1, 4, 2, c, 4); P(-1, t, 2, 1, c, 0); }
+      break;
+    }
+    case 'bandana': dome(t - 3, t + 1); for (let k = -H + 1; k < H - 1; k += 3) P(k, t, 1, 1, A, 3); P(H, t + 1, 3, 2, c, 2); P(H + 1, t + 3, 2, 3, c, 1); break;
+    case 'crown': row(H - 2, t - 1, '#f4c83c', 2); row(H - 2, t - 2, '#f4c83c', 3); for (const k of [-5, -1, 3]) P(k, t - 5, 2, 3, '#f4c83c', 3); P(-1, t - 2, 2, 1, c, 2); break;
+    case 'headphones': for (let k = -H; k < H; k++) { const y = Math.round((1 - Math.sqrt(Math.max(0, 1 - ((k + 0.5) / H) ** 2))) * 5); P(k, t - 3 + y, 1, 2, '#3a3448', 2); } M(H - 1, t + 4, 3, 5, c, 2); M(H + 1, t + 4, 1, 5, c, 1); break;
+    case 'flowers': for (let k = -H; k < H; k += 3) { const y = t - 1 + Math.round(Math.abs(k + 1) / 5); P(k, y, 2, 2, [c, '#f4b0c4', '#f4cc3c'][Math.abs(k) % 3]!, 3); P(k + 2, y, 1, 1, '#3f9a58', 2); } break;
+    case 'band': row(H, t, c, 2); row(H, t + 1, c, 1); break;
+    case 'bow': M(1, t - 4, 4, 4, c, 2); M(4, t - 5, 1, 6, c, 3); P(-1, t - 3, 2, 2, c, 0); break;
+  }
+}
+
+function prop(who: Look, top: number, hipY: number, side: number, P: At) {
+  const x = side, y = hipY - 1;
+  switch (who.prop) {
+    case 'cane': P(x + 1, y - 1, 1, GROUND - y + 2, '#8a5230', 2); P(x - 1, y - 2, 3, 1, '#8a5230', 3); break;
+    case 'backpack': P(-3, top, 1, 5, who.accent, 1); P(2, top, 1, 5, who.accent, 1); break;
+    case 'coffee': P(x - 1, y - 3, 4, 4, '#f4f0f4', 2); P(x - 1, y - 4, 4, 1, '#6a4028', 1); P(x - 1, y - 1, 4, 1, '#8a5a34', 2); break;
+    case 'phone': P(x - 1, y - 3, 3, 5, '#2c2a38', 2); P(x, y - 2, 2, 3, '#7cd0f4', 3); break;
+    case 'book': P(x - 2, y - 2, 5, 5, who.accent, 2); P(x + 2, y - 2, 1, 5, '#f4f0e0', 3); P(x - 1, y - 1, 2, 1, '#f4c83c', 3); break;
+    case 'guitar': P(-x + 1, y - 2, 6, 4, '#c87838', 2); P(-x + 2, y - 3, 4, 6, '#c87838', 2); P(-x + 3, y - 1, 2, 2, '#4a2a1c', 1); P(-x + 1, y - 2, 1, 3, '#c87838', 3); break;
+    case 'cat': P(x + 1, GROUND - 5, 5, 6, '#e8944c', 2); P(x + 1, GROUND - 8, 5, 4, '#e8944c', 3); P(x + 1, GROUND - 9, 1, 1, '#e8944c', 2); P(x + 5, GROUND - 9, 1, 1, '#e8944c', 2); P(x + 2, GROUND - 7, 1, 1, DARK, 0); P(x + 4, GROUND - 7, 1, 1, DARK, 0); P(x + 1, GROUND - 3, 5, 1, '#e8944c', 1); P(x + 6, GROUND - 4, 1, 4, '#e8944c', 1); break;
+    case 'flower': P(x, y - 4, 1, 6, '#3f9a58', 2); P(x - 1, y - 7, 3, 3, '#ec5c84', 3); P(x, y - 6, 1, 1, '#f4cc3c', 4); break;
+    case 'ball': P(x + 1, GROUND - 4, 5, 5, '#f4f0f4', 3); P(x + 3, GROUND - 2, 1, 1, DARK, 1); P(x + 1, GROUND - 4, 1, 1, DARK, 1); P(x + 5, GROUND, 1, 1, DARK, 1); break;
+  }
 }
 
 const made = new Map<string, HTMLCanvasElement>();
 const keys = new WeakMap<Look, string>();
+export const keyOf = (who: Look) => {
+  let id = keys.get(who);
+  if (!id) keys.set(who, (id = JSON.stringify(who)));
+  return id;
+};
 
 /** Karakterin hazır çizimi (64×88 piksel; ayaklar (32, 83)). */
 export function portrait(who: Look, mood: Mood = 'idle', look = 0, step = false): HTMLCanvasElement {
-  let id = keys.get(who);
-  if (!id) keys.set(who, (id = JSON.stringify(who)));
-  const key = `${id}|${mood}|${look}|${step}`;
+  const key = `${keyOf(who)}|${mood}|${look}|${step}`;
   let sprite = made.get(key);
   if (!sprite) {
     // oluşturucuda her deneme ayrı bir çizimdir; bellek sınırsız büyümesin
     if (made.size > 200) made.clear();
-    made.set(key, (sprite = build(who, mood, Math.sign(look), step)));
+    const small = build(who, mood, Math.sign(look), step);
+    sprite = Object.assign(document.createElement('canvas'), { width: GW * 2, height: GH * 2 });
+    const ctx = sprite.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(small, 0, 0, GW * 2, GH * 2);
+    made.set(key, sprite);
   }
   return sprite;
 }
@@ -263,26 +432,15 @@ export function portrait(who: Look, mood: Mood = 'idle', look = 0, step = false)
  * `look`: bakış yönü (-1, 0, 1); `step`: yürüme karesi; `mood: point` kolunu `look` yönüne uzatır.
  */
 export function person(x: number, y: number, who: Look, mood: Mood = 'idle', look = 0, step = false) {
-  g.drawImage(portrait(who, mood, look, step), Math.round(x) - CX / 2, Math.round(y) - FEET / 2);
+  g.drawImage(portrait(who, mood, look, step), Math.round(x) - CX * 2, Math.round(y) - GROUND * 2 - 1);
 }
 
+/** Açılış sahnelerinin oyuncuları. */
 export const CAST: Look[] = [
-  // uzun boylu, ince
-  { hair: 'long', hairColor: '#d4582c', skin: '#ffc292', eyes: '#2f9a58', shirt: '#3f9a58', outfit: 'cardigan', accent: '#e8506a', pants: '#6c4a90', shoes: '#96522c', extra: 'freckles',
-    body: { leg: 50, torso: 40, shoulder: 17, waist: 11, hip: 15, head: [20, 22], jaw: 0.5, arm: 5, thigh: 6.5 } },
-  // orta boy, geniş kalçalı
-  { hair: 'curly', hairColor: '#56305e', skin: '#b8744c', eyes: '#a86428', shirt: '#f09a2c', outfit: 'hoodie', accent: '#ffcc3c', pants: '#3c5cac', shoes: '#e8e0ec', extra: 'earrings',
-    body: { leg: 41, torso: 38, shoulder: 19, waist: 15, hip: 21, head: [21, 21], jaw: 0.66, arm: 6, thigh: 8.5 } },
-  // iri, geniş omuzlu
-  { hair: 'cap', hairColor: '#84482a', skin: '#f2b284', eyes: '#3a68b0', shirt: '#cc3850', outfit: 'jacket', accent: '#cc3850', pants: '#4a4870', shoes: '#4c3a48', extra: 'stubble',
-    body: { leg: 50, torso: 46, shoulder: 27, waist: 18, hip: 17, head: [20, 22], jaw: 0.84, arm: 7.5, thigh: 8 } },
-  // kısa, çocuksu
-  { hair: 'short', hairColor: '#f8b838', skin: '#ffc89c', eyes: '#2484c0', shirt: '#48a0d8', outfit: 'overalls', accent: '#e8506a', pants: '#8a5a40', shoes: '#c84038',
-    body: { leg: 31, torso: 32, shoulder: 15, waist: 12, hip: 13, head: [23, 22], jaw: 0.56, arm: 4.8, thigh: 6 } },
-  // ufak tefek, yuvarlak
-  { hair: 'bun', hairColor: '#a44cbc', skin: '#ffc69c', eyes: '#8438a8', shirt: '#ec7496', outfit: 'apron', accent: '#f4586c', pants: '#465ca4', shoes: '#7a2c50', extra: 'glasses',
-    body: { leg: 33, torso: 38, shoulder: 18, waist: 20, hip: 22, head: [21, 20], jaw: 0.72, arm: 6, thigh: 8.5 } },
-  // tıknaz, hafif kambur, bastonlu
-  { hair: 'elder', hairColor: '#d8d4e8', skin: '#eeb088', eyes: '#4a7490', shirt: '#dcb880', outfit: 'vest', accent: '#5e8a4a', pants: '#524e6c', shoes: '#5a3424', extra: 'cane',
-    body: { leg: 36, torso: 44, shoulder: 23, waist: 23, hip: 19, head: [21, 21], jaw: 0.74, arm: 6.5, thigh: 7.5 } },
-];
+  codeFrom({ body: 'İnce', height: 'Uzun', skin: '#ffc292', eyes: 'Uzun kirpikli', eyeColor: '#2f8a50', hair: 'Uzun dalgalı', hairColor: '#d4582c', mark: 'Çil', outfit: 'Hırka', shirt: '#3f9a58', accent: '#e8dcc0', bottom: 'Etek', pants: '#6c4a90', shoes: 'Çizme' }),
+  codeFrom({ body: 'Kıvrımlı', skin: '#b8744c', face: 'Yuvarlak', eyes: 'İri', eyeColor: '#a86428', hair: 'Afro', hairColor: '#3a2820', outfit: 'Kapüşonlu', shirt: '#f09a2c', pants: '#3c5cac', bottom: 'Kot', shoes: 'Spor ayakkabı', earring: 'Halka' }),
+  codeFrom({ body: 'Geniş omuzlu', height: 'Uzun', skin: '#f2b284', face: 'Köşeli', eyeColor: '#2484c0', hair: 'Dağınık kısa', hairColor: '#84482a', beard: 'Kirli sakal', outfit: 'Ceket', shirt: '#cc3850', accent: '#f4f0f4', pants: '#4a4870', hat: 'Kep', hatColor: '#cc3850' }),
+  codeFrom({ body: 'İnce', height: 'Çok kısa', skin: '#fcc8a0', face: 'Dolgun', eyes: 'Yuvarlak', eyeColor: '#2484c0', hair: 'Diken diken', hairColor: '#f0c860', outfit: 'Askılı tulum', accent: '#48a0d8', pants: '#8a5a40', shoeColor: '#c84038' }),
+  codeFrom({ body: 'Tombul', height: 'Kısa', skin: '#ffc292', face: 'Yuvarlak', eyeColor: '#8438a8', hair: 'Tepe topuzu', hairColor: '#a44cbc', outfit: 'Önlük', shirt: '#f4f0f4', accent: '#ec7496', pants: '#3c5cac', glasses: 'Yuvarlak', glassColor: '#566ab0' }),
+  codeFrom({ body: 'Tıknaz', skin: '#f2b284', face: 'Köşeli', brows: 'Gür', hair: 'Tepesi açık', hairColor: '#d8d4e8', beard: 'Uzun sakal', outfit: 'Yelek', shirt: '#6c6878', accent: '#e8dcc0', pants: '#4a4870', prop: 'Baston' }),
+].map((code) => lookOf(code)!);

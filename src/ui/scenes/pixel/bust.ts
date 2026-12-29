@@ -1,0 +1,469 @@
+// Ayrıntılı yüz portresi (64×64): benzerlik burada görülür. Küçük karakterle aynı Look'u okur, düz üç tonla boyanır.
+import type { Look } from '../../../avatar';
+import { hash } from './kit';
+import { begin, column, decal, dot, finish, limb, oval, paint } from './paint';
+import { fringeDepth, keyOf } from './people';
+
+type BustMood = 'idle' | 'happy' | 'shock';
+const DARK = '#2a1424', INK = '#5c1c30', GOLD = '#f4c83c', WHITE = '#f8f4f8';
+/** Boyama pikseli (sonucun iki katı): baş tepesi, çene, orta çizgi. */
+const TOP = 34, CHIN = 100, C = 64;
+/** Tepeden çeneye yedi noktada yarı genişlik. */
+const FACES: Record<Look['face'], number[]> = {
+  oval: [17, 25, 28, 28, 25, 17, 8],
+  round: [18, 27, 30, 30, 28, 21, 10],
+  square: [19, 27, 28, 28, 28, 24, 16],
+  heart: [20, 28, 30, 28, 23, 13, 5],
+  long: [16, 24, 26, 26, 24, 18, 9],
+  diamond: [14, 22, 28, 30, 25, 15, 7],
+  pointed: [17, 25, 28, 28, 23, 12, 3],
+  full: [20, 29, 31, 32, 32, 26, 15],
+};
+const AT = [0, 0.13, 0.33, 0.55, 0.77, 0.92, 1];
+
+/** Üst ve alt göz kapağının içten dışa satırları. */
+const EYES: Record<Look['eyes'], [number[], number[]]> = {
+  almond: [[1, 0, 0, 0, 0, 0, 1], [2, 3, 3, 3, 3, 3, 1]],
+  round: [[1, 0, -1, -1, -1, 0, 1], [3, 4, 4, 4, 4, 4, 3]],
+  big: [[0, -1, -2, -2, -2, -1, 0], [3, 4, 4, 4, 4, 4, 3]],
+  narrow: [[2, 1, 1, 1, 1, 1, 2], [2, 2, 3, 3, 3, 2, 2]],
+  upturned: [[2, 1, 0, 0, 0, -1, -1], [3, 3, 3, 3, 3, 1, 0]],
+  downturned: [[0, 0, 0, 0, 0, 1, 2], [1, 3, 3, 3, 3, 4, 3]],
+  sleepy: [[2, 2, 1, 1, 1, 2, 2], [3, 3, 4, 4, 4, 3, 3]],
+  lashes: [[1, 0, -1, -1, -1, 0, 0], [2, 3, 3, 3, 3, 3, 1]],
+  hooded: [[2, 1, 1, 1, 1, 1, 2], [2, 3, 3, 3, 3, 3, 2]],
+  small: [[1, 0, 0, 0, 1], [1, 2, 2, 2, 1]],
+};
+const BROWS: Record<Exclude<Look['brows'], 'none'>, [number[], number]> = {
+  straight: [[1, 0, 0, 0, 0, 0, 0, 1], 2],
+  arched: [[2, 1, 0, -1, -1, -1, 0, 1], 2],
+  thick: [[0, 0, 0, 0, 0, 0, 0, 1], 3],
+  thin: [[1, 1, 0, 0, 0, 0, 1, 2], 1],
+  raised: [[-1, -2, -2, -3, -3, -3, -2, -1], 2],
+  angry: [[3, 2, 2, 1, 0, 0, 0, 1], 2],
+  bushy: [[0, -1, 0, -1, 0, -1, 0, 0], 3],
+  short: [[9, 0, 0, 0, 0, 1], 2],
+  uni: [[1, 0, 0, 0, 0, 0, 0, 1], 2],
+};
+
+const blend = (a: string, b: string, k: number) =>
+  '#' + [1, 3, 5].map((i) => { const p = parseInt(a.slice(i, i + 2), 16); return Math.round(p + (parseInt(b.slice(i, i + 2), 16) - p) * k).toString(16).padStart(2, '0'); }).join('');
+
+function build(who: Look, mood: BustMood): HTMLCanvasElement {
+  begin(128, 128, true);
+  const { skin, hairColor: hair, shirt, accent } = who, hs = who.hair;
+  const curve = FACES[who.face], chin = CHIN + (who.face === 'long' ? 5 : 0);
+  const half = (y: number) => {
+    const k = Math.max(0, Math.min(1, (y - TOP) / (chin - TOP)));
+    const i = Math.max(1, AT.findIndex((a) => a >= k)), f = (k - AT[i - 1]!) / (AT[i]! - AT[i - 1]!);
+    return curve[i - 1]! + (curve[i]! - curve[i - 1]!) * (k > 0.75 ? f * f * 0.4 + f * 0.6 : 1 - (1 - f) * (1 - f) * 0.4 - (1 - f) * 0.6);
+  };
+  const wide = Math.max(...curve);
+  const wrapped = who.hat === 'scarf' || who.hat === 'turban';
+  const lidded = ['cap', 'backcap', 'beanie', 'straw', 'fedora', 'cowboy', 'tophat', 'bucket', 'beret', 'bandana'].includes(who.hat);
+
+  /** Sonuç pikselinde basan araçlar: serbest ve ortaya göre aynalı. */
+  const D = (x: number, y: number, w: number, h: number, c: string, tone = 2) => dot(x * 2, y * 2, w * 2, h * 2, c, tone);
+  const M = (dx: number, y: number, w: number, h: number, c: string, tone = 2) => { D(32 + dx, y, w, h, c, tone); D(32 - dx - w, y, w, h, c, tone); };
+
+  // ---- saçın dokusu ----
+  const vol = hs.tex === 'curly' ? 5 : hs.tex === 'straight' ? 2 : 3;
+  const R = wide + (hs.kind === 'buzz' ? 1 : vol + (lidded ? Math.min(hs.top, 1) : hs.top) * 1.6);
+  const crown = TOP - (hs.kind === 'buzz' ? 3 : 7 + hs.top * 3 + (hs.fringe === 'spiky' ? -2 : 0));
+  const texture = (id: number, down = false) => {
+    const cell = (x: number, y: number, fx: number, fy: number) => { const row = Math.floor(y / fy); return [((x + (row & 1) * fx / 2) % fx) / fx - 0.5, (y % fy) / fy - 0.5] as const; };
+    if (hs.tex === 'curly') {
+      decal(id, hair, (x, y) => { const [u, v] = cell(x + 200, y + 200, 9, 8); return u * u + v * v > 0.16 && u + v > -0.1; }, -1);
+      decal(id, hair, (x, y) => { const [u, v] = cell(x + 200, y + 200, 9, 8); return u * u + v * v < 0.11 && u < 0 && v < 0; }, 1);
+    } else if (hs.tex === 'dreads') {
+      decal(id, hair, (x, y) => ((x - C) * (down ? 1 : 1 - (y - crown) / 400) + 300) % 7 < 2, -1);
+      decal(id, hair, (x, y) => (y + Math.floor((x + 300) / 7) * 3) % 7 < 2, -1);
+    } else {
+      // teller tepeden yelpaze gibi iner
+      const ray = (x: number, y: number) => {
+        const sway = hs.tex === 'wavy' ? Math.sin(y * 0.2) * 3 : 0;
+        return down ? (x + sway) / 5 : Math.atan2(x + sway - C, y - crown + 22) * 9;
+      };
+      decal(id, hair, (x, y) => { const r = ray(x, y) + 40; return r % 1 < 0.24 && hash(Math.floor(r), 3) > 0.25; }, -1);
+      decal(id, hair, (x, y) => { const r = ray(x, y) + 40; return !down && Math.abs(y - (crown + 13 + ((x - C) / R) ** 2 * 14)) < 2.4 + hash(Math.floor(r * 2), 9) * 3 && Math.abs(x - C) < R * 0.72; }, 1);
+    }
+    if (who.streak) decal(id, who.streak, (x, y) => { const r = (down ? (x + (hs.tex === 'wavy' ? Math.sin(y * 0.2) * 3 : 0)) / 5 : Math.atan2(x - C, y - crown + 22) * 9) + 40; return hash(Math.floor(r), 21) > 0.66; });
+  };
+  const bump = (v: number) => (hs.tex === 'curly' ? Math.abs(Math.sin(v * 0.42)) * 4 : hs.tex === 'wavy' ? Math.sin(v * 0.24) * 2.4 : 0);
+
+  // ---- arka plan parçaları ----
+  if (who.prop === 'guitar') { limb(104, 128, 5, 118, 74, 4, '#6a3a22'); oval(119, 68, 7, 9, '#4a2a1c'); D(56, 33, 1, 1, GOLD, 3); D(61, 35, 1, 1, GOLD, 3); }
+  if (!wrapped && hs.back) {
+    const afro = hs.tex === 'curly' && hs.fringe === 'high';
+    const end = [0, chin + 4, 114, 124, 140][hs.back]!, id = afro ? oval(C, 60, R + 9, 52, hair, (x, y) => ((x - C) / (R + 9)) ** 2 + ((y - 60) / 52) ** 2 < 1 - Math.abs(Math.sin(Math.atan2(y - 60, x - C) * 9)) * 0.1) : paint(hair, [C - R - 10, crown, C + R + 10, end], (x, y) => {
+      if (y < TOP + 8 || y > end - (hs.back < 4 ? Math.abs(Math.sin(x * 0.5)) * 5 : 0)) return null;
+      const w = R + 1 + (hs.tex === 'curly' ? 4 : 0) + bump(y) - (y > end - 14 ? (y - end + 14) * 0.5 : 0);
+      const u = (x - C) / w;
+      return Math.abs(u) <= 1 ? [u * 0.9, 0.35] : null;
+    });
+    texture(id, true);
+  }
+  if (!wrapped && hs.tie) {
+    const lumps = (list: [number, number, number, number][]) => list.forEach(([x, y, a, b]) => texture(oval(C + x, y, a, b, hair), true));
+    const tail = (x1: number, y1: number, x2: number, y2: number, a = 9, b = 5) => { texture(limb(C + x1, y1, a * 0.7, C + x2, y2, a, hair), true); texture(limb(C + x2, y2, a, C + x2 + Math.sign(x2) * 2, y2 + 20, b * 0.6, hair), true); };
+    const high = lidded ? crown + 14 : crown;
+    switch (hs.tie) {
+      case 'pony': tail(R - 6, 46, R + 9, 82); break;
+      case 'sidepony': tail(R - 8, 84, R - 2, 104, 8); break;
+      case 'highpony': if (!lidded) lumps([[4, crown - 2, 13, 9]]); tail(16, high, R + 9, 58, 10); break;
+      case 'topbun': if (!lidded) lumps([[0, crown - 3, 15, 12]]); break;
+      case 'messybun': if (!lidded) lumps([[-8, crown - 1, 10, 10], [9, crown, 11, 10], [0, crown - 5, 13, 11]]); break;
+      case 'lowbun': lumps([[R - 4, 82, 11, 12]]); break;
+      case 'twinbuns': if (!lidded) lumps([[-22, crown + 2, 13, 12], [22, crown + 2, 13, 12]]); break;
+      case 'twintails': tail(R - 4, 52, R + 11, 84); tail(4 - R, 52, -R - 11, 84); break;
+    }
+  }
+
+  // ---- boyun, omuz, giysi ----
+  const s = who.body.shoulder + (who.body.waist > 5 ? 0.6 : 0), neck = 9 + s * 0.9;
+  column(C, chin - 12, 118, (k) => neck + (k > 0.8 ? (k - 0.8) * 20 : 0), skin);
+  const reach = 20 + s * 6;
+  const bare = who.outfit === 'tank';
+  const torso = (c: string) => paint(c, [0, 100, 128, 128], (x, y) => {
+    const k = (y - 105) / 14, w = k < 0 ? 0 : neck + 3 + (reach - neck - 3) * Math.min(1, Math.sqrt(k)), u = (x - C) / Math.max(1, w);
+    if (k < 0 || Math.abs(u) > 1) return null;
+    return Math.abs(x - C) < neck + 1 && y < 108 + (1 - ((x - C) / (neck + 1)) ** 2) * 5 ? null : [u * 0.85, 0.05];
+  });
+  const id = torso(bare ? skin : shirt);
+  clothes(who, id, neck, D, M);
+  if (bare) decal(id, shirt, (x, y) => Math.abs(x - C) < neck + 9 && Math.abs(x - C) > neck - 2 || y > 119 && Math.abs(x - C) < neck + 12);
+  neckwear(who, D, M);
+  if (who.prop === 'backpack') { M(neck / 2 + 5, 54, 3, 10, accent, 1); M(neck / 2 + 5, 54, 1, 10, accent, 3); }
+
+  // ---- baş ----
+  if (who.hat !== 'scarf') for (const d of [-1, 1]) {
+    oval(C + d * (half(70) + 1), 71, 5, 8, skin);
+    D(C / 2 + (d < 0 ? -half(70) / 2 - 1 : half(70) / 2), 34, 1, 4, skin, 0);
+  }
+  const head = paint(skin, [C - 34, TOP, C + 34, chin], (x, y) => {
+    if (y < TOP || y > chin) return null;
+    const w = half(y), u = (x - C) / w, k = (y - TOP) / (chin - TOP);
+    return Math.abs(u) <= 1 ? [u * 0.78, k < 0.2 ? (k - 0.2) * 2 : k > 0.86 ? (k - 0.86) * 4.6 : 0] : null;
+  }, 5);
+  features(who, head, mood, half, chin, D, M);
+
+  // ---- ön saç ----
+  if (!wrapped) frontHair();
+  if (!wrapped && hs.tie) {
+    const band = (x: number, y: number) => D(x, y, 4, 2, accent, 3);
+    if (hs.tie === 'pony') band(32 + R / 2 - 3, 21);
+    if (hs.tie === 'twintails') { band(32 + R / 2 - 3, 25); band(31 - R / 2, 25); }
+    if (hs.tie === 'topbun' && !lidded) M(0, crown / 2 + 3, 4, 1, accent, 3);
+    if (hs.tie === 'halfup' && !lidded) { const k = oval(C, crown - 1, 9, 7, hair); texture(k, true); }
+    const braid = (d: number) => {
+      for (let y = 80; y < 122; y += 8) { const n = oval(C + d * (R - 5), y, 7, 6, hair); decal(n, hair, (x, yy) => Math.abs(yy - y - Math.abs(x - C - d * (R - 5)) * 0.6 + 2) < 1.2, -1); }
+      D(32 + d * (R - 5) / 2 - 3, 60, 6, 2, accent, 3);
+    };
+    if (hs.tie === 'braid' || hs.tie === 'twinbraids') braid(1);
+    if (hs.tie === 'twinbraids') braid(-1);
+  }
+  if (who.earring !== 'none' && who.hat !== 'scarf' && who.hat !== 'turban') for (const d of who.earring === 'single' ? [1] : [-1, 1]) {
+    const x = Math.round(32 + d * (half(78) + 2) / 2 - 0.5), c = who.earring === 'pearl' ? '#fff8f0' : GOLD;
+    if (who.earring === 'hoop' || who.earring === 'single') { D(x - 1, 39, 3, 1, c, 3); D(x - 2, 40, 1, 3, c, 3); D(x + 2, 40, 1, 3, c, 1); D(x - 1, 43, 3, 1, c, 2); }
+    else if (who.earring === 'drop') { D(x, 39, 1, 3, c, 3); D(x - 1, 42, 3, 3, who.neckColor, 3); D(x, 45, 1, 1, who.neckColor, 1); }
+    else if (who.earring === 'multi') { D(x, 39, 1, 1, c, 4); D(x + d, 36, 1, 1, c, 4); D(x + d, 33, 1, 1, c, 4); }
+    else { D(x - (who.earring === 'pearl' ? 1 : 0), 39, 2, 2, c, 3); }
+  }
+  eyewear(who, D, M);
+  headwear();
+  held(who, D);
+  if (mood === 'shock') { D(48, 16, 2, 4, '#8cdcf8', 3); D(47, 19, 4, 3, '#8cdcf8', 2); }
+  return finish();
+
+  function frontHair() {
+    if (hs.kind === 'bald') { D(24, 20, 5, 1, skin, 4); D(23, 21, 2, 2, skin, 4); return; }
+    const hawk = hs.tie === 'mohawk', shaved = hs.sides === 0 || hs.kind === 'buzz';
+    if (shaved) decal(head, blend(skin, hair, 0.62), (x, y) => {
+      const u = (x - C) / wide;
+      return (hs.kind === 'buzz' || hawk) && y < TOP + 9 + Math.abs(u) ** 3 * 12 || Math.abs(x - C) > half(y) - 5 && y < 62;
+    });
+    if (hs.kind === 'buzz') {
+      const cut = paint(blend(skin, hair, 0.8), [C - R, crown, C + R, 62], (x, y) => {
+        const u = (x - C) / R, dy = (58 - y) / (58 - crown);
+        return dy > 0 && u * u + dy * dy <= 1 && (y < TOP + 8 + Math.abs(u) ** 4 * 14 || Math.abs(x - C) > half(y) - 3) ? [u * 0.9, -dy * 0.7] : null;
+      });
+      decal(cut, blend(skin, hair, 0.8), (x, y) => (Math.floor(x / 2) + Math.floor(y / 2)) % 3 === 0, -1);
+      return;
+    }
+    const sideEnd = [54, 66, 94, 118][hs.sides]!;
+    const front = paint(hair, [C - R - 8, crown - 10, C + R + 8, sideEnd + 4], (x, y) => {
+      const dx = x - C, a = Math.abs(dx), u = dx / R;
+      const lock = Math.floor((x + 300) / 7), tip = Math.abs(((x + 300) % 7) / 7 - 0.5) * 2;
+      if (hawk) { const w = 9 - Math.max(0, crown + 6 - y) * 0.2; return a < w && y > crown - 8 + tip * 4 && y < TOP + 10 ? [dx / w * 0.9, -0.3] : null; }
+      // dış çizgi
+      const spike = hs.fringe === 'spiky' ? (1 - tip) * 9 - 2 : hs.fringe === 'messy' && hs.tex === 'straight' ? (1 - tip) * 4 * hash(lock, 4) : 0;
+      const top = crown - spike, mid = 60, dy = (mid - y) / (mid - top);
+      const edge = y < mid ? R * Math.sqrt(Math.max(0, 1 - Math.max(0, dy) ** (hs.tex === 'straight' ? 2.3 : 2))) + bump(Math.atan2(dx, mid - y) * 20) * 0.7 : R + bump(y) * 0.8 - (y > sideEnd - 10 && hs.sides > 1 ? (y - sideEnd + 10) * 0.25 : 0);
+      if (a > edge || y < top - 4) return null;
+      const n: [number, number] = [u * 0.85, y < mid ? -Math.max(0, dy) * 0.62 : 0.05];
+      if (hs.kind === 'thin') return a > half(y) - 3 && y > TOP + 12 && y < sideEnd ? n : null;
+      // alın çizgisi
+      const cut = ['bangs', 'messy', 'spiky', 'wispy', 'bowl'].includes(hs.fringe);
+      const deep = TOP + 3 + fringeDepth(hs.fringe, u, cut ? lock : 0) * 5 - (cut && hs.fringe !== 'bowl' ? tip * 5 : 0) + (hs.tex === 'curly' ? bump(x) * 1.2 : 0);
+      if (y < deep) return n;
+      if (hs.sides === 0) return null;
+      const inner = half(y) - (hs.sides > 1 ? 4 + (y > 84 ? (y - 84) * 0.1 : 0) : 2.5) + (hs.tex === 'straight' ? 0 : bump(y) * 0.4);
+      return a > inner && y < sideEnd - (hs.sides > 1 ? tip * 3 : (a - inner) * 1.2) ? n : null;
+    }, 4);
+    texture(front);
+  }
+
+  function headwear() {
+    const c = who.hatColor, r = R + 2;
+    const dome = (top: number, bottom: number, color = c, w = r) => paint(color, [C - w, top, C + w, bottom], (x, y) => {
+      const u = (x - C) / w, v = (bottom + 4 - y) / (bottom + 4 - top);
+      return y <= bottom && Math.abs(u) <= 1 && Math.abs(u) ** 2.4 + v ** 2.4 <= 1 ? [u * 0.9, -v * 0.75] : null;
+    }, 4);
+    const brim = (y: number, w: number, h: number, color = c, lift = 0) => paint(color, [C - w, y - h - lift, C + w, y + h], (x, yy) => {
+      const u = (x - C) / w, v = (yy - y + u * u * lift) / h;
+      return u * u + v * v <= 1 ? [u * 0.4, v * 0.8] : null;
+    }, 5);
+    const band = (y: number, h: number, color: string, w = r) => paint(color, [C - w, y, C + w, y + h], (x, yy) => { const u = (x - C) / w; return yy >= y && yy < y + h && Math.abs(u) <= 1 ? [u * 0.9, 0] : null; });
+    switch (who.hat) {
+      case 'cap': { const d = dome(14, 46); decal(d, c, (x) => Math.abs(Math.abs(x - C) - 18) < 1.2, -1); paint(c, [C - r - 2, 40, C + r + 2, 56], (x, y) => { const u = (x - C) / (r + 1), v = (y - 47) / 7; return y > 43 && u * u + v * v <= 1 ? [u * 0.3, v * 0.9] : null; }, 6); oval(C, 31, 8, 7, WHITE); break; }
+      case 'backcap': { const d = dome(14, 44); decal(d, c, (x, y) => ((x - C) / 14) ** 2 + ((y - 46) / 10) ** 2 < 1.5 && ((x - C) / 14) ** 2 + ((y - 46) / 10) ** 2 > 1, -1); decal(d, hair, (x, y) => ((x - C) / 14) ** 2 + ((y - 46) / 10) ** 2 < 1); band(43, 5, c); break; }
+      case 'beanie': { const d = dome(10, 40); decal(d, c, (x) => (x + 1) % 8 < 2, -1); const b = band(37, 12, c); decal(b, c, (x) => (x + 1) % 6 < 3, 1); oval(C, 9, 9, 8, WHITE); break; }
+      case 'straw': { dome(14, 40, '#e8c46c', r - 2); band(34, 7, '#c0402c', r - 1); const b = brim(44, 60, 7, '#e8c46c', 5); decal(b, '#e8c46c', (x, y) => (x + y * 2) % 8 < 2, -1); break; }
+      case 'fedora': { const d = dome(12, 40, c, r - 3); decal(d, c, (x, y) => Math.abs(x - C) < 5 && y < 24, -1); band(33, 7, DARK, r - 2); brim(43, 50, 6, c, 4); break; }
+      case 'cowboy': { const d = dome(10, 40, c, r - 5); decal(d, c, (x, y) => Math.abs(x - C) < 5 && y < 26, -1); band(35, 5, GOLD, r - 5); brim(42, 60, 7, c, 14); break; }
+      case 'tophat': { paint(c, [C - 28, 2, C + 28, 40], (x, y) => { const w = 27 + Math.abs(y - 22) * 0.12, u = (x - C) / w; return y > 2 && y < 40 && Math.abs(u) <= 1 ? [u * 0.95, y < 6 ? -0.8 : 0] : null; }); band(31, 8, '#c0402c', 28); brim(43, 48, 6, c, 4); break; }
+      case 'bucket': { dome(16, 38, c, r - 2); paint(c, [C - r - 12, 38, C + r + 12, 52], (x, y) => { const w = r - 2 + (y - 38) * 0.85, u = (x - C) / w; return y > 38 && y < 52 - u * u * 2 && Math.abs(u) <= 1 ? [u * 0.8, 0.2] : null; }, 5); D(18, 21, 28, 1, c, 3); break; }
+      case 'beret': { oval(C + 5, 28, r + 8, 17, c, undefined, 4); band(39, 6, c, r - 1); D(33, 4, 2, 4, c, 1); break; }
+      case 'scarf': {
+        const id2 = paint(c, [C - 42, 18, C + 42, 128], (x, y) => {
+          const u = (x - C) / 40, v = (y - 66) / 46;
+          const shell = u * u + v * v <= 1 || y > 90 && Math.abs(x - C) < 27 + (y - 90) * 0.55;
+          const hole = ((x - C) / (wide - 2.5)) ** 2 + ((y - 71) / (chin - 73)) ** 2 < 1;
+          return shell && !hole ? [u * 0.85, Math.max(-0.75, Math.min(0.3, v * 0.7))] : null;
+        }, 5);
+        decal(id2, c, (x, y) => { const q = Math.hypot((x - C) / (wide - 2.5), (y - 71) / (chin - 73)); return q < 1.13 || Math.abs((q * 9) % 2 - 1) < 0.18 && y > 60; }, -1);
+        decal(id2, c, (x, y) => y > 104 && Math.abs((x - y * 0.8 + 200) % 11) < 2, -1);
+        break;
+      }
+      case 'turban': {
+        const d = paint(c, [C - 40, 14, C + 40, 80], (x, y) => { const u = (x - C) / (wide + 6), v = (y - 56) / 40, face = y > TOP + 12 + Math.abs(u) ** 3 * 8 && Math.abs(x - C) < half(y) - 2; return u * u + (v < 0 ? v * v : v * v * 2.6) <= 1 && !face ? [u * 0.9, v * 0.8] : null; }, 5);
+        decal(d, c, (x, y) => Math.abs((x - C) * 0.55 + y - 34) % 11 < 2 && x < C + 4 || Math.abs(-(x - C) * 0.55 + y - 34) % 11 < 2 && x >= C - 4, -1);
+        oval(C, 40, 7, 6, c);
+        break;
+      }
+      case 'bandana': { const d = dome(18, 46); decal(d, WHITE, (x, y) => { const u = (x + (Math.floor(y / 9) & 1) * 6) % 12 - 6, v = y % 9 - 4.5; return u * u + v * v < 5; }); limb(C + r - 4, 48, 4, C + r + 8, 60, 6, c); limb(C + r - 3, 50, 4, C + r + 2, 72, 5, c); break; }
+      case 'crown': { const y0 = crown - 2; band(y0 + 10, 9, GOLD, 26); for (const k of [-21, -7, 7, 21]) paint(GOLD, [C + k - 7, y0 - 6, C + k + 7, y0 + 11], (x, y) => (Math.abs(x - C - k) < (y - y0 + 6) * 0.45 && y < y0 + 11 && Math.abs(x - C) < 26 ? [(x - C) / 30, -0.3] : null)); for (const k of [-7, -1, 5]) D(32 + k, (y0 + 13) / 2, 2, 2, c, 3); break; }
+      case 'headphones': { paint('#3a3448', [C - R - 7, crown - 7, C + R + 7, 62], (x, y) => { const u = (x - C) / (R + 6), v = (62 - y) / (62 - crown + 7), q = u * u + v * v, w = ((x - C) / (R + 0.5)) ** 2 + ((62 - y) / (62 - crown + 1)) ** 2; return v > 0 && q <= 1 && w > 1 ? [u * 0.8, -v * 0.6] : null; }); for (const d of [-1, 1]) { oval(C + d * (R + 3), 69, 8, 13, c); oval(C + d * (R + 6), 69, 5, 9, '#3a3448'); } break; }
+      case 'flowers': { for (let k = -5; k <= 5; k++) { const x = C + k * R / 5.6, y = crown + 13 + (k / 5) ** 2 * 18, col = [c, '#f4b0c4', '#f4cc3c'][Math.abs(k) % 3]!; oval(x + 5, y + 3, 4, 3, '#3f9a58'); oval(x, y, 6, 6, col); D(Math.round(x / 2) - 1, Math.round(y / 2) - 1, 2, 2, col === '#f4cc3c' ? '#c06a2c' : '#f4cc3c', 3); } break; }
+      case 'band': { paint(c, [C - R - 1, 20, C + R + 1, 60], (x, y) => { const u = (x - C) / (R + 1), m = 42 - (1 - u * u) * 8; return Math.abs(u) <= 1 && Math.abs(y - m) < 4.5 ? [u * 0.9, 0] : null; }, 3); break; }
+      case 'bow': { const y = crown + 1; for (const d of [-1, 1]) { const k = paint(c, [C - 24, y - 11, C + 24, y + 11], (x, yy) => { const a = (x - C) * d; return a > 1 && a < 22 && Math.abs(yy - y) < 4 + a * 0.32 ? [d * (a - 11) / 14, (yy - y) / 14] : null; }); decal(k, c, (x, yy) => Math.abs(yy - y) < 1.5 && Math.abs(x - C) < 13, -1); } oval(C, y, 5, 5, c); break; }
+    }
+  }
+}
+
+type Dot = (x: number, y: number, w: number, h: number, c: string, tone?: number) => void;
+
+function features(who: Look, head: number, mood: BustMood, half: (y: number) => number, chin: number, D: Dot, M: Dot) {
+  const { skin } = who, bc = who.beardColor ?? who.hairColor;
+  const rosy = blend(skin, '#e84858', 0.3), lipBase = who.lips ?? blend(skin, '#b02c44', 0.42);
+  // yanaklar ve deri ayrıntıları
+  decal(head, blend(skin, '#f07060', 0.16), (x, y) => ((Math.abs(x - C) - 18) / 6) ** 2 + ((y - 80) / 4) ** 2 < 1);
+  if (who.mark === 'blush') decal(head, rosy, (x, y) => ((Math.abs(x - C) - 18) / 7) ** 2 + ((y - 79) / 4.5) ** 2 < 1, 1);
+  if (who.mark === 'freckles' || who.mark === 'freckles2') {
+    M(6, 39, 1, 1, skin, 0); M(8, 38, 1, 1, skin, 0); M(9, 40, 1, 1, skin, 0); M(7, 41, 1, 1, skin, 1);
+    if (who.mark === 'freckles2') { M(4, 39, 1, 1, skin, 1); M(11, 38, 1, 1, skin, 0); M(5, 41, 1, 1, skin, 0); M(10, 42, 1, 1, skin, 1); M(4, 25, 1, 1, skin, 1); M(8, 26, 1, 1, skin, 1); D(31, 37, 1, 1, skin, 0); D(33, 38, 1, 1, skin, 0); }
+  }
+  if (who.mark === 'mole') D(41, 41, 2, 2, DARK, 1);
+  if (who.mark === 'dimples') M(8, 43, 1, 2, skin, 0);
+  if (who.mark === 'wrinkles') { M(0, 24, 5, 1, skin, 1); M(1, 26, 6, 1, skin, 1); M(5, 40, 1, 2, skin, 0); M(6, 42, 1, 2, skin, 1); M(11, 34, 1, 1, skin, 0); M(11, 36, 1, 1, skin, 0); }
+  if (who.mark === 'eyebags') { M(4, 38, 5, 1, skin, 1); M(5, 39, 3, 1, skin, 1); }
+
+  // sakal: yüz kenarını izler, ağız çevresi açık kalır
+  const patch = (x: number, y: number) => { const a = Math.abs(x - C); return y > 78 + (1 - Math.min(1, a / 26)) * 9 - (a > 19 ? (a - 19) * 2.4 : 0) || a > half(y) - 5 && y > 66; };
+  const hole = (x: number, y: number) => Math.abs(x - C) < 10 && y > 85 && y < 95;
+  const stache = (x: number, y: number, w: number) => { const a = Math.abs(x - C); return a < w && y > 81 + a * 0.16 && y < 87 + a * 0.12; };
+  const grow = (keep: (x: number, y: number) => boolean, to = chin, over = 0) => {
+    const id = paint(bc, [C - 38, 60, C + 38, to], (x, y) => {
+      const w = (y > chin ? half(chin - 6) * (1 - (y - chin) / (to - chin + 8)) + 4 : half(y)) + over;
+      return Math.abs(x - C) <= w && keep(x, y) ? [(x - C) / w * 0.8, y > chin - 8 ? 0.4 : 0] : null;
+    });
+    decal(id, bc, (x, y) => (x * 1.4 + Math.abs(x - C) * 0.5 + y * 0.15 + 200) % 6 < 1.6, -1);
+  };
+  switch (who.beard) {
+    case 'stubble': decal(head, blend(skin, bc, 0.24), (x, y) => patch(x, y) || stache(x, y, 14)); break;
+    case 'short': decal(head, blend(skin, bc, 0.72), (x, y) => (patch(x, y) && !hole(x, y)) || stache(x, y, 14)); break;
+    case 'full': grow((x, y) => (patch(x, y) && !hole(x, y)) || stache(x, y, 16), chin + 5, 1.5); break;
+    case 'long': grow((x, y) => (patch(x, y) && !hole(x, y)) || stache(x, y, 16), chin + 24, 1.5); break;
+    case 'strap': grow((x, y) => (y > chin - 7 + Math.abs(x - C) * 0.05 || Math.abs(x - C) > half(y) - 4) && y > 64); break;
+    case 'burns': grow((x, y) => Math.abs(x - C) > half(y) - 7 && y > 60 && y < 84); break;
+    case 'goatee': grow((x, y) => Math.abs(x - C) < 9 && y > chin - 6, chin + 9); break;
+    case 'chin': grow((x, y) => Math.abs(x - C) < 8 && y > chin - 7, chin); break;
+    case 'vandyke': grow((x, y) => Math.abs(x - C) < 8 && y > chin - 6 || stache(x, y, 13), chin + 8); break;
+    case 'moustache': grow((x, y) => stache(x, y, 12)); break;
+    case 'thickstache': grow((x, y) => stache(x, y - 2, 16) || stache(x, y, 14)); break;
+    case 'handlebar': grow((x, y) => stache(x, y, 14)); M(7, 41, 3, 2, bc, 2); M(9, 39, 2, 2, bc, 2); break;
+  }
+
+  // burun
+  const bridge = (from: number, tone = 1) => D(33, from, 1, 40 - from, skin, tone), light = (y: number, h: number) => D(31, y, 1, h, skin, 4);
+  switch (who.nose) {
+    case 'small': D(31, 40, 3, 1, skin, 0); light(38, 1); break;
+    case 'straight': bridge(35); light(35, 4); D(30, 40, 4, 1, skin, 0); break;
+    case 'hooked': D(33, 34, 1, 2, skin, 0); D(34, 36, 1, 3, skin, 1); bridge(36, 1); light(35, 2); D(31, 41, 3, 1, skin, 0); D(30, 40, 1, 1, skin, 0); D(34, 40, 1, 1, skin, 0); break;
+    case 'wide': light(38, 1); D(28, 39, 1, 1, skin, 0); D(35, 39, 1, 1, skin, 0); D(29, 40, 2, 1, skin, 0); D(33, 40, 2, 1, skin, 0); D(31, 40, 2, 1, skin, 1); bridge(37); break;
+    case 'snub': light(37, 2); D(30, 39, 1, 1, skin, 0); D(33, 39, 1, 1, skin, 0); D(31, 38, 2, 1, skin, 3); D(31, 40, 2, 1, skin, 1); break;
+    case 'long': bridge(33); light(34, 6); D(30, 42, 4, 1, skin, 0); D(29, 41, 1, 1, skin, 0); D(34, 41, 1, 1, skin, 0); D(33, 40, 1, 2, skin, 1); break;
+    case 'round': D(30, 37, 4, 4, skin, 3); D(34, 38, 1, 3, skin, 1); D(29, 38, 1, 3, skin, 1); D(30, 41, 4, 1, skin, 0); D(31, 38, 1, 1, skin, 4); break;
+    case 'pointed': bridge(35); D(33, 38, 2, 2, skin, 1); D(32, 40, 2, 1, skin, 0); D(31, 41, 2, 1, skin, 0); light(36, 4); break;
+    case 'button': D(31, 38, 2, 2, skin, 3); D(31, 40, 2, 1, skin, 0); D(33, 39, 1, 1, skin, 1); break;
+  }
+
+  // ağız
+  const lip = (y: number, w: number, tone = 2) => M(0, y, w, 1, lipBase, tone), line = (y: number, w: number) => M(0, y, w, 1, INK, 1);
+  if (mood === 'happy') { line(42, 6); M(0, 43, 6, 1, WHITE, 2); M(0, 44, 5, 2, '#a02c40', 1); lip(45, 3, 3); M(6, 41, 1, 1, INK, 1); lip(46, 4, 2); }
+  else if (mood === 'shock') { M(0, 42, 2, 1, INK, 1); M(0, 43, 3, 3, INK, 0); M(0, 46, 2, 1, INK, 1); }
+  else {
+    const soft = who.beard === 'full' || who.beard === 'long' || who.beard === 'thickstache';
+    switch (who.mouth) {
+      case 'smile': line(44, 4); M(4, 43, 1, 1, INK, 1); lip(45, 3); break;
+      case 'flat': line(44, 4); lip(45, 2); break;
+      case 'full': lip(43, 3, 1); line(44, 5); lip(45, 4, 3); lip(46, 3, 1); break;
+      case 'thin': line(44, 4); break;
+      case 'grin': line(43, 6); M(0, 44, 5, 1, WHITE, 2); lip(45, 4); M(6, 42, 1, 1, INK, 1); break;
+      case 'smirk': D(29, 44, 6, 1, INK, 1); D(35, 43, 2, 1, INK, 1); D(37, 42, 1, 1, INK, 1); D(30, 45, 4, 1, lipBase, 2); break;
+      case 'tiny': line(44, 2); lip(45, 1); break;
+      case 'serious': line(44, 4); M(4, 45, 1, 1, INK, 1); if (!soft) M(0, 47, 2, 1, skin, 1); break;
+      case 'wide': line(44, 6); M(6, 43, 1, 1, INK, 1); lip(45, 4); break;
+    }
+    if (who.lips) { lip(43, 3, 1); lip(45, who.mouth === 'tiny' ? 2 : 4, 3); }
+  }
+  if (who.mark === 'lipmole') D(36, 42, 1, 1, DARK, 1);
+
+  // gözler
+  const y0 = 32, [up, low] = EYES[who.eyes], small = up.length === 5, from = small ? 4 : 3;
+  const shade = { none: '', liner: DARK, blue: '#4c8cd8', purple: '#8c50b8', gold: '#e0b040', rose: '#ec7496' }[who.makeup];
+  if (shade && who.makeup !== 'liner') M(3, y0 - 3, 8, 3, shade, 2);
+  if (mood === 'happy') { M(3, y0 + 2, 1, 1, DARK, 1); M(4, y0 + 1, 1, 1, DARK, 1); M(5, y0, 3, 1, DARK, 1); M(8, y0 + 1, 1, 1, DARK, 1); M(9, y0 + 2, 1, 1, DARK, 1); }
+  else {
+    const c0 = small ? 1 : 2;
+    up.forEach((a, i) => {
+      const top = mood === 'shock' ? Math.min(a, i % 6 ? -1 : 0) : a, h = low[i]! - top + 1, iris = i >= c0 && i < c0 + 3;
+      M(from + i, y0 + top, 1, h, iris ? who.eyeColor : '#ffffff', iris ? 2 : 2);
+      if (iris) { M(from + i, y0 + top, 1, 1, who.eyeColor, 0); if (h > 3) M(from + i, y0 + low[i]!, 1, 1, who.eyeColor, 4); }
+      else M(from + i, y0 + top, 1, 1, '#c8c0dc', 2);
+      M(from + i, y0 + top - 1, 1, 1, DARK, 1);
+      if (i > 0 && i < up.length - 1) M(from + i, y0 + low[i]! + 1, 1, 1, skin, 0);
+    });
+    const p = from + c0 + 1, tall = low[c0 + 1]! - up[c0 + 1]!;
+    M(p, y0 + up[c0 + 1]!, 1, Math.max(2, tall), DARK, 0);
+    // ışık iki gözde de aynı yandan gelir
+    D(32 + p - 1, y0 + up[c0]!, 1, 1, '#ffffff', 2); D(31 - p - 1, y0 + up[c0]!, 1, 1, '#ffffff', 2);
+    const end = from + up.length, tip = y0 + up.at(-1)!;
+    if (who.makeup === 'liner') { M(end, tip - 1, 1, 1, DARK, 1); M(end + 1, tip - 2, 1, 1, DARK, 1); M(from + 1, y0 + low[1]! + 1, 5, 1, DARK, 1); }
+    if (who.eyes === 'lashes') { M(end, tip - 1, 1, 1, DARK, 1); M(end + 1, tip - 2, 1, 1, DARK, 1); M(end - 1, tip - 2, 1, 1, DARK, 1); M(end - 3, tip - 3, 1, 1, DARK, 1); }
+    if (who.eyes === 'upturned') M(end, tip - 1, 1, 1, DARK, 1);
+    if (who.eyes === 'sleepy' || who.eyes === 'hooded') M(from + 1, y0 - 1, 5, 1, skin, who.eyes === 'hooded' ? 0 : 1);
+  }
+  // kaşlar
+  if (who.brows !== 'none') {
+    const [rows, thick] = BROWS[who.brows], by = 28 - (thick > 2 ? 1 : 0) - (mood === 'shock' ? 2 : 0) - (who.eyes === 'big' ? 1 : 0);
+    rows.forEach((o, i) => { if (o < 9) { M(3 + i, by + o, 1, i === rows.length - 1 ? Math.max(1, thick - 1) : thick, who.hairColor, 1); if (thick > 1) M(3 + i, by + o, 1, 1, who.hairColor, 2); } });
+    if (who.brows === 'uni') M(0, by + 1, 3, 1, who.hairColor, 1);
+  }
+  if (who.mark === 'scar') { for (let i = 0; i < 13; i++) if (i < 4 || i > 9) D(40 + Math.floor(i / 5), 26 + i, 1, 1, blend(skin, '#f8d0d0', 0.5), 3); for (let i = 10; i < 15; i++) D(42, 26 + i, 1, 1, blend(skin, '#c04050', 0.5), 2); }
+}
+
+function clothes(who: Look, id: number, neck: number, D: Dot, M: Dot) {
+  const { outfit, shirt, accent, skin, pants } = who, n = Math.round(neck / 2);
+  const lapel = (c: string, tone = 3) => { for (let i = 0; i < 9; i++) M(Math.max(1, n + 1 - i), 54 + i, 3, 1, c, tone); };
+  const inside = (c: string, w: number) => decal(id, c, (x, y) => Math.abs(x - C) < Math.max(w, neck + 4 - (y - 106) * 0.7));
+  const vee = (c: string, depth: number) => decal(id, c, (x, y) => Math.abs(x - C) < neck + 1 - (y - 106) * (neck / depth));
+  const points = (c: string) => { for (let i = 0; i < 4; i++) M(Math.max(0, n - i - 1), 54 + i, 4 - (i > 2 ? 1 : 0), 1, c, i === 3 ? 1 : 3); };
+  const rib = (c: string) => M(n - 1, 54, 3, 2, c, 1);
+  switch (outfit) {
+    case 'tee': case 'longsleeve': rib(shirt); M(0, 56, n, 1, shirt, 1); break;
+    case 'striped': decal(id, accent, (_x, y) => (y - 106) % 8 < 4 && y > 110); break;
+    case 'shirt': points(shirt); for (const y of [58, 61]) D(31, y, 2, 1, WHITE, 3); D(32, 57, 1, 7, shirt, 1); break;
+    case 'plaid': decal(id, accent, (x, y) => (x + 1) % 10 < 3 || (y + 2) % 10 < 3); decal(id, accent, (x, y) => (x + 1) % 10 < 3 && (y + 2) % 10 < 3, -1); points(shirt); break;
+    case 'polo': points(accent); D(31, 58, 2, 4, shirt, 1); D(31, 59, 1, 1, WHITE, 3); break;
+    case 'sweater': rib(accent); decal(id, accent, (x, y) => y > 116 && y < 119 || y > 125); decal(id, accent, (x, y) => Math.abs(((x + 200) % 12) - 6) + Math.abs(y - 122) < 4); break;
+    case 'turtleneck': column(C, 97, 112, () => neck + 3, shirt); M(0, 51, n + 1, 1, shirt, 1); break;
+    case 'hoodie': for (const d of [-1, 1]) limb(C + d * (neck + 10), 104, 6, C + d * 5, 118, 5, shirt); M(3, 59, 1, 5, WHITE, 3); break;
+    case 'cardigan': inside(accent, 8); lapel(shirt, 1); break;
+    case 'jacket': inside(accent, 11); lapel(shirt, 3); break;
+    case 'leather': inside(accent, 5); for (const d of [-1, 1]) paint(shirt, [C - 30, 104, C + 30, 124], (x, y) => { const a = (x - C) * d; return a > neck - (y - 106) * 0.5 && a < neck + 12 - Math.abs(y - 113) * 0.6 && y > 105 && y < 122 ? [-0.4 * d, -0.5] : null; }); M(10, 61, 3, 1, '#c8c8d4', 3); break;
+    case 'denim': inside(accent, 9); points(shirt); lapel(shirt, 1); M(10, 59, 6, 1, shirt, 0); M(12, 61, 1, 1, GOLD, 3); break;
+    case 'suit': vee(WHITE, 22); for (const d of [-1, 1]) limb(C + d * (neck + 2), 107, 3.4, C + d * 3, 127, 2.4, shirt); D(30, 55, 4, 2, accent, 1); D(31, 57, 2, 7, accent, 2); break;
+    case 'vest': decal(id, accent, (x) => Math.abs(x - C) > neck + 14); vee(accent, 16); D(31, 62, 1, 1, GOLD, 3); points(accent); break;
+    case 'overalls': decal(id, accent, () => true); decal(id, pants, (x, y) => Math.abs(Math.abs(x - C) - neck - 8) < 4 || y > 122 && Math.abs(x - C) < neck + 12); M(n + 3, 61, 2, 2, GOLD, 3); break;
+    case 'apron': decal(id, accent, () => true); decal(id, shirt, (x, y) => Math.abs(Math.abs(x - C) - neck - 3) < 2.5 || y > 118 && Math.abs(x - C) < neck + 6); break;
+    case 'dress': vee(skin, 14); decal(id, skin, (x) => Math.abs(x - C) > neck + 24); break;
+    case 'blouse': vee(skin, 12); for (let i = 0; i < 5; i++) M(Math.max(0, n - i) , 54 + i, 2, 2, accent, i % 2 ? 3 : 2); break;
+    case 'jersey': rib(accent); decal(id, accent, (x) => Math.abs(Math.abs(x - C) - neck - 16) < 3); D(30, 59, 4, 1, accent, 3); D(32, 60, 2, 4, accent, 3); break;
+    case 'coat': inside(accent, 5); for (const d of [-1, 1]) limb(C + d * (neck + 7), 106, 6, C + d * 8, 121, 5, shirt); D(29, 62, 2, 2, GOLD, 3); break;
+  }
+}
+
+function neckwear(who: Look, D: Dot, M: Dot) {
+  const c = who.neckColor;
+  const arc = (color: string, step: number, size: number, deep: number) => { for (let i = -7; i <= 7; i += step) D(31 + i + (size > 1 || i < 0 ? 0 : 1), Math.round(53 + deep * (1 - (i / 8) ** 2)), size, size, color, i < 0 ? 4 : 3); };
+  switch (who.neck) {
+    case 'necklace': arc(GOLD, 1, 1, 4); break;
+    case 'chain': arc(GOLD, 2, 2, 6); break;
+    case 'pearls': arc('#fff8f0', 2, 2, 4); break;
+    case 'pendant': arc(GOLD, 1, 1, 6); D(30, 59, 4, 3, c, 3); D(31, 62, 2, 1, c, 1); break;
+    case 'choker': column(C, 101, 105, () => 14, c); break;
+    case 'bowtie': for (const s of [-1, 1]) paint(c, [C - 16, 104, C + 16, 118], (x, y) => { const a = (x - C) * s; return a > 1 && a < 14 && Math.abs(y - 111) < 2 + a * 0.35 ? [s * 0.3, (y - 111) / 9] : null; }); D(31, 54, 2, 3, c, 1); break;
+    case 'tie': paint(c, [C - 8, 106, C + 8, 128], (x, y) => { const w = y < 111 ? 5 - (y - 106) * 0.3 : 3 + (y - 111) * 0.22; return y > 106 && Math.abs(x - C) < w ? [(x - C) / 8, 0] : null; }); D(30, 55, 4, 1, c, 1); break;
+    case 'scarf': { const s = paint(c, [C - 34, 98, C + 34, 116], (x, y) => { const u = (x - C) / 30, v = (y - 107) / 8; return u * u + v * v <= 1 ? [u * 0.8, v * 0.8] : null; }, 4); const t = limb(C + 12, 112, 7, C + 15, 128, 8, c); for (const k of [s, t]) decal(k, c, (x, y) => (x + y) % 9 < 3, -1); M(9, 53, 3, 1, c, 3); break; }
+  }
+}
+
+function eyewear(who: Look, D: Dot, M: Dot) {
+  const c = who.glassColor, kind = who.glasses;
+  if (kind === 'none') return;
+  const box = (dx: number, y: number, w: number, h: number, round: number, t = 1) => {
+    M(dx + round, y, w - round * 2, t, c, 2); M(dx + round, y + h - 1, w - round * 2, 1, c, 1);
+    M(dx, y + round, 1, h - round * 2, c, 2); M(dx + w - 1, y + round, 1, h - round * 2, c, 2);
+    if (round > 1) { M(dx + 1, y + 1, 1, 1, c, 2); M(dx + w - 2, y + 1, 1, 1, c, 2); M(dx + 1, y + h - 2, 1, 1, c, 1); M(dx + w - 2, y + h - 2, 1, 1, c, 1); }
+  };
+  const bridge = (y: number, w = 2) => { M(0, y, w, 1, c, 2); M(11, y, 4, 1, c, 1); };
+  const glare = (y: number) => { D(23, y, 1, 2, '#ffffff', 3); D(24, y - 1, 1, 1, '#ffffff', 3); D(36, y, 1, 2, '#ffffff', 3); D(37, y - 1, 1, 1, '#ffffff', 3); };
+  switch (kind) {
+    case 'round': box(1, 29, 11, 10, 2); bridge(32, 1); break;
+    case 'square': box(1, 30, 11, 8, 0); bridge(32, 1); break;
+    case 'thick': box(1, 29, 11, 9, 1, 2); M(1, 30, 2, 7, c, 2); M(10, 30, 2, 7, c, 2); bridge(32, 1); bridge(33, 1); break;
+    case 'thin': M(2, 30, 9, 1, c, 2); M(2, 37, 9, 1, c, 3); M(1, 31, 1, 6, c, 3); M(11, 31, 1, 6, c, 3); bridge(32, 1); break;
+    case 'cat': box(1, 30, 11, 8, 1); M(9, 29, 4, 1, c, 2); M(11, 28, 3, 1, c, 3); bridge(32, 1); break;
+    case 'half': M(1, 30, 11, 2, c, 2); M(1, 32, 1, 3, c, 2); M(11, 32, 1, 3, c, 2); bridge(32, 1); break;
+    case 'big': box(1, 27, 13, 13, 2); bridge(32, 1); break;
+    case 'monocle': D(33, 29, 11, 1, c, 3); D(33, 38, 11, 1, c, 1); D(32, 30, 1, 8, c, 2); D(44, 30, 1, 8, c, 2); for (let i = 0; i < 12; i += 2) D(44 + (i > 6 ? 1 : 0), 38 + i, 1, 1, c, 3); break;
+    case 'sun': M(1, 30, 11, 8, '#2a2440', 1); M(2, 38, 8, 1, '#2a2440', 1); M(1, 30, 11, 1, c, 2); bridge(31, 1); glare(33); break;
+    case 'aviator': M(1, 30, 11, 6, '#4a3a50', 1); M(2, 36, 9, 2, '#4a3a50', 1); M(4, 38, 6, 1, '#4a3a50', 1); M(1, 29, 11, 1, c, 3); M(0, 31, 1, 1, c, 3); M(12, 30, 1, 5, c, 2); bridge(30, 1); glare(33); break;
+    case 'heart': M(2, 29, 3, 1, c, 3); M(8, 29, 3, 1, c, 3); M(1, 30, 11, 4, c, 2); M(2, 34, 9, 1, c, 2); M(3, 35, 7, 1, c, 2); M(4, 36, 5, 1, c, 1); M(5, 37, 3, 1, c, 1); M(6, 38, 1, 1, c, 1); bridge(32, 1); glare(32); break;
+  }
+}
+
+function held(who: Look, D: Dot) {
+  switch (who.prop) {
+    case 'cane': limb(110, 128, 3, 110, 100, 3, '#8a5230'); limb(110, 100, 3, 100, 98, 3.4, '#8a5230'); break;
+    case 'coffee': D(48, 50, 11, 2, '#6a4028', 1); D(49, 52, 9, 12, '#f4f0f4', 2); D(49, 52, 2, 12, '#f4f0f4', 3); D(49, 56, 9, 4, '#8a5a34', 2); D(51, 46, 1, 2, WHITE, 2); D(54, 44, 1, 3, WHITE, 2); break;
+    case 'phone': D(49, 47, 9, 17, '#2c2a38', 2); D(50, 49, 7, 13, '#7cd0f4', 3); D(51, 50, 2, 5, '#7cd0f4', 4); D(51, 57, 5, 1, WHITE, 3); break;
+    case 'book': D(46, 50, 13, 14, who.accent, 2); D(46, 50, 2, 14, who.accent, 0); D(59, 51, 1, 13, '#f4f0e0', 3); D(50, 54, 6, 1, GOLD, 3); D(50, 56, 6, 1, GOLD, 3); break;
+    case 'cat': { const c = '#e8944c'; oval(106, 112, 15, 13, c); for (const s of [-1, 1]) paint(c, [88, 90, 124, 108], (x, y) => (Math.abs(x - 106 - s * 9) < (y - 92) * 0.45 && y < 108 ? [s * 0.3, -0.3] : null)); D(49, 55, 2, 2, DARK, 0); D(55, 55, 2, 2, DARK, 0); D(52, 57, 2, 1, '#e06a78', 3); D(46, 58, 2, 1, WHITE, 3); D(58, 58, 2, 1, WHITE, 3); D(51, 50, 1, 2, c, 0); D(53, 50, 1, 2, c, 0); break; }
+    case 'flower': D(53, 54, 1, 10, '#3f9a58', 2); D(54, 58, 3, 2, '#3f9a58', 3); for (const [x, y] of [[106, 92], [98, 100], [114, 100], [101, 109], [111, 109]] as const) oval(x, y, 6, 6, '#ec5c84'); oval(106, 101, 5, 5, '#f4cc3c'); break;
+    case 'ball': { const b = oval(108, 114, 14, 14, '#f4f0f4'); decal(b, DARK, (x, y) => (x - 108) ** 2 + (y - 114) ** 2 < 18 || [0, 1, 2, 3, 4].some((k) => (x - 108 - Math.sin(k * 1.257) * 13) ** 2 + (y - 114 + Math.cos(k * 1.257) * 13) ** 2 < 16)); break; }
+  }
+}
+
+const made = new Map<string, HTMLCanvasElement>();
+/** Karakterin 64×64'lük yüz portresi. */
+export function bust(who: Look, mood: BustMood = 'idle'): HTMLCanvasElement {
+  const key = `${keyOf(who)}|${mood}`;
+  let sprite = made.get(key);
+  if (!sprite) {
+    if (made.size > 200) made.clear();
+    made.set(key, (sprite = build(who, mood)));
+  }
+  return sprite;
+}

@@ -23,7 +23,7 @@ export const GAMES: Record<ScoreKey, GameInfo> = {
   vampire: { name: 'Vampir Köylü', short: 'Vampir Köylü', icon: '🧛', rule: 'Rolünü gizli tut.' },
   duel: { name: 'Düello', short: 'Düello', icon: '⚔️', rule: 'Kazanan puanı alır.' },
   know: { name: 'Beni Tanıyor musun?', short: 'Beni Tanıyor musun', icon: '🎯', rule: 'Doğru tahmin puan getirir.', splash: 2 },
-  lookalike: { name: 'Tıpkısının Aynısı', short: 'Tıpkısının Aynısı', icon: '🪞', rule: 'En çok oyu alan puan kazanır.', splash: 1 },
+  lookalike: { name: 'Tıpkısının Aynısı', short: 'Tıpkısının Aynısı', icon: '🪞', rule: 'Her turu geçen puan alır, şampiyon en çoğunu.', splash: 1 },
   whowrote: { name: 'Kim Yazdı?', short: 'Kim Yazdı', icon: '✉️', rule: 'Yazanı bilen puan alır; kimse bilemezse yazan alır.' },
   taboo: { name: 'Tabu', short: 'Tabu', icon: '🤐', rule: 'Yasaklı kelimeleri söylemeden anlat.' },
   wavelength: { name: 'Aynı Dalga', short: 'Aynı Dalga', icon: '〰️', rule: 'Takım arkadaşınla aynı cevabı yaz.' },

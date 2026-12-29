@@ -6,7 +6,7 @@ import { FINAL_STEPS } from '../engine/final';
 import { GAMES } from '../games';
 import { GameCard } from './cards/body';
 import { DuelCard, IceBreakerCard } from './cards/versus';
-import { Avatar } from './avatar';
+import { Avatar, Bust } from './avatar';
 import { Penalties } from './penalties';
 
 export interface ControlProps {
@@ -53,7 +53,7 @@ export function ActionPanel({ data, send, quiet }: { data: PrivateGame; send: Co
                 class={`choice ${toneFor(o)} ${(mine || a.selected) === o.value ? 'on' : ''}`}
                 onClick={() => (setTapped({ asked, value: o.value }), send(a.command, o.value))}
               >
-                <Avatar code={o.avatar} />
+                <Bust code={o.avatar} size={1.5} />
                 {o.icon && <span class="icon"><EmojiIcon emoji={o.icon} /></span>}
                 {o.label}
               </button>
@@ -109,9 +109,9 @@ function GmNext({ pub, me, send }: ControlProps) {
   // Sırası biten oyuncunun kendi düğmesi zaten var.
   if (g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id) return null;
   const ends =
-    (g.id === 'vampire' && g.phase === 'end') || (g.id === 'know' && g.phase === 'result') || (g.id === 'lookalike' && g.phase === 'reveal');
+    (g.id === 'vampire' && g.phase === 'end') || (g.id === 'know' && g.phase === 'result') || (g.id === 'lookalike' && g.phase === 'reveal' && g.steps?.at === g.steps!.names.length - 1);
   const timed = g.id === 'taboo' || g.id === 'charades';
-  const label = ends ? 'Oyunu bitir ▶' : timed && g.phase === 'ready' ? 'Sırayı atla ▶' : timed && g.phase === 'play' ? 'Turu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : g.id === 'truth_or_dare' && g.phase === 'choose' ? 'Sırayı atla ▶' : 'GM: sonraki ▶';
+  const label = ends ? 'Oyunu bitir ▶' : g.id === 'lookalike' && g.phase !== 'reveal' ? (g.phase === 'create' ? 'Süreyi bitir ▶' : 'Oylamayı bitir ▶') : timed && g.phase === 'ready' ? 'Sırayı atla ▶' : timed && g.phase === 'play' ? 'Turu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : g.id === 'truth_or_dare' && g.phase === 'choose' ? 'Sırayı atla ▶' : 'GM: sonraki ▶';
   return <button onClick={() => send('next')}>{label}</button>;
 }
 

@@ -230,6 +230,8 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 @keyframes urgent { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .countdown.urgent, .react-rain figure { animation-name: none; } .react-rain { display: none; } }
 .creator .popup-actions.sticky { position: sticky; bottom: 0; z-index: 2; background: var(--bg2); padding: .5em 0; }
+/* Parti başlayınca alttaki Jukebox şeridi düğmeyi örtmesin. */
+.phone:has(.drawer:not([hidden])) .creator .popup-actions.sticky { bottom: 3.2rem; }
 .penalty { border: 3px solid var(--accent2); }
 
 /* Lobide ortadaki büyük karekod. */
@@ -272,7 +274,9 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .gm-panel .grow { min-width: 0; overflow-wrap: anywhere; }
 .tv .stage-scroll, .tv .status { scrollbar-width: none; }
 @media (max-height: 700px) {
-  .creator-preview { zoom: .55; }
+  .creator-preview canvas { zoom: .6; }
+  .creator-preview .col { flex-direction: row; }
+  .creator-chips { scroll-margin-top: 170px; }
   .creator h2 { margin: 0; }
 }
 /* Tepki satırı yapışık durunca kısa telefonda soruyu ve cevap düğmelerini örtüyordu. */

@@ -48,13 +48,19 @@ export function castOf(g: PublicGame, players: Players): Cast {
   switch (g.id) {
     case 'nhie':
       return g.reveal ? nobody : { lead: [], crowd: all(players, answered) };
-    case 'lookalike':
+    case 'lookalike': {
+      if (g.phase === 'create') return { lead: [], crowd: all(players, answered) };
+      // Kapışan ikisi kartta büyük portreyle durur; elemede sonuç kutuları karakterleri zaten gösterir.
+      if (!g.reveal) return nobody;
+      const won = g.reveal.lines.filter((l) => l.win).flatMap((l) => ownerOf(l.label, players)?.id ?? []);
+      const duel = (g.rivals ?? []).length < 3 && g.steps?.names[g.steps.at] !== 'Eleme';
+      return { lead: (duel ? g.rivals ?? [] : won.length === 1 ? won : []).flatMap((id) => actor(id, won.includes(id) ? 'happy' : 'shock')), crowd: [] };
+    }
     case 'most_likely': {
-      // Tıpkısının Aynısı'nda oylanan karakterleri kart kendisi büyükçe dizer.
-      if (!g.reveal) return g.id === 'lookalike' ? nobody : { lead: [], crowd: all(players, answered) };
+      if (!g.reveal) return { lead: [], crowd: all(players, answered) };
       const top = g.reveal.lines.filter((l) => l.win).flatMap((l) => ownerOf(l.label, players) ?? []);
       // Oylar dağıldıysa öne çıkan kimse yoktur.
-      return top.length > 3 ? nobody : { lead: top.flatMap((p) => actor(p.id, g.id === 'lookalike' ? 'happy' : 'shock', 'En çok oy')), crowd: [] };
+      return top.length > 3 ? nobody : { lead: top.flatMap((p) => actor(p.id, 'shock', 'En çok oy')), crowd: [] };
     }
     case 'truth_or_dare': {
       const done = g.phase === 'result' && !!g.title?.endsWith('✅');

@@ -14,12 +14,27 @@
 
 /* Karakterler ve oluşturucu */
 .avatar { image-rendering: pixelated; flex: none; }
-.creator { width: 100%; }
-.creator-preview { display: flex; justify-content: center; }
-.creator-row button { min-width: 48px; min-height: 0; padding: 6px 10px; }
-.creator { gap: 6px; }
-.creator-preview { position: sticky; top: 0; z-index: 2; background: #1c1740; border-radius: 6px; }
-.swatch { display: inline-block; width: 28px; height: 18px; vertical-align: middle; border: 2px solid #fff; }
+.creator { width: 100%; gap: 8px; }
+.creator h2 { margin: 0; }
+.creator-top { position: sticky; top: 0; z-index: 2; background: var(--bg2); padding-bottom: 4px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.creator-preview { display: flex; justify-content: center; align-items: center; gap: 2px; padding: 4px 0; position: relative;
+  background: linear-gradient(180deg, #7cc4ec 0 62%, #6aa850 62%); border-radius: 6px; }
+.creator-preview .col { gap: 6px; }
+.creator-preview button { min-width: 42px; min-height: 42px; padding: 2px; }
+.creator-preview .countdown { position: absolute; top: 4px; left: 6px; font-size: 24px; line-height: 1; color: #fff; }
+.creator-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+.creator-tabs button { display: grid; justify-items: center; min-height: 48px; padding: 3px 0; font-size: 10.5px; letter-spacing: -.3px; line-height: 1.2; overflow: hidden; }
+.creator-tabs span { font-size: 18px; }
+.creator-chips { display: flex; flex-wrap: wrap; gap: 5px; scroll-margin-top: 240px; }
+.creator-chips button { min-height: 38px; padding: 4px 8px; font-size: 13px; }
+.creator-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.creator-shapes button { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 4px 2px; }
+.creator-shapes canvas[height='88'] { margin-top: -16px; }
+.creator-shapes small { font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
+.creator-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.creator-colors button { min-height: 46px; min-width: 0; padding: 0; font-size: 11px; }
+.creator .on { outline: 4px solid #ffd45c; outline-offset: -2px; }
+.creator-colors .on { outline: 4px solid #fff; box-shadow: 0 0 0 6px #2a1424; z-index: 1; }
 .perk { display: flex; flex-direction: column; text-align: left; gap: 4px; }
 .roster { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .roster figure { margin: 0; display: flex; flex-direction: column; align-items: center; }

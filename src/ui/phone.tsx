@@ -5,7 +5,7 @@ import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
 import { applyTheme, currentTheme } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
-import { Avatar, Creator } from './avatar';
+import { Bust, Creator } from './avatar';
 import { usePhoneClient } from './client';
 import { ActionPanel, Central, DuelMenu } from './controls';
 import { SideMenu } from './gm';
@@ -128,6 +128,8 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   const controls = { pub, me, send };
   // Oyun sürerken ekran kendiliğinden araya girmez.
   const creating = !pub.game && !pub.final && (editing ?? !me.avatar);
+  // Tıpkısının Aynısı'nda herkes karakterini oyunun içinde, süreye karşı yapar.
+  const racing = pub.game?.id === 'lookalike' && pub.game.phase === 'create' && !pub.game.answered?.includes(me.id) ? pub.game : null;
   const bg = pub.final ? 'final' : (pub.game?.id ?? (me.ice ? 'ice_breaker' : me.duel ? 'duel' : undefined));
   return (
     <div class={`phone ${pub.jukebox.now ? 'playing' : ''}`}>
@@ -147,13 +149,18 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
       <main class={`central ${me.game?.card && (me.game.action?.options.length ?? 0) <= 2 ? 'thumb' : ''}`}>
         {client.message && <div class="card">{client.message}</div>}
         {pub.notice && <div class="card">{pub.notice}</div>}
-        {creating ? (
+        {racing ? (
+          <>
+            <Creator key="race" me={me} send={send} race={racing} />
+            {me.isGm && <button onClick={() => send('next')}>Süreyi bitir ▶</button>}
+          </>
+        ) : creating ? (
           <Creator me={me} send={send} done={() => setEditing(false)} />
         ) : (
           <>
             {!pub.game && !pub.final && !me.ice && (
               <div class="row nowrap card">
-                <Avatar code={me.avatar} />
+                <Bust code={me.avatar} />
                 <span class="grow">{me.perk ? `${PERKS[me.perk].icon} ${PERKS[me.perk].name}` : 'Avantaj seçilmedi'}</span>
                 <button onClick={() => setEditing(true)}>✏️ Karakterim</button>
               </div>

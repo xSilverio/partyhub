@@ -189,3 +189,16 @@ button.choice.dare { background: #b5360f; color: #fff; }
 .summary-scene .summary-rows { min-width: 0; flex: 0 1 27em; }
 .podium .step canvas { display: block; margin: 0 auto; max-width: 100%; object-fit: contain; }
 .mini { display: inline-flex; align-items: center; gap: .3em; vertical-align: middle; }
+
+/* Tıpkısının Aynısı: yüz portreleri aynalarda */
+.mirror { display: flex; justify-content: center; align-items: center; gap: 1em; position: relative; }
+.mirror.many { flex-wrap: wrap; gap: .5em .8em; }
+.mirror figure { margin: 0; display: grid; justify-items: center; gap: .25em; min-width: 0; }
+.mirror figcaption { font-weight: bold; }
+.mirror-glass { display: block; line-height: 0; background: linear-gradient(135deg, #b8dcf4 0 38%, #d8eefc 38% 46%, #a4cce8 46% 60%, #c4e4f8 60% 66%, #98c0e0 66%); border: 4px solid #d89a2c; outline: 3px solid #5a3212; }
+.mirror.versus { gap: 5em; }
+.mirror.versus figcaption { font-size: 1.3em; }
+.mirror-vs { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); font-size: 2.4em; color: #ffd45c; text-shadow: 3px 3px 0 #5a1424; }
+.mirror .won .mirror-glass { border-color: #ffd45c; outline-color: #ffd45c; }
+.mirror .lost { opacity: .55; }
+.tv .gc-steps + .mirror { margin-top: .3em; }

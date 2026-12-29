@@ -8,7 +8,7 @@ export const HOW: Record<GameId, string[]> = {
   most_likely: ['Soruya en çok kim uyuyorsa ona oy ver.', 'Çoğunluğun seçtiği kişiye oy verenler puan alır.', 'Sonra kimin kime oy verdiği açılır.'],
   vampire: ['Telefonundaki rolünü gizli tut.', 'Gece herkes birini seçer; vampirlerin seçimi ölüm getirir.', 'Gündüz tartışıp bir şüpheliyi oylayın.', 'Köylüler tüm vampirleri, vampirler köyün yarısını hedefler.'],
   know: ['Her soru gruptan bir kişi hakkındadır.', 'O kişi doğrusunu, diğerleri tahminini seçer.', 'Doğru tahmin puan getirir.'],
-  lookalike: ['Kimin karakteri gerçeğine en çok benziyor?', 'Kendin dışında birine oy ver.', 'En çok oyu alan puan kazanır.'],
+  lookalike: ['Süre bitmeden telefonunda karakterini kendine benzet.', 'Karakterler ikişer ikişer kapışır; gerçeğine daha çok benzeyene oy ver.', 'Kapışan iki kişi oy vermez.', 'Her turu geçen puan alır, şampiyon en çoğunu.'],
   taboo: ['İki takım sırayla anlatır.', 'Anlatan, kelimeyi yasaklı sözcükleri kullanmadan anlatır; takımı süre dolmadan tahmin eder.', 'Rakip takım da kartı görür; yasaklı söylenirse “Yasak!” der.', 'Bilinen her kelime takımdaki herkese puan getirir.'],
   wavelength: ['Herkes aynı kategoriye gizlice bir cevap yazar.', 'Takım arkadaşlarınla aynı cevabı yazarsan puan alırsın.', 'Küçük yazım hataları sayılır; GM eşleşmeleri düzeltebilir.'],
   charades: ['Sırası gelen, telefonundaki filmi sözsüz anlatır.', 'Herkes yüksek sesle tahmin eder; takım yok.', 'Anlatan ilk bilenin adına dokunur: o kazanır, anlatan yarım puan alır.'],
