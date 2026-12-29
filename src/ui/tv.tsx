@@ -16,6 +16,7 @@ import { PixelBg } from './scenes/PixelBg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
 import { VolumeControl } from './scenes/VolumeControl';
 import { Stage } from './stage';
+import { TextSizeControl, useTextSize } from './text-size';
 import { TvExtras } from './tv-extras';
 
 type Device = 'computer' | 'tablet';
@@ -28,6 +29,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   const [hasKey, setHasKey] = useState(false);
   const [error, setError] = useState('');
   const scroller = useAutoScroll<HTMLDivElement>();
+  const [textSize, setTextSize] = useTextSize();
   useWakeLock();
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   const pickDevice = (d: Device) => (localStorage.setItem('ph.device', d), setDevice(d));
 
   return (
-    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`}>
+    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`} style={{ '--ts': textSize / 100 }}>
       <PixelBg theme={view.theme} class="lobby-art" />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
         <ReactionRain events={view.reactions} />
@@ -82,6 +84,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
       </section>
       <aside class="status">
         <VolumeControl />
+        <TextSizeControl size={textSize} change={setTextSize} />
         {error && <div class="card">⚠️ {error}</div>}
         <div class="card center">
           <div class="muted">Oda kodu</div>
