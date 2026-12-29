@@ -108,6 +108,7 @@ export const truthOrDare: GameModule<Data> = {
     return {
       phase: data.phase,
       activeId: data.activeId,
+      crew: data.partnerId ? [data.partnerId] : undefined,
       title:
         data.phase === 'choose' ? `${name} seçiyor…`
         : data.phase === 'score' ? `${name} · ${data.kind === 'truth' ? '🗣️ Doğruluk' : '🔥 Cesaret'} · oyuncular belirliyor`

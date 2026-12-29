@@ -4,6 +4,7 @@ import type { PrivateView, PublicGame, PublicView } from '../../engine/views';
 import { Avatar } from '../avatar';
 import { Countdown } from '../countdown';
 import { EmojiIcon } from '../scenes/PixelIcon';
+import { CastRow } from './cast';
 import { useFit } from './fit';
 import { CardFrame } from './frame';
 import { levelOf, noteFor } from './notes';
@@ -22,12 +23,13 @@ export const Focus = ({ text }: { text?: string }) => (text ? <p class={`gc-focu
 
 const Kicker = ({ children }: { children: ComponentChildren }) => <div class="gc-kicker">{children}</div>;
 
-function Person({ id, label, players, tv }: { id?: string; label: string; players: Players; tv: boolean }) {
+/** Telefondaki küçük kişi satırı; TV'de yerini CastRow alır. */
+function Person({ id, label, players }: { id?: string; label: string; players: Players }) {
   const p = players.find((x) => x.id === id);
   if (!p) return null;
   return (
     <div class="gc-person">
-      <Avatar code={p.avatar} size={tv ? 0.9 : 0.55} />
+      <Avatar code={p.avatar} size={0.55} />
       <span><small>{label}</small><b>{p.name}</b></span>
     </div>
   );
@@ -83,7 +85,10 @@ const countOf = (title = '') => /\d+\/\d+/.exec(title)?.[0];
 
 function Body({ g, players, me }: Props) {
   const tv = !me;
-  const person = (id: string | undefined, label: string) => <Person id={id} label={label} players={players} tv={tv} />;
+  const person = (id: string | undefined, label: string) => <Person id={id} label={label} players={players} />;
+  const cast = (small?: boolean) => tv && <CastRow g={g} players={players} small={small} />;
+  // TV'de karakter solda, metin sağda durur; telefonda alt alta.
+  const beside = (text: ComponentChildren) => (tv ? <div class="gc-scene">{cast(true)}<div>{text}</div></div> : text);
   const team = me?.game?.team;
   // Yazma aşamasında takım listesi herkese açıktır; telefonda yalnızca kendi takımı okunur.
   const mates = team && g.phase === 'write' ? g.reveal?.lines.find((l) => l.label.startsWith(team))?.names.filter((n) => n !== me?.name).join(', ') : '';
@@ -92,6 +97,7 @@ function Body({ g, players, me }: Props) {
       return (
         <>
           <Focus text={g.prompt} />
+          {cast()}
           {tv && g.phase === 'answer' && <Picks items={[['go', '🙋', 'Yaptım'], ['stop', '🙅', 'Yapmadım']]} />}
         </>
       );
@@ -99,14 +105,14 @@ function Body({ g, players, me }: Props) {
       return (
         <>
           {g.phase === 'vote' && <Kicker>🗳️ {tv ? 'Oylama açık: telefonundan birini seç' : 'Aşağıdan birine oy ver'}</Kicker>}
-          <Focus text={g.prompt} />
+          {g.reveal ? beside(<Focus text={g.prompt} />) : <><Focus text={g.prompt} />{cast()}</>}
         </>
       );
     case 'truth_or_dare':
       if (g.phase === 'choose') {
         return (
           <>
-            {person(g.activeId, g.activeId === me?.id ? 'Sıra sende' : 'Sırada')}
+            {tv ? cast() : person(g.activeId, g.activeId === me?.id ? 'Sıra sende' : 'Sırada')}
             {g.activeId !== me?.id && <Picks items={[['truth', '🗣️', 'Doğruluk'], ['dare', '🔥', 'Cesaret']]} />}
           </>
         );
@@ -115,50 +121,53 @@ function Body({ g, players, me }: Props) {
         <>
           <div class="gc-mode"><EmojiIcon emoji={g.kind === 'dare' ? '🔥' : '🗣️'} /> {g.kind === 'dare' ? 'Cesaret' : 'Doğruluk'}</div>
           {/* Tür rozette yazıyor; başlıkta tekrar edilmez. */}
-          <Kicker>{g.title?.split(' · ').filter((_, i) => i !== 1).join(' · ')}</Kicker>
-          <Focus text={g.prompt} />
+          {(me || g.phase !== 'perform') && <Kicker>{g.title?.split(' · ').filter((_, i) => i !== 1).join(' · ')}</Kicker>}
+          {beside(<Focus text={g.prompt} />)}
         </>
       );
     case 'know':
       if (!g.subjectId) return null;
       return (
         <>
-          {person(g.subjectId, g.subjectId === me?.id ? 'Hedef sensin' : 'Hedef kişi')}
-          <Focus text={g.prompt} />
+          {me && person(g.subjectId, g.subjectId === me.id ? 'Hedef sensin' : 'Hedef kişi')}
+          {beside(<Focus text={g.prompt} />)}
           {tv && <Choices list={g.choices} letters />}
         </>
       );
     case 'whowrote':
       return (
         <>
-          <Steps at={stepOf(g.phase)} names={['Yaz', 'Tahmin', 'Sonuç']} />
+          {(me || !g.reveal) && <Steps at={stepOf(g.phase)} names={['Yaz', 'Tahmin', 'Sonuç']} />}
           {g.focus ? (
             <>
               <p class="gc-context">{g.prompt}</p>
               <Kicker>Cevap {countOf(g.title)}</Kicker>
-              <blockquote class={`gc-quote ${sizeOf(g.focus)}`}>“{g.focus}”</blockquote>
+              {beside(<blockquote class={`gc-quote ${sizeOf(g.focus)}`}>“{g.focus}”</blockquote>)}
             </>
           ) : (
-            <Focus text={g.prompt} />
+            <><Focus text={g.prompt} />{cast()}</>
           )}
         </>
       );
     case 'twotruths':
       return (
         <>
-          <Steps at={stepOf(g.phase)} names={['Yaz', 'Tahmin', 'Sonuç']} />
-          <div class="gc-row">
-            {person(g.activeId, `Kimin cümleleri · ${countOf(g.title) ?? ''}`)}
-            <Focus text={g.prompt} />
-          </div>
-          {tv && <Choices list={g.choices} />}
+          {(me || !g.reveal) && <Steps at={stepOf(g.phase)} names={['Yaz', 'Tahmin', 'Sonuç']} />}
+          {tv ? (
+            g.choices ? beside(<><Focus text={g.prompt} /><Choices list={g.choices} /></>) : <><Focus text={g.phase === 'write' ? g.prompt : undefined} />{cast()}</>
+          ) : (
+            <div class="gc-row">
+              {person(g.activeId, `Kimin cümleleri · ${countOf(g.title) ?? ''}`)}
+              <Focus text={g.prompt} />
+            </div>
+          )}
         </>
       );
     case 'lookalike':
       return (
         <>
-          <Focus text={g.prompt} />
-          {tv && <Lineup g={g} players={players} />}
+          {g.reveal ? beside(<Focus text={g.prompt} />) : <Focus text={g.prompt} />}
+          {tv && !g.reveal && <Lineup players={players} />}
         </>
       );
     case 'wavelength':
@@ -174,16 +183,17 @@ function Body({ g, players, me }: Props) {
       if (me?.game?.card) return <TabooWords card={me.game.card} />;
       return (
         <>
-          {g.phase === 'result' ? <Focus text={g.title} /> : person(g.activeId, g.phase === 'ready' ? 'Sırada anlatacak' : 'Anlatıyor')}
+          {me && (g.phase === 'result' ? <Focus text={g.title} /> : person(g.activeId, g.phase === 'ready' ? 'Sırada anlatacak' : 'Anlatıyor'))}
           {me && g.phase !== 'result' && <Focus text={me.game?.info?.[0]} />}
-          <Teams g={g} me={me} />
+          {tv && g.phase === 'play' && cast()}
+          {tv && g.phase !== 'play' ? beside(<>{g.phase === 'result' && <Focus text={g.title} />}<Teams g={g} /></>) : <Teams g={g} me={me} />}
         </>
       );
     case 'charades':
-      if (g.phase === 'result') return <><Kicker>{g.title}</Kicker>{g.prompt && <Film word={g.prompt} />}</>;
+      if (g.phase === 'result') return <><Kicker>{g.title}</Kicker>{g.prompt && <Film word={g.prompt} />}{cast(true)}</>;
       return (
         <>
-          {me?.game?.card ? <Film word={me.game.card.word} /> : person(g.activeId, g.phase === 'ready' ? 'Sırada' : 'Sahnede')}
+          {me?.game?.card ? <Film word={me.game.card.word} /> : tv ? cast() : person(g.activeId, g.phase === 'ready' ? 'Sırada' : 'Sahnede')}
           <div class="gc-hush">🤫 Konuşmak yok</div>
           {me && !me.game?.card && <Focus text={me.game?.info?.[0]} />}
         </>
@@ -193,22 +203,20 @@ function Body({ g, players, me }: Props) {
         <>
           {g.title && <h2 class="gc-title">{g.title}</h2>}
           <Focus text={g.prompt} />
+          {cast(true)}
         </>
       );
   }
 }
 
-/** Oylanan karakterler yan yana; sonuçta en çok oy alan öne çıkar. */
-function Lineup({ g, players }: Pick<Props, 'g' | 'players'>) {
+/** Oylanan karakterler yan yana. */
+function Lineup({ players }: Pick<Props, 'players'>) {
   const size = players.length > 8 ? 1.1 : players.length > 4 ? 1.5 : 2.2;
   return (
     <div class={`roster ${players.length > 8 ? 'crowd' : ''}`}>
-      {players.filter((p) => p.avatar).map((p) => {
-        const win = g.reveal?.lines.some((l) => l.win && l.label.startsWith(`${p.name} ·`));
-        return (
-          <figure key={p.id} class={win ? 'win' : ''}><Avatar code={p.avatar} size={size} mood={win ? 'happy' : 'idle'} /><figcaption>{p.name}</figcaption></figure>
-        );
-      })}
+      {players.filter((p) => p.avatar).map((p) => (
+        <figure key={p.id}><Avatar code={p.avatar} size={size} /><figcaption>{p.name}</figcaption></figure>
+      ))}
     </div>
   );
 }

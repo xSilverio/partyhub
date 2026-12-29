@@ -1,5 +1,6 @@
 import { GAMES } from '../games';
-import type { PublicFinal } from '../engine/views';
+import type { PublicFinal, PublicView } from '../engine/views';
+import { Figure } from './cards/cast';
 import { GAME_NAMES } from '../types';
 
 function Table({ rows }: { rows: { name: string; points: number }[] }) {
@@ -12,7 +13,11 @@ function Table({ rows }: { rows: { name: string; points: number }[] }) {
   );
 }
 
-export function FinalStage({ final }: { final: PublicFinal }) {
+export function FinalStage({ final, players }: { final: PublicFinal; players: PublicView['players'] }) {
+  const figure = (name: string, size: number) => {
+    const p = players.find((x) => x.name === name);
+    return p && <Figure key={p.id} code={p.avatar} pose="happy" size={size} />;
+  };
   const time = (at: number) => new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   if (final.step === 0) {
     return (
@@ -44,6 +49,7 @@ export function FinalStage({ final }: { final: PublicFinal }) {
             <div key={a.title} class="card reveal-line" style={{ animationDelay: `${i * 0.5}s` }}>
               <div class="medal">{a.icon}</div>
               <b>{a.title}</b>
+              {a.names.length <= 4 && <div class="faces">{a.names.map((n) => figure(n, 0.7))}</div>}
               <div>{a.names.join(', ')}</div>
               <div class="muted">{a.detail}</div>
             </div>
@@ -77,6 +83,7 @@ export function FinalStage({ final }: { final: PublicFinal }) {
           ([p, rank]) =>
             p && (
               <div class={`step rank${rank}`} key={rank}>
+                {figure(p.name, rank === 1 ? 1.5 : 1.15)}
                 <div class="medal">{['🥇', '🥈', '🥉'][rank - 1]}</div>
                 <b>{p.name}</b>
                 <div>{p.score}</div>

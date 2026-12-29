@@ -242,6 +242,9 @@ export const vampire: GameModule<VampireData> = {
       prompt: d.phase === 'night' && d.news ? `${d.news} ${prompt}` : prompt,
       deadline: d.deadline || undefined,
       alive: d.alive,
+      // Katılış sırasıyla: `roles` sırası dağıtımı ele verirdi.
+      crew: activePlayers(state).filter((p) => d.roles[p.id]).map((p) => p.id),
+      subjectId: d.phase === 'verdict' ? d.candidate ?? undefined : undefined,
       reveal:
         d.phase === 'end'
           ? {

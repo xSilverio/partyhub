@@ -79,6 +79,7 @@ export const charades: GameModule<Data> = {
     return {
       phase: data.phase,
       activeId: data.actor,
+      subjectId: data.winner ?? undefined,
       title:
         data.phase === 'ready' ? `🎬 Sırada: ${who}`
         : data.phase === 'play' ? `🎬 ${who} anlatıyor`

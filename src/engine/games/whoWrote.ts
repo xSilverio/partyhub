@@ -135,6 +135,7 @@ export const whoWrote: GameModule<Data> = {
     const others = guessers(state, data);
     return {
       phase: data.phase,
+      subjectId: data.phase === 'reveal' ? owner : undefined,
       title: `✍️ ${data.at + 1}/${data.order.length}: “${data.answers[owner]}”`,
       focus: data.answers[owner],
       prompt: data.prompt,

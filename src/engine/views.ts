@@ -22,8 +22,10 @@ export interface PublicGame {
   focus?: string;
   /** Seçilen tür; seçim yapılana kadar boş. */
   kind?: TodKind;
-  /** Sorunun hakkında olduğu oyuncu. */
+  /** Sorunun hakkında olduğu ya da sonucun gösterdiği oyuncu (hedef, açıklanan yazar, infaz adayı, ilk bilen). */
   subjectId?: string;
+  /** Sahnede asıl oyuncunun yanındakiler: anlatanın takımı, görev eşi, köy halkı. Gizli bilgi taşımaz. */
+  crew?: string[];
   /** Takımlı oyunlarda skor; `turn` sıradaki takım. */
   teams?: { name: string; score: number; turn?: boolean }[];
   /** Herkese açık şıklar (kimin neyi seçtiği değil). */

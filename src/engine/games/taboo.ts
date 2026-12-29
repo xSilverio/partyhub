@@ -104,6 +104,7 @@ export const taboo: GameModule<Data> = {
     return {
       phase: data.phase,
       activeId: data.describer,
+      crew: data.teams[data.turn].filter((id) => id !== data.describer),
       title: data.phase === 'result' ? `${team} takım ${data.hits.length} kelime bildi` : `🤐 ${who} anlatıyor (${team})`,
       prompt: data.phase === 'ready' ? `${who} hazır olunca başlatacak. ${score}` : score,
       teams: teamScores(data.score, data.turn),

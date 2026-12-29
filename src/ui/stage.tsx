@@ -4,6 +4,7 @@ import type { PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
 import { Avatar } from './avatar';
 import { GameCard } from './cards/body';
+import { Figure, Mini, RevealNames, useFigureFit } from './cards/cast';
 import { FinalStage } from './final';
 import { HowTo } from './how';
 import { Penalties } from './penalties';
@@ -21,7 +22,6 @@ export const SUMMARY_MS = 20000;
 /** `join` verilirse lobide karekod ortada büyük gösterilir. */
 export function Stage({ view, join }: { view: PublicView; join?: Join }) {
   const g = view.game;
-  const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
 
   const [expired, setExpired] = useState(0);
   const seq = view.summary?.seq ?? 0;
@@ -30,13 +30,14 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
     const timer = setTimeout(() => setExpired(seq), SUMMARY_MS);
     return () => clearTimeout(timer);
   }, [seq]);
+  const fitted = useFigureFit(view);
   const summary = view.summary && view.summary.seq !== expired ? view.summary : null;
-  if (view.final) return <FinalStage final={view.final} />;
+  if (view.final) return <FinalStage final={view.final} players={view.players} />;
   // Ice Breaker'da TV yalnızca kimlerin oynadığını gösterir.
-  const ices = view.ices.filter((s) => !s.pending).map((s) => <div class="ice-pair" key={s.id}>🧊 {name(s.a)} & {name(s.b)}</div>);
+  const ices = view.ices.filter((s) => !s.pending).map((s) => <div class="ice-pair" key={s.id}>🧊 <Mini id={s.a} players={view.players} /> & <Mini id={s.b} players={view.players} /></div>);
   if (!g) {
     return (
-      <div class="stage-inner lobby-text">
+      <div class="stage-inner lobby-text" ref={fitted}>
         <div class="lobby-panel">
         {join ? (
           <>
@@ -53,11 +54,21 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
         ) : summary ? (
           <>
             <h1>{GAME_NAMES[summary.game]} özeti</h1>
-            {summary.rows.map((r, i) => (
-              <div class="summary-row" key={r.id}>
-                <span>{i + 1}. {r.name}</span><b>+{r.points}</b>
+            <div class="summary-scene">
+              {(summary.rows[0]?.points ?? 0) > 0 && (
+                <figure class="cast-one main">
+                  <Figure code={view.players.find((p) => p.id === summary.rows[0]!.id)?.avatar} pose="happy" size={1.4} />
+                  <figcaption>🏆 Birinci</figcaption>
+                </figure>
+              )}
+              <div class="summary-rows">
+                {summary.rows.map((r, i) => (
+                  <div class="summary-row" key={r.id}>
+                    <span>{i + 1}. {r.name}</span><b>+{r.points}</b>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </>
         ) : (
           <>
@@ -71,7 +82,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
           </>
         )}
         {view.notice && <p class="card">{view.notice}</p>}
-        <Penalties list={view.penalties} />
+        <Penalties list={view.penalties} players={view.players} />
         {(ices.length > 0 || view.duels.some((d) => d.status === 'picking')) && <p class="muted active-games">Süren oyunlar</p>}
         <div class="active-games">
           <DuelLines view={view} />
@@ -83,22 +94,21 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
   }
 
   return (
-    <div class="stage-inner">
+    <div class="stage-inner" ref={fitted}>
       <GameCard g={g} players={view.players} />
-      {g.round === 1 && !['play', 'reveal', 'result', 'check', 'guess'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
       {g.reveal && (
         <div class={`reveal ${g.id === 'know' && g.phase === 'result' ? 'board' : ''}`}>
           <h2>{g.reveal.title}</h2>
           {g.reveal.lines.map((l, i) => (
             <div key={`${g.round}-${g.phase}-${i}`} class={`card reveal-line ${l.win ? 'win' : ''}`} style={{ animationDelay: `${i * (g.phase === 'result' && g.id === 'know' ? 0.15 : 0.6)}s` }}>
-              <b>{l.label}</b>
-              <div>{l.names.join(', ') || '—'}</div>
+              <RevealNames g={g} line={l} players={view.players} />
             </div>
           ))}
         </div>
       )}
-      <Penalties list={view.penalties} />
-      {g.alive && <p class="muted">Hayatta: {g.alive.map(name).join(', ')}</p>}
+      {/* Kurallar en altta: sığmazsa takımlar değil, kurallar kaydırılır. */}
+      {g.round === 1 && !['play', 'reveal', 'result', 'check', 'guess'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
+      <Penalties list={view.penalties} players={view.players} />
       {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
       <DuelLines view={view} live />
     </div>

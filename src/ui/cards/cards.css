@@ -153,3 +153,39 @@ button.choice.dare { background: #b5360f; color: #fff; }
   .phone .tb-ban li { font-size: 1.05em; padding: .2em .3em; }
   .phone .tb-ban, .phone .tb-target { padding-block: .35em .5em; }
 }
+
+/* TV sahnesindeki oyuncu karakterleri (cast.tsx). */
+.cast { display: flex; justify-content: center; align-items: flex-end; width: 100%; gap: .4em; }
+.cast.sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.cast-lead { display: flex; justify-content: center; align-items: flex-end; gap: 1.2em; }
+.cast-crowd { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: .3em .5em; min-width: 0; }
+.cast-one { position: relative; margin: 0; display: grid; justify-items: center; min-width: 0; }
+.cast-one canvas { display: block; }
+.cast-one figcaption { display: grid; max-width: 5.2em; font-size: .85em; line-height: 1.15; text-align: center; }
+.cast-one figcaption b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.cast-one.main figcaption { max-width: 9em; font-size: 1.15em; }
+.cast-one.main figcaption b { white-space: normal; overflow-wrap: anywhere; font-weight: 700; }
+.cast-one small { color: var(--accent2); font-size: .8em; }
+.cast-one.dead canvas { filter: grayscale(1) brightness(.55); }
+.cast-one.dead figcaption { opacity: .6; text-decoration: line-through; }
+.avatar.shadow { filter: brightness(0) invert(.42); }
+.cast-bubble { position: absolute; top: 0; padding: 0 .4em; font-style: normal; background: var(--paper, #fff8e6); color: #14102b; box-shadow: var(--frame); }
+.cast:not(.still) .cast-one.happy canvas { animation: hop .5s steps(4); }
+.cast:not(.still) .talk canvas, .cast:not(.still) .act canvas { animation: cast-bob 1.3s steps(2) infinite; }
+@keyframes cast-bob { 50% { transform: translateY(-6px); } }
+.gc-scene { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2em; width: 100%; }
+.gc-scene > div:last-child { display: grid; gap: .6em; justify-items: center; min-width: 0; }
+.gc-scene p, .gc-scene blockquote { margin: 0; }
+.faces { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em .5em; margin-top: .3em; }
+.faces figure { margin: 0; display: grid; justify-items: center; }
+.faces figcaption { max-width: 5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.faces canvas, .owned canvas { display: block; margin-inline: auto; }
+.owned { display: flex; align-items: center; justify-content: center; gap: .6em; }
+.owned > div { min-width: 0; }
+.owned > canvas { flex: none; margin: 0; }
+.summary-scene { display: flex; align-items: center; justify-content: center; gap: 1.4em; }
+.summary-scene .cast-one { flex: none; }
+.summary-scene .summary-row { gap: .8em; }
+.summary-scene .summary-rows { min-width: 0; flex: 0 1 27em; }
+.podium .step canvas { display: block; margin: 0 auto; max-width: 100%; object-fit: contain; }
+.mini { display: inline-flex; align-items: center; gap: .3em; vertical-align: middle; }
