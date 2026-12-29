@@ -147,6 +147,7 @@ export const know: GameModule<Data> = {
       prompt: turn.q,
       choices: data.phase === 'ask' ? turn.options : undefined,
       progress: { done: players.filter((p) => data.answers[p.id] !== undefined).length, total: players.length },
+      answered: data.phase === 'ask' ? players.filter((p) => data.answers[p.id] !== undefined).map((p) => p.id) : undefined,
       reveal:
         data.phase !== 'reveal'
           ? undefined

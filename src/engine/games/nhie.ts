@@ -63,6 +63,7 @@ export const nhie: GameModule<Data> = {
       source: data.q.source,
       x: data.q.x || undefined,
       progress: data.phase === 'score' ? undefined : { done: players.filter((p) => data.answers[p.id]).length, total: players.length },
+      answered: data.phase === 'answer' ? players.filter((p) => data.answers[p.id]).map((p) => p.id) : undefined,
       reveal:
         data.phase === 'reveal'
           ? { title: 'İtiraflar', lines: [{ label: '🙋 Yaptım', names: names('yes'), win: true }, { label: '🙅 Yapmadım', names: names('no') }] }

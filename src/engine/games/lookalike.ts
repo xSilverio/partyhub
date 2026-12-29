@@ -60,6 +60,7 @@ export const lookalike: GameModule<Data> = {
       phase: data.phase,
       prompt: entrants(state).length < 2 ? 'Oylama için en az iki karakter gerekli.' : 'Kimin karakteri kendisine en çok benziyor?',
       progress: { done: voters(state).filter((p) => data.votes[p.id]).length, total: voters(state).length },
+      answered: data.phase === 'reveal' ? undefined : voters(state).filter((p) => data.votes[p.id]).map((p) => p.id),
       reveal:
         data.phase === 'reveal'
           ? {

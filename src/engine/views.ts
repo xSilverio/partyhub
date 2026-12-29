@@ -33,6 +33,10 @@ export interface PublicGame {
   /** Durdurulmuşken kalan saniye. */
   left?: number;
   alive?: string[];
+  /** Cevap verenler (ne seçtikleri değil). Gizli rol ya da yazar ele verilecekse boş bırakılır. */
+  answered?: string[];
+  /** Bu oyunda kazanılan puanlar. */
+  gained?: Record<string, number>;
 }
 
 export interface Action {
@@ -88,6 +92,10 @@ export interface PublicView {
   times: Record<TimerId, number>;
   penaltyMode: PenaltyMode;
   penalties: Penalty[];
+  /** GM karekodu sağ sütunda açtı. */
+  qr: boolean;
+  /** Partide en az bir grup oyunu başladı. */
+  started: boolean;
   /** Yayınlandığı anda TV saati. */
   at?: number;
 }
@@ -142,6 +150,8 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     reactions: s.reactions ?? [],
     penaltyMode: s.penaltyMode ?? 'mix',
     penalties: s.penalties ?? [],
+    qr: !!s.qr,
+    started: !!s.game || !!s.final || s.timeline.some((e) => e.type === 'game_start'),
     times: { taboo: timeOf(s, 'taboo'), charades: timeOf(s, 'charades'), day: timeOf(s, 'day') },
   };
 }

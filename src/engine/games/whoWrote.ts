@@ -128,6 +128,7 @@ export const whoWrote: GameModule<Data> = {
         prompt: data.prompt,
         x: MULTIPLIERS[data.level],
         progress: { done: players.filter((p) => data.answers[p.id]).length, total: players.length },
+        answered: players.filter((p) => data.answers[p.id]).map((p) => p.id),
       };
     }
     const owner = author(data);

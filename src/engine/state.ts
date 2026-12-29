@@ -138,6 +138,7 @@ export interface HostState {
   /** Son puan hamleleri (geri almak için). */
   awards?: Award[];
   penaltyMode?: PenaltyMode;
+  qr?: boolean;
   /** Son aralığın cezaları. */
   penalties?: Penalty[];
   /** 1v1 ceza aralığı: kazanınca +1, kaybedince -1. */

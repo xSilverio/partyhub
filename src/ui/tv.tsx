@@ -10,7 +10,6 @@ import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
 import { useAutoScroll } from './auto-scroll';
 import { useWakeLock } from './wake';
-import { Avatar } from './avatar';
 import { NowBar } from './now-bar';
 import { PixelBg } from './scenes/PixelBg';
 import { GameIntro, introEnabled, setIntroEnabled } from './scenes/intro';
@@ -18,6 +17,7 @@ import { VolumeControl } from './scenes/VolumeControl';
 import { Stage } from './stage';
 import { TextSizeControl, useTextSize } from './text-size';
 import { TvExtras } from './tv-extras';
+import { Board } from './board';
 
 type Device = 'computer' | 'tablet';
 
@@ -57,7 +57,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
 
   const joinUrl = view ? `${location.origin}${location.pathname}#/phone?room=${view.code}${slot ? `&p=${slot}` : ''}` : '';
   useEffect(() => {
-    if (joinUrl) void QRCode.toDataURL(joinUrl, { margin: 1, width: 320 }).then(setQr);
+    if (joinUrl) void QRCode.toDataURL(joinUrl, { margin: 1, width: 640 }).then(setQr);
   }, [joinUrl]);
 
   if (!view) {
@@ -70,6 +70,9 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
     );
   }
   const h = host.current!;
+  // İlk kurulumda (ve partide kimse kalmayınca) karekod ortada durur; sonra yalnızca GM açarsa sağda görünür.
+  const hero = !view.game && !view.final && (!view.started || !view.players.length);
+  const join = { qr, url: joinUrl, local: transport.kind === 'local' };
   const pickDevice = (d: Device) => (localStorage.setItem('ph.device', d), setDevice(d));
 
   return (
@@ -79,27 +82,23 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
         <ReactionRain events={view.reactions} />
         {(view.game || view.final) && <PixelBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}
         <div class="stage-scroll" ref={scroller}>
-          <Stage view={view} />
+          <Stage view={view} join={hero ? join : undefined} />
         </div>
       </section>
       <aside class="status">
+        {error && <div class="card">⚠️ {error}</div>}
+        {!hero && view.qr && (
+          <div class="card center">
+            <div class="muted">Oda kodu</div>
+            <div class="code">{view.code}</div>
+            {qr && <img class="qr" src={qr} alt="Katılım QR kodu" />}
+            <a class="muted link" href={joinUrl} target="_blank">Katılım bağlantısı</a>
+          </div>
+        )}
+        <Board view={view} />
+        {!hero && !view.qr && <div class="card center room-line">Oda kodu <b>{view.code}</b></div>}
         <VolumeControl />
         <TextSizeControl size={textSize} change={setTextSize} />
-        {error && <div class="card">⚠️ {error}</div>}
-        <div class="card center">
-          <div class="muted">Oda kodu</div>
-          <div class="code">{view.code}</div>
-          {qr && <img class="qr" src={qr} alt="Katılım QR kodu" />}
-          <a class="muted link" href={joinUrl} target="_blank">Katılım bağlantısı</a>
-          {transport.kind === 'local' && <p class="muted">Yerel mod: telefonlar yalnızca bu tarayıcıdaki sekmeler.</p>}
-        </div>
-        <div class="card players">
-          <div class="muted">Oyuncular · {view.difficulties.map((d) => DIFFICULTY_NAMES[d]).join(' + ')}</div>
-          {view.players.map((p) => (
-            <div class="player-line" key={p.id}>{p.online ? '🟢' : '⚪'} <Avatar code={p.avatar} size={0.5} /> {p.name}{p.id === view.gmId ? ' 👑' : ''}</div>
-          ))}
-          {!view.players.length && <div class="muted">Henüz kimse yok.</div>}
-        </div>
         <details class="card">
           <summary>Ayarlar</summary>
           <div class="col">

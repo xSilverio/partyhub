@@ -123,6 +123,7 @@ export const twoTruths: GameModule<Data> = {
         phase: data.phase,
         prompt: 'Telefonuna kendin hakkında iki doğru, bir yalan yaz.',
         progress: { done: ready(state, data).length, total: players.length },
+        answered: ready(state, data).map((p) => p.id),
       };
     }
     const owner = author(data);
@@ -133,6 +134,8 @@ export const twoTruths: GameModule<Data> = {
       phase: data.phase,
       title: `🤥 ${data.at + 1}/${data.order.length}: ${nameOf(state, owner)} anlatıyor`,
       prompt: 'Hangisi yalan?',
+      activeId: owner,
+      answered: shown ? undefined : others.filter((p) => data.guesses[p.id] !== undefined).map((p) => p.id),
       choices: shown ? undefined : data.shown.map((line, i) => `${i + 1}. ${line}`),
       progress: { done: others.filter((p) => data.guesses[p.id] !== undefined).length, total: others.length },
       reveal: shown

@@ -66,6 +66,7 @@ export const mostLikely: GameModule<Data> = {
       source: data.q.source,
       x: data.q.x,
       progress: { done: players.filter((p) => data.votes[p.id]).length, total: players.length },
+      answered: data.phase === 'vote' ? players.filter((p) => data.votes[p.id]).map((p) => p.id) : undefined,
       reveal:
         data.phase === 'reveal'
           ? {

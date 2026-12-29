@@ -7,7 +7,14 @@ import { FinalStage } from './final';
 import { HowTo } from './how';
 import { Penalties } from './penalties';
 
-export function Stage({ view }: { view: PublicView }) {
+export interface Join {
+  qr: string;
+  url: string;
+  local: boolean;
+}
+
+/** `join` verilirse lobide karekod ortada büyük gösterilir. */
+export function Stage({ view, join }: { view: PublicView; join?: Join }) {
   const g = view.game;
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
 
@@ -18,7 +25,17 @@ export function Stage({ view }: { view: PublicView }) {
     return (
       <div class="stage-inner lobby-text">
         <div class="lobby-panel">
-        {view.summary ? (
+        {join ? (
+          <>
+            <h1>Party Hub</h1>
+            <p class="muted">Katılmak için karekodu okut · Oda kodu</p>
+            <div class="code">{view.code}</div>
+            {join.qr && <img class="qr hero-qr" src={join.qr} alt="Katılım QR kodu" />}
+            <p><a class="muted link" href={join.url} target="_blank">Katılım bağlantısı</a></p>
+            {join.local && <p class="muted">Yerel mod: telefonlar yalnızca bu tarayıcıdaki sekmeler.</p>}
+            <p class="muted">{view.players.length ? `${view.players.length} oyuncu hazır. GM bir oyun seçsin.` : 'İlk katılan GM olur.'}</p>
+          </>
+        ) : view.summary ? (
           <>
             <h1>{GAME_NAMES[view.summary.game]} özeti</h1>
             {view.summary.rows.map((r, i) => (

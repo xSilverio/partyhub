@@ -101,6 +101,9 @@ export function SideMenu({ pub, me, send }: ControlProps) {
               <button class="primary" onClick={() => confirm('Parti bitirilip finale geçilsin mi?') && send('final_start')}>Partiyi bitir 🏆</button>
             </>
           )}
+          <button class={pub.qr ? 'on' : ''} aria-pressed={pub.qr} onClick={() => (send('toggle_qr'), setOpen(false))}>
+            📱 {pub.qr ? 'Karekodu gizle' : 'Karekodu TV\'de göster'}
+          </button>
           {me.undo && (
             <button onClick={() => confirm(`Şu puanlar geri alınsın mı?\n${me.undo}`) && send('undo_points')}>↩️ Son puanı geri al: {me.undo}</button>
           )}

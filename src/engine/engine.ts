@@ -187,6 +187,9 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
       case 'undo_points':
         if (isGm(state, id)) undoLast(ctx);
         return;
+      case 'toggle_qr':
+        if (isGm(state, id)) state.qr = !state.qr;
+        return;
       case 'set_penalty':
         if (isGm(state, id) && isPenaltyMode(value)) {
           state.penaltyMode = value;
@@ -239,6 +242,8 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     const mod = game ? modules[game.id] : undefined;
     if (game && mod) {
       pub.game = { id: game.id, round: game.round, ...mod.pub(state, game.data) };
+      // Vampir Köylü'de puan oyun ortasında rolü ele vermesin.
+      if (game.id !== 'vampire') pub.game.gained = { ...game.gained };
       if (game.autoAt) Object.assign(pub.game, { deadline: game.autoAt, auto: true });
       if (state.pausedAt) {
         pub.game.paused = true;

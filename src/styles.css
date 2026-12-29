@@ -211,9 +211,6 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .tv .timeline { max-height: none; overflow: visible; }
 /* Oyuncu listesi iki sütun; karekod kısa ekranda küçülür. */
 .tv .qr { width: min(100%, 11em, 26vh); }
-.tv .players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .4em; flex: none; }
-.tv .players > .muted { grid-column: 1 / -1; }
-.tv .players .player-line { min-width: 0; overflow-wrap: anywhere; }
 
 .music-controls > button { flex: 1; }
 
@@ -232,3 +229,29 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 @media (prefers-reduced-motion: reduce) { .countdown.urgent, .react-rain figure { animation-name: none; } .react-rain { display: none; } }
 .creator .popup-actions.sticky { position: sticky; bottom: 0; z-index: 2; background: var(--bg2); padding: .5em 0; }
 .penalty { border: 3px solid var(--accent2); }
+
+/* Lobide ortadaki büyük karekod. */
+.tv .hero-qr { width: min(90%, 46vh); margin: .4em auto; display: block; }
+.stage .lobby-panel .code { line-height: 1.1; }
+.room-line b { color: var(--accent2); letter-spacing: .15em; }
+
+/* TV sağ sütunu: oyunla birlikte ilerleyen oyuncu panosu. */
+.tv .board-card { flex: none; font-size: 1.15em; }
+.board-bar { height: .5em; background: var(--bg2); box-shadow: var(--frame); margin: .4em 0 .6em; }
+.board-bar i { display: block; height: 100%; background: var(--accent2); transition: width .4s steps(6); }
+.board-row { display: flex; align-items: center; gap: .5em; padding: .2em .3em; min-height: 2.6em; }
+.board-row.turn { outline: var(--px) solid var(--accent2); animation: urgent-soft 1.2s steps(4) infinite; }
+.board-row.done { background: color-mix(in srgb, var(--accent2) 16%, transparent); }
+.board-row.off, .board-row.dead { opacity: .45; }
+.board-face { width: 2.4em; display: grid; place-items: center; }
+.board-face canvas { display: block; }
+.board-row.done .board-face, .board-row.scored .board-face { animation: hop .5s steps(4); }
+.board-name { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.board-points { color: var(--accent2); animation: pop .6s steps(5); }
+.board-react { animation: react-bubble 3.2s steps(12) forwards; }
+.board-react .pixel-icon { width: 1.6em; height: 1.6em; }
+@keyframes hop { 40% { transform: translateY(-.5em); } }
+@keyframes pop { 0% { transform: scale(2); } 100% { transform: scale(1); } }
+@keyframes urgent-soft { 50% { outline-color: var(--accent); } }
+@keyframes react-bubble { 0% { transform: scale(.3); } 10% { transform: scale(1.4); } 20%, 80% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .board-row, .board-face, .board-points { animation: none !important; } }

@@ -127,6 +127,7 @@ export const wavelength: GameModule<Data> = {
       prompt: score,
       x: MULTIPLIERS[data.q.level],
       progress: data.phase === 'write' ? { done: players.filter((p) => data.answers[p.id]).length, total: players.length } : undefined,
+      answered: data.phase === 'write' ? players.filter((p) => data.answers[p.id]).map((p) => p.id) : undefined,
       reveal:
         data.phase === 'write'
           ? { title: 'Takımlar', lines: [0, 1].map((t) => ({ label: `${TEAM_NAMES[t]} takım`, names: data.teams[t]!.map((id) => nameOf(state, id)) })) }
