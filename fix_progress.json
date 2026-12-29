@@ -1,0 +1,56 @@
+{
+ "status": "completed",
+ "queue_total": 956,
+ "processed": 956,
+ "fixed": 514,
+ "manual_review": 442,
+ "last_id": "know/494",
+ "backup": "backup/questions.base.json",
+ "per_game": {
+  "Ben Hiç": {
+   "queue": 194,
+   "fixed": 99,
+   "manual_review": 95
+  },
+  "En Çok Kim...?": {
+   "queue": 81,
+   "fixed": 33,
+   "manual_review": 48
+  },
+  "Ice Breaker": {
+   "queue": 101,
+   "fixed": 70,
+   "manual_review": 31
+  },
+  "Doğruluk mu Cesaret mi": {
+   "queue": 191,
+   "fixed": 97,
+   "manual_review": 94
+  },
+  "Tabu": {
+   "queue": 218,
+   "fixed": 137,
+   "manual_review": 81
+  },
+  "Sessiz Sinema": {
+   "queue": 9,
+   "fixed": 4,
+   "manual_review": 5
+  },
+  "Aynı Dalga": {
+   "queue": 52,
+   "fixed": 22,
+   "manual_review": 30
+  },
+  "Kim Yazdı?": {
+   "queue": 74,
+   "fixed": 22,
+   "manual_review": 52
+  },
+  "Beni Tanıyor musun": {
+   "queue": 36,
+   "fixed": 30,
+   "manual_review": 6
+  }
+ }
+}
