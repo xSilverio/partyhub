@@ -34,4 +34,14 @@ describe('TV panosu', () => {
     expect(game.gained).toBeUndefined();
     expect(game.answered).toBeUndefined();
   });
+
+  it('Vampir Köylü bitince puanlar panoya gelir', async () => {
+    const p = party(['Ada', 'Bora', 'Cem', 'Deniz']);
+    await p.ready;
+    await p.send('Ada', 'start_game', 'vampire');
+    for (const n of ['Deniz', 'Cem', 'Bora']) if (p.views().pub.game!.phase !== 'end') await p.send(n, 'leave');
+    const game = p.views().pub.game!;
+    expect(game.phase).toBe('end');
+    expect(game.gained).toBeDefined();
+  });
 });

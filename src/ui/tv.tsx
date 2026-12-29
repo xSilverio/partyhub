@@ -72,7 +72,8 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   const hero = !view.game && !view.final && (!view.started || !view.players.length);
   const join = { qr, url: joinUrl, local: transport.kind === 'local' };
   // Parti başlayınca kurulum ayarları gizlenir; GM panelinden geri açılabilir.
-  const setup = !view.started || view.tvSettings;
+  // Bağlı oyuncu kalmadıysa da açılır ki ekran menüsüz kilitlenmesin.
+  const setup = !view.started || view.tvSettings || !view.players.some((p) => p.online);
   const device = prefs.device;
 
   return (

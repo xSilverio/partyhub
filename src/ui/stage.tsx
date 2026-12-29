@@ -6,6 +6,7 @@ import { Countdown } from './countdown';
 import { FinalStage } from './final';
 import { HowTo } from './how';
 import { Penalties } from './penalties';
+import { DuelLines } from './duel-lines';
 
 export interface Join {
   qr: string;
@@ -59,6 +60,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
         )}
         {view.notice && <p class="card">{view.notice}</p>}
         <Penalties list={view.penalties} />
+        <DuelLines view={view} />
         {ices.length > 0 && (
           <div class="ice-pairs">
             <p class="muted">Ice Breaker oynayanlar</p>
@@ -70,7 +72,6 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
     );
   }
 
-  const duel = view.duels.filter((d) => d.status !== 'done');
   return (
     <div class="stage-inner">
       <div class="muted">{GAME_NAMES[g.id]} · Tur {g.round}</div>
@@ -109,7 +110,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
       <Penalties list={view.penalties} />
       {g.alive && <p class="muted">Hayatta: {g.alive.map(name).join(', ')}</p>}
       {ices.length > 0 && <div class="ice-pairs">{ices}</div>}
-      {duel.map((d) => <p key={d.id}>⚔️ {name(d.a)} vs {name(d.b)}</p>)}
+      <DuelLines view={view} />
     </div>
   );
 }

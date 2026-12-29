@@ -257,7 +257,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (game && mod) {
       pub.game = { id: game.id, round: game.round, ...mod.pub(state, game.data) };
       // Vampir Köylü'de puan oyun ortasında rolü ele vermesin.
-      if (game.id !== 'vampire') pub.game.gained = { ...game.gained };
+      if (game.id !== 'vampire' || pub.game.phase === 'end') pub.game.gained = { ...game.gained };
       if (game.autoAt) Object.assign(pub.game, { deadline: game.autoAt, auto: true });
       if (state.pausedAt) {
         pub.game.paused = true;

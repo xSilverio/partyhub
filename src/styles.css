@@ -217,7 +217,8 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 .how { text-align: left; }
 .how summary { cursor: pointer; font-weight: 700; }
 .how ol { margin: .5em 0 0; padding-left: 1.3em; }
-.react-bar { position: sticky; bottom: 0; display: flex; gap: .3em; justify-content: center; padding: .3em 0; }
+.phone.playing .react-bar { bottom: 8rem; }
+.react-bar { position: sticky; bottom: 4rem; display: flex; gap: .3em; justify-content: center; padding: .3em 0; }
 .react-bar button { flex: 1; min-width: 0; padding: .35em 0; }
 .react-bar .pixel-icon { width: 1.8em; height: 1.8em; }
 .react-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
