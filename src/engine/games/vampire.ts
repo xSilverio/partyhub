@@ -57,7 +57,8 @@ function composition(roles: Record<string, Role>): string {
   return (Object.keys(ROLE_INFO) as Role[])
     .map((r) => [all.filter((x) => x === r).length, ROLE_INFO[r].name] as const)
     .filter(([count]) => count)
-    .map(([count, name]) => `${count} ${name}`)
+    // Sayı, simge ve ad satır sonunda birbirinden kopmasın.
+    .map(([count, name]) => `${count} ${name}`.replaceAll(' ', '\u00a0'))
     .join(' · ');
 }
 

@@ -1,7 +1,7 @@
 // Telefon orta alanı ve düello penceresi.
 import { EmojiIcon } from './scenes/PixelIcon';
 import { useState } from 'preact/hooks';
-import type { PrivateGame, PrivateView, PublicView } from '../engine/views';
+import { stepKey, type PrivateGame, type PrivateView, type PublicView } from '../engine/views';
 import { FINAL_STEPS } from '../engine/final';
 import { GAMES } from '../games';
 import { GameCard } from './cards/body';
@@ -116,7 +116,7 @@ function GmNext({ pub, me, send }: ControlProps) {
     (g.id === 'vampire' && g.phase === 'end') || (g.id === 'know' && g.phase === 'result') || (g.id === 'lookalike' && g.phase === 'reveal' && g.steps?.at === g.steps!.names.length - 1);
   const timed = g.id === 'taboo' || g.id === 'charades';
   const label = ends ? 'Oyunu bitir ▶' : g.id === 'lookalike' && g.phase !== 'reveal' ? (g.phase === 'create' ? 'Süreyi bitir ▶' : 'Oylamayı bitir ▶') : timed && g.phase === 'ready' ? 'Sırayı atla ▶' : timed && g.phase === 'play' ? 'Turu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : g.id === 'truth_or_dare' && g.phase === 'choose' ? 'Sırayı atla ▶' : 'GM: sonraki ▶';
-  return <button onClick={() => send('next')}>{label}</button>;
+  return <button key={stepKey(g)} onClick={() => send('next', stepKey(g))}>{label}</button>;
 }
 
 /** GM başlatana kadar herkes burada bekler. */
@@ -186,7 +186,7 @@ export function Central({ pub, me, send }: ControlProps) {
         {/* Bu iki oyunda bilgi satırını kartın kendisi gösterir. */}
         {me.game && <ActionPanel data={me.game} players={pub.players} send={send} quiet={g.id === 'taboo' || g.id === 'charades'} />}
         {g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id && (
-          <button class="primary" onClick={() => send('next')}>Sırayı ver ▶</button>
+          <button class="primary" onClick={() => send('next', stepKey(g))}>Sırayı ver ▶</button>
         )}
         {invite}
         <IceCard me={me} send={send} />

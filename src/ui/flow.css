@@ -8,7 +8,7 @@
 .flow-now.hot { color: #ffe27a; }
 .flow-icon { flex: none; }
 .flow-text { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.flow-note { flex: none; max-width: 45%; margin-left: auto; padding: .1em .45em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.flow-note { flex: none; max-width: 62%; margin-left: auto; padding: .1em .45em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   background: var(--card); color: var(--text); box-shadow: var(--frame); }
 .flow-old { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1em; font-size: 1.2em; }
 .flow-old li { display: flex; align-items: center; gap: .4em; min-width: 0; white-space: nowrap; opacity: .85; }

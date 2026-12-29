@@ -3,7 +3,7 @@ import type { KV } from '../net/local';
 
 export const STOCK_SIZE = 5;
 // Soru biçimi ya da puan düzeni değişince anahtar adı da değişir; eski yığın kullanılmaz.
-const KEY = 'ph.stock4';
+const KEY = 'ph.stock5';
 
 export interface Stocked {
   text: string;

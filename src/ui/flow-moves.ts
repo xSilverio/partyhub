@@ -34,7 +34,12 @@ function resultText(g: PublicGame): string {
   if (g.id === 'vampire') return g.prompt ?? '';
   if (g.id === 'taboo') return g.title ?? '';
   if (g.id === 'nhie') return winners[0]?.names.length ? `Yapanlar: ${listNames(winners[0].names)}` : 'Kimse yapmamış';
-  if (g.id === 'most_likely' || g.id === 'lookalike') return winners.map((l) => l.label).join(', ') || 'Oy çıkmadı';
+  if (g.id === 'most_likely' || g.id === 'lookalike') {
+    if (winners.length < 3) return listNames(winners.map((l) => l.label)) || 'Oy çıkmadı';
+    // Çok kişi eşitse oy bir kez yazılır: "Ada, Bora, Cem ve 5 kişi · 1 oy"
+    const [names, votes] = [winners.map((l) => l.label.split(' · ')[0]!), winners[0]!.label.split(' · ')[1]];
+    return new Set(winners.map((l) => l.label.split(' · ')[1])).size === 1 ? `${names.length} kişi berabere · ${votes}` : listNames(names);
+  }
   return g.reveal?.title ?? '';
 }
 

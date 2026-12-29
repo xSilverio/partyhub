@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stepKey } from '../src/engine/views';
 import { OPTIONS, encodeAvatar, lookOf, randomAvatar } from '../src/avatar';
 import { PERKS } from '../src/perks';
 import { party } from './engine';
@@ -123,7 +124,10 @@ describe('Tıpkısının Aynısı', () => {
     await p.send('Bora', 'act', 'Cem');
     expect(game(p).phase).toBe('reveal');
     expect([p.state.players.Bora!.score, p.state.players.Cem!.score]).toEqual([10, 0]);
-    await p.send('Ada', 'next');
+    // Son oy gelmeden basılmış "Oylamayı bitir" geç kalırsa sonucu atlatıp oyunu bitirmez.
+    await p.send('Ada', 'next', 'lookalike:1:vote');
+    expect(game(p).phase).toBe('reveal');
+    await p.send('Ada', 'next', stepKey(game(p)));
     expect(p.state.game).toBeNull();
     expect(p.state.summary!.game).toBe('lookalike');
   });

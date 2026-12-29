@@ -13,6 +13,9 @@ export interface Reveal {
   lines: { label: string; names: string[]; win?: boolean }[];
 }
 
+/** GM'in ekranında duran adım; bu arada adım değiştiyse geç kalan "sonraki" basışı bir şey atlatmaz. */
+export const stepKey = (g: Pick<PublicGame, 'id' | 'round' | 'phase'>) => `${g.id}:${g.round}:${g.phase}`;
+
 export interface PublicGame {
   id: GameId;
   mode?: GameMode;

@@ -202,3 +202,15 @@ button.choice.dare { background: #b5360f; color: #fff; }
 .mirror .won .mirror-glass { border-color: #ffd45c; outline-color: #ffd45c; }
 .mirror .lost { opacity: .55; }
 .tv .gc-steps + .mirror { margin-top: .3em; }
+/* Yanında karakter yoksa metin bütün genişliği kullanır. */
+.gc-scene > div:only-child { grid-column: 1 / -1; }
+/* Kalabalık parti: kurallar yer açar, özet iki sütuna, dağılan oylar tek satırlık kutulara iner. */
+.tv .no-rules .how { display: none; }
+.tv .summary-rows.two { display: grid; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1.6em; flex: 1; }
+.tv .summary-rows.two .summary-row { font-size: 1.2em; width: 100%; min-width: 0; }
+.tv .summary-rows.two span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv .reveal.many .card { flex: 0 1 calc(25% - .6em); padding: .3em; }
+.tv .reveal.many .owned { gap: .3em; }
+.cast-crowd .cast-bubble { font-size: .7em; padding: 0 .2em; }
+.tv .final-tables { grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: .4em; }
+.tv .final-tables .card { padding: .4em .6em; }

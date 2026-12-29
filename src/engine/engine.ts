@@ -10,7 +10,7 @@ import { REACTIONS, REACT_COOLDOWN_MS, REACT_KEEP, type Reaction } from '../reac
 import { isPenaltyMode, settleInterval } from './penalty';
 import { setTime } from './times';
 import { describeLast, undoLast } from './undo';
-import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
+import { basePublic, stepKey, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
 
 export interface GameModule<D = any> {
   start(ctx: Ctx): Promise<D>;
@@ -224,7 +224,10 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         if (state.game && id !== HOST_ID) await modules[state.game.id]?.act(ctx, state.game.data, id, value);
         return;
       case 'next':
-        if (state.game) await advance(ctx, id);
+        if (!state.game) return;
+        // Değer göndermeyen eski telefon sürümü eskisi gibi çalışır.
+        if (value && value !== stepKey({ ...state.game, phase: modules[state.game.id]!.pub(ctx.state, state.game.data).phase })) return;
+        await advance(ctx, id);
         return;
       case 'toggle_pause':
         if (isGm(state, id) && state.game) state.pausedAt = state.pausedAt ? null : ctx.now;

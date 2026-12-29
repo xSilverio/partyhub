@@ -1,6 +1,6 @@
 import { GAMES } from '../games';
 import type { PublicFinal, PublicView } from '../engine/views';
-import { Figure } from './cards/cast';
+import { Figure, useFigureFit } from './cards/cast';
 import { GAME_NAMES } from '../types';
 
 function Table({ rows }: { rows: { name: string; points: number }[] }) {
@@ -14,6 +14,7 @@ function Table({ rows }: { rows: { name: string; points: number }[] }) {
 }
 
 export function FinalStage({ final, players }: { final: PublicFinal; players: PublicView['players'] }) {
+  const fitted = useFigureFit(final);
   const figure = (name: string, size: number) => {
     const p = players.find((x) => x.name === name);
     return p && <Figure key={p.id} code={p.avatar} pose="happy" size={size} />;
@@ -21,9 +22,9 @@ export function FinalStage({ final, players }: { final: PublicFinal; players: Pu
   const time = (at: number) => new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   if (final.step === 0) {
     return (
-      <div class="stage-inner">
+      <div class="stage-inner" ref={fitted}>
         <h1>Özet</h1>
-        <div class="grid">
+        <div class="grid final-tables">
           {final.breakdowns.map((b) => (
             <div class="card" key={b.game}><b>{GAME_NAMES[b.game]}</b><Table rows={b.rows} /></div>
           ))}
@@ -34,7 +35,7 @@ export function FinalStage({ final, players }: { final: PublicFinal; players: Pu
   }
   if (final.step === 1) {
     return (
-      <div class="stage-inner">
+      <div class="stage-inner" ref={fitted}>
         <h1>{GAMES.duel.icon} {GAMES.duel.short}</h1>
         {final.duels.length ? <Table rows={final.duels} /> : <p class="muted">{GAMES.duel.short} puanı yok.</p>}
       </div>
@@ -42,7 +43,7 @@ export function FinalStage({ final, players }: { final: PublicFinal; players: Pu
   }
   if (final.step === 3) {
     return (
-      <div class="stage-inner">
+      <div class="stage-inner" ref={fitted}>
         <h1>🎖️ Gece Ödülleri</h1>
         <div class="reveal">
           {final.awards.map((a, i) => (
@@ -61,7 +62,7 @@ export function FinalStage({ final, players }: { final: PublicFinal; players: Pu
   }
   if (final.step === 2) {
     return (
-      <div class="stage-inner">
+      <div class="stage-inner" key="story">
         <h1>Gecenin Hikâyesi</h1>
         <p class="muted">{final.ai ? '✨ Öne çıkanları Gemini işaretledi' : '⭐ Öne çıkanlar'}</p>
         <ol class="timeline">
@@ -76,7 +77,7 @@ export function FinalStage({ final, players }: { final: PublicFinal; players: Pu
   }
   const [first, second, third] = final.podium;
   return (
-    <div class="stage-inner">
+    <div class="stage-inner" ref={fitted}>
       <h1>🏆 Podyum</h1>
       <div class="podium">
         {([[second, 2], [first, 1], [third, 3]] as const).map(

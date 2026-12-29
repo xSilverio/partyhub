@@ -150,6 +150,10 @@ button.party { display: flex; flex-direction: column; gap: .2em; }
 .tv > .lobby-art { position: fixed; z-index: -1; border-radius: 0; }
 .tv .stage { background: color-mix(in srgb, var(--bg2) 72%, transparent); }
 .tv .stage.idle { background: transparent; }
+.tv .status { gap: .4rem; }
+.tv .status > .tight { padding: .2em .6em; }
+.tv .status > .tight button { padding-block: .3em; min-height: 0; }
+.tv .status > details:not([open]) { padding-block: .4em; }
 .tv .status > .card, .tv .status > details { background: color-mix(in srgb, var(--card) 82%, transparent); }
 .join a { text-decoration: none; }
 

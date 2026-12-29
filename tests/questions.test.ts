@@ -54,6 +54,13 @@ describe('çarpan ve seviye', () => {
     const out = parseQuestions([{ text: 'çok kolay', x: 0.1 }, { text: 'çok zor', x: 9 }, { text: 'çarpansız' }, 'düz metin', { x: 2 }], 1.6);
     expect(out.map((q) => q.x)).toEqual([0.8, 2, 1.6, 1.6]);
   });
+  it('AI metnindeki tür etiketi atılır, içinde kod kalan metin kullanılmaz', () => {
+    const texts = ['truth:: En son ne zaman ağladın?', '@ dare:: Seçilen kişiye sarıl.', 'dare: @Seçilen kişiye el salla.', '[truth] - Neden geldin?', 'Cesaret: Şarkı söyle.', 'soft/truth: Kaç yaşındasın?', 'Soru sormayı sever misin?', 'Bir soru: neden?', 'Şunu yap: truth::x'];
+    expect(parseQuestions(texts, 1).map((q) => [q.text, !!q.partner])).toEqual([
+      ['En son ne zaman ağladın?', false], ['Seçilen kişiye sarıl.', true], ['Seçilen kişiye el salla.', true], ['Neden geldin?', false],
+      ['Şarkı söyle.', false], ['Kaç yaşındasın?', false], ['Soru sormayı sever misin?', false], ['Bir soru: neden?', false],
+    ]);
+  });
   it('cinsellik yalnızca ekstrem isteminde', () => {
     expect(promptFor('nhie', 'extreme', 'truth', 5)).toContain('cinsellik konulu');
     expect(promptFor('truth_or_dare', 'extreme', 'dare', 5)).toContain('istemezsen pas');

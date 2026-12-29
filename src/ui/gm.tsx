@@ -7,6 +7,7 @@ import { PENALTY_MODES } from '../engine/penalty';
 import { TIMERS, type TimerId } from '../engine/times';
 import { THEME_NAMES } from '../theme';
 import { THEMES, type GameId } from '../types';
+import { stepKey } from '../engine/views';
 import type { ControlProps } from './controls';
 import { Chips, People, Tabs } from './pick';
 import { EmojiIcon } from './scenes/PixelIcon';
@@ -154,7 +155,7 @@ export function SideMenu({ pub, me, send }: ControlProps) {
                   </button>
                   <div class="grid">
                     <button onClick={() => confirm('Oyun bitirilsin mi?') && send('end_game')}>Oyunu bitir</button>
-                    <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
+                    <button class="primary" onClick={() => send('next', stepKey(pub.game!))}>Sonraki ▶</button>
                   </div>
                 </>
               ) : pub.final ? (

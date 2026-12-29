@@ -11,7 +11,7 @@ export const saveTextSize = (n: number) => localStorage.setItem(KEY, String(n));
 
 export function TextSizeControl({ size, change }: { size: number; change: (n: number) => void }) {
   return (
-    <div class="card row nowrap volume">
+    <div class="card row nowrap volume tight">
       <button aria-label="Yazıları küçült" disabled={size <= TEXT_MIN} onClick={() => change(size - 10)}>A−</button>
       <span class="grow center">Yazı boyutu %{size}</span>
       <button aria-label="Yazıları büyüt" disabled={size >= TEXT_MAX} onClick={() => change(size + 10)}>A+</button>

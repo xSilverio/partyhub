@@ -61,7 +61,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
                   <figcaption>🏆 Birinci</figcaption>
                 </figure>
               )}
-              <div class="summary-rows">
+              <div class={`summary-rows ${summary.rows.length > 8 ? 'two' : ''}`} style={{ '--rows': Math.ceil(summary.rows.length / 2) }}>
                 {summary.rows.map((r, i) => (
                   <div class="summary-row" key={r.id}>
                     <span>{i + 1}. {r.name}</span><b>+{r.points}</b>
@@ -97,7 +97,7 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
     <div class="stage-inner" ref={fitted}>
       <GameCard g={g} players={view.players} />
       {g.reveal && (
-        <div class={`reveal ${g.id === 'know' && g.phase === 'result' ? 'board' : ''}`}>
+        <div class={`reveal ${g.id === 'know' && g.phase === 'result' ? 'board' : ''} ${g.reveal.lines.length > 8 ? 'many' : ''}`}>
           <h2>{g.reveal.title}</h2>
           {g.reveal.lines.map((l, i) => (
             <div key={`${g.round}-${g.phase}-${i}`} class={`card reveal-line ${l.win ? 'win' : ''}`} style={{ animationDelay: `${i * (g.phase === 'result' && g.id === 'know' ? 0.15 : 0.6)}s` }}>

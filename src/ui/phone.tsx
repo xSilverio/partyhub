@@ -2,7 +2,7 @@
 import { GAMES, infoOf } from '../games';
 import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../net/transport';
-import type { PrivateView, PublicView } from '../engine/views';
+import { stepKey, type PrivateView, type PublicView } from '../engine/views';
 import { applyTheme, currentTheme } from '../theme';
 import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
 import { Bust, Creator } from './avatar';
@@ -152,7 +152,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
         {racing ? (
           <>
             <Creator key="race" me={me} send={send} race={racing} />
-            {me.isGm && <button onClick={() => send('next')}>Süreyi bitir ▶</button>}
+            {me.isGm && <button onClick={() => send('next', stepKey(pub.game!))}>Süreyi bitir ▶</button>}
           </>
         ) : creating ? (
           <Creator me={me} send={send} done={() => setEditing(false)} />

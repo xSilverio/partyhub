@@ -39,9 +39,14 @@ export function Figure({ code, pose = 'idle', size }: { code?: string; pose?: Po
   return <canvas ref={ref} class={`avatar ${who ? '' : 'shadow'}`} width={64} height={88} style={{ width: `calc(${64 * size}px * var(--fig, 1))`, height: `calc(${88 * size}px * var(--fig, 1))` }} />;
 }
 
-const SCALES = [1.4, 1.2, 1, 0.85, 0.7];
+/** Sırayla denenir: [karakter boyu, kurallar açık mı, sahnenin tümü]. Kalabalıkta önce kurallar kapanır (telefonda da yazıyor), en son yazılar küçülür. */
+const STEPS: [number, boolean, number][] = [
+  [1.4, true, 1], [1.2, true, 1], [1, true, 1],
+  [1.2, false, 1], [1, false, 1], [0.85, false, 1],
+  [0.85, false, 0.9], [0.85, false, 0.8], [0.7, false, 0.8], [0.7, false, 0.7],
+];
 
-/** Karakterler, sahnedeki yazılar kaydırmadan sığacak en büyük boyda çizilir; hiçbiri sığmazsa en küçüğü kalır. */
+/** Sahne, kaydırmadan sığacak en büyük boyda çizilir; hiçbiri sığmazsa en küçüğü kalır ve kendiliğinden kayar. */
 export function useFigureFit(change: unknown) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -49,10 +54,14 @@ export function useFigureFit(change: unknown) {
     if (!el || !box) return;
     const measure = () => {
       const pad = getComputedStyle(box);
+      // TV'nin kendi büyütmesi (tv-scale.ts) ölçüye karışmasın.
+      const scale = box.getBoundingClientRect().height / box.offsetHeight || 1;
       const room = box.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
-      for (const s of SCALES) {
-        el.style.setProperty('--fig', String(s));
-        if (el.offsetHeight <= room) return;
+      for (const [fig, rules, zoom] of STEPS) {
+        el.style.setProperty('--fig', String(fig));
+        el.style.zoom = String(zoom);
+        el.classList.toggle('no-rules', !rules);
+        if (el.getBoundingClientRect().height <= room * scale + 1) return;
       }
     };
     measure();
@@ -106,6 +115,8 @@ export function RevealNames({ g, line, players }: { g: PublicGame; line: { label
   const owner = castOf(g, players).lead.some((a) => a.id === found?.id) ? undefined : found;
   // Çok satırlı oy listesinde yalnızca satır sahipleri çizilir, oy verenler yazıyla kalır.
   const faces = found && rows > 2 ? [] : facesOf(g, line.names, players);
+  // Oylar çok dağıldıysa kimin kime oy verdiği telefonda okunur; TV'de satır tek satıra iner.
+  if (found && rows > 8) return <div class="owned">{owner && <Figure code={owner.avatar} pose={line.win ? 'happy' : 'idle'} size={0.6} />}<b>{line.label}</b></div>;
   return (
     <div class={owner ? 'owned' : ''}>
       {owner && <Figure code={owner.avatar} pose={line.win ? 'happy' : 'idle'} size={rows > 8 ? 0.6 : 0.8} />}
