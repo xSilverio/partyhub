@@ -110,7 +110,7 @@ export const taboo: GameModule<Data> = {
         data.phase === 'ready'
           ? { title: 'Takımlar', lines: roster }
           : data.phase === 'result'
-            ? { title: 'Tur sonucu', lines: [{ label: '✅ Bilinen', names: data.hits, win: true }, { label: `⏭️ Kaçan: ${data.missed}`, names: [] }] }
+            ? { title: 'Tur sonucu', lines: [{ label: '✅ Bilinen', names: data.hits, win: true }, { label: '⏭️ Kaçan', names: [String(data.missed)] }] }
             : undefined,
     };
   },

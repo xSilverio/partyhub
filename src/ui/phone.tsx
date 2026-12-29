@@ -28,14 +28,14 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   useWakeLock();
   // Sıra gelince telefon titrer. Bilgi görenler de titrer: sessiz kalan telefon rol ya da cevap ele vermesin.
   const turn =
-    me?.game?.action || me?.game?.info || me?.duel?.action || me?.iceInvite?.action
-      ? [pub?.game?.id, pub?.game?.round, pub?.game?.phase, pub?.game?.title, me?.duel?.action?.title, me?.iceInvite?.action?.title].join('|')
+    me?.game?.action || me?.game?.info || me?.duel?.action || me?.iceInvite?.action || me?.ice
+      ? [pub?.game?.id, pub?.game?.round, pub?.game?.phase, pub?.game?.title, me?.duel?.action?.title, me?.iceInvite?.action?.title, me?.ice?.partner, me?.ice?.round].join('|')
       : '';
   useEffect(() => {
     if (!turn) return;
     navigator.vibrate?.(180);
     // Kısa telefonda cevap düğmeleri ekranın altında kalmasın.
-    const timer = setTimeout(() => document.querySelector('.dock .choice, .dock form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 250);
+    const timer = setTimeout(() => document.querySelector('.dock .choice, .dock form, .dock .prompt')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 250);
     return () => clearTimeout(timer);
   }, [turn]);
   // Karakter ekranı: ilk girişte kendiliğinden, sonra lobideki düğmeyle açılır.
@@ -138,7 +138,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
           <Creator me={me} send={send} done={() => setEditing(false)} />
         ) : (
           <>
-            {!pub.game && !pub.final && (
+            {!pub.game && !pub.final && !me.ice && (
               <div class="row nowrap card">
                 <Avatar code={me.avatar} />
                 <span class="grow">{me.perk ? `${PERKS[me.perk].icon} ${PERKS[me.perk].name}` : 'Avantaj seçilmedi'}</span>

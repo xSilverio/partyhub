@@ -263,7 +263,7 @@ body, button, h1, h2, h3, b, strong, .big, .code, .countdown, button.primary, bu
 
 /* Canlı testte bulunanlar: uzun isim menüyü taşırmasın, TV'de kaydırma çubuğu görünmesin,
    kısa telefonda karakter seçenekleri görünür kalsın. */
-.grow { min-width: 0; overflow-wrap: anywhere; }
+.gm-panel .grow { min-width: 0; overflow-wrap: anywhere; }
 .tv .stage-scroll, .tv .status { scrollbar-width: none; }
 @media (max-height: 700px) {
   .creator-preview { zoom: .55; }
