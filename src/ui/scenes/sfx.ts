@@ -7,10 +7,16 @@ import mostLikely from './audio/most_likely.wav';
 import nhie from './audio/nhie.wav';
 import truthOrDare from './audio/truth_or_dare.wav';
 import vampire from './audio/vampire.wav';
+import lookalike from './audio/lookalike.wav';
+import whowrote from './audio/whowrote.wav';
+import taboo from './audio/taboo.wav';
+import wavelength from './audio/wavelength.wav';
+import charades from './audio/charades.wav';
+import twotruths from './audio/twotruths.wav';
 
-/** Ortak kart sahnesini kullanan oyunların sesi yoktur. */
-export const SOUNDS: Partial<Record<ScoreKey, string>> = {
+export const SOUNDS: Record<ScoreKey, string> = {
   ice_breaker: iceBreaker, truth_or_dare: truthOrDare, nhie, most_likely: mostLikely, vampire, know, duel,
+  lookalike, whowrote, taboo, wavelength, charades, twotruths,
 };
 
 const KEY = 'ph.sfx.volume';
@@ -40,7 +46,7 @@ if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => 
 function load(ctx: AudioContext, game: ScoreKey) {
   let buffer = loaded.get(game);
   if (!buffer) {
-    buffer = fetch(SOUNDS[game]!)
+    buffer = fetch(SOUNDS[game])
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((bytes) => ctx.decodeAudioData(bytes))
       // Yüklenemezse sahne sessiz oynar; sonraki sefer yeniden denenir.
@@ -91,7 +97,7 @@ export function previewVolume() {
 
 /** Sahnenin sesini çalar; geç yüklenirse görüntüye yetişecek yerden başlar. Dönen işlev susturur. */
 export function playSound(game: ScoreKey): () => void {
-  const ctx = volume() && SOUNDS[game] ? context() : undefined;
+  const ctx = volume() ? context() : undefined;
   if (!ctx) return () => {};
   void ctx.resume().catch(() => {});
   // Ses hâlâ kilitliyse çalma: kilit açılınca sonradan patlamasın.
