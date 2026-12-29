@@ -121,7 +121,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     // Eski sürümde kaydedilmiş, artık modülü olmayan oyun (ör. grup Ice Breaker) kapatılır.
     if (state.game && !modules[state.game.id]) state.game = null;
 
-    // Bekleme odasında oyun, 1v1 ve Ice Breaker açılamaz.
+    // Bekleme odasında oyun, düello ve Ice Breaker açılamaz.
     if (['start_game', 'duel_challenge', 'ice_start', 'ice_match', 'ice_match_all', 'final_start'].includes(cmd.type) && !isStarted(state)) return;
 
     switch (cmd.type) {

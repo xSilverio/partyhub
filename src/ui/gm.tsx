@@ -1,5 +1,6 @@
 // Sürüklenebilir sağ/sol kenar menüsü: herkese "Ana menü", GM'e ayrıca "GM" bölümü.
 // Yalnızca herkese açık durumu kullanır; gizli rol/seçim gösteremez.
+import { GAMES } from '../games';
 import { useRef, useState } from 'preact/hooks';
 import { MATCH_MODES } from '../engine/iceMatch';
 import { PENALTY_MODES } from '../engine/penalty';
@@ -94,16 +95,16 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           </div>
           {!pub.final && pub.started && (
             <>
-              <div class="muted">İkili oyun isteği: 🧊 Ice Breaker · ⚔️ Düello</div>
+              <div class="muted">İkili oyun isteği: {GAMES.ice_breaker.icon} {GAMES.ice_breaker.short} · {GAMES.duel.icon} {GAMES.duel.short}</div>
               {others.map((p) => (
                 <div class="row between nowrap" key={p.id}>
                   <span class="grow">{p.name}</span>
-                  <button aria-label={`${p.name} kişisine Ice Breaker isteği`} disabled={inIce.has(me.id) || inIce.has(p.id)} onClick={() => invite('ice_start', p.id)}>🧊</button>
+                  <button aria-label={`${p.name} kişisine ${GAMES.ice_breaker.short} isteği`} disabled={inIce.has(me.id) || inIce.has(p.id)} onClick={() => invite('ice_start', p.id)}>🧊</button>
                   <button aria-label={`${p.name} kişisine düello isteği`} disabled={inDuel.has(me.id) || inDuel.has(p.id)} onClick={() => invite('duel_challenge', p.id)}>⚔️</button>
                 </div>
               ))}
               {!others.length && <div class="muted">Başka oyuncu yok.</div>}
-              {inIce.has(me.id) && <button onClick={() => send('ice_end')}>Ice Breaker'ı bitir</button>}
+              {inIce.has(me.id) && <button onClick={() => send('ice_end')}>{GAMES.ice_breaker.short} sohbetini bitir</button>}
               {!inIce.has(me.id) && !!others.length && (
                 <>
                   <div class="muted">🧊 Beni eşleştir</div>
@@ -124,7 +125,7 @@ export function SideMenu({ pub, me, send }: ControlProps) {
               <div class="muted">🧊 Herkesi eşleştir (süren ikililer yenilenir)</div>
               <div class="col">
                 {Object.entries(MATCH_MODES).map(([mode, label]) => (
-                  <button key={mode} onClick={() => (!pub.ices.length || confirm('Süren Ice Breaker ikilileri bitip yeniden eşleştirilsin mi?')) && invite('ice_match_all', mode)}>{label}</button>
+                  <button key={mode} onClick={() => (!pub.ices.length || confirm(`Süren ${GAMES.ice_breaker.short} ikilileri bitip yeniden eşleştirilsin mi?`)) && invite('ice_match_all', mode)}>{label}</button>
                 ))}
                 {!!pub.ices.length && <button onClick={() => send('ice_end_all')}>Tüm ikilileri bitir</button>}
               </div>

@@ -1,4 +1,5 @@
-// Telefon kabuğu: üst 1v1 menü, ara zorluk bandı, orta alan, popup, alt Jukebox çekmecesi.
+// Telefon kabuğu: üst düello menüsü, ara zorluk bandı, orta alan, popup, alt Jukebox çekmecesi.
+import { GAMES } from '../games';
 import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
@@ -70,7 +71,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
     }
   }, [seq, me?.id]);
 
-  // Gelen/süren düelloda 1v1 penceresi öne gelir.
+  // Gelen/süren isteklerde düello penceresi öne gelir.
   const duelAction = me?.duel?.action?.title;
   useEffect(() => {
     if (duelAction) setPopup('duel');
@@ -128,7 +129,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
       <header class="topbar">
         <button onClick={() => setPopup('leave')}>Ayrıl</button>
         <b>{me.name}</b>
-        {pub.started ? <button onClick={() => setPopup('duel')}>⚔️ Düello</button> : <span />}
+        {pub.started ? <button onClick={() => setPopup('duel')}>{GAMES.duel.icon} {GAMES.duel.short}</button> : <span />}
       </header>
       <nav class="band" hidden={!pub.started}>
         {DIFFICULTIES.map((d) => (

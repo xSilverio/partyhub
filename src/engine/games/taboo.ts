@@ -1,4 +1,5 @@
 // Tabu: anlatan ve rakip takım kartı görür; takım arkadaşları yüksek sesle tahmin eder.
+import { GAMES } from '../../games';
 import { MULTIPLIERS } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
@@ -40,7 +41,7 @@ function draw(ctx: Ctx, data: Data) {
 function finish(ctx: Ctx, data: Data) {
   data.phase = 'result';
   data.deadline = 0;
-  log(ctx, 'taboo', `Tabu: ${TEAM_NAMES[data.turn]} takım ${data.hits.length} kelime bildi (anlatan ${nameOf(ctx.state, data.describer)}).`, data.hits.length >= 5);
+  log(ctx, 'taboo', `${GAMES.taboo.short}: ${TEAM_NAMES[data.turn]} takım ${data.hits.length} kelime bildi (anlatan ${nameOf(ctx.state, data.describer)}).`, data.hits.length >= 5);
 }
 
 const names = (state: HostState, ids: string[]) => ids.map((id) => nameOf(state, id));

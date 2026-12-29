@@ -64,3 +64,24 @@ describe('kelime kartı', () => {
     for (const n of NAMES.filter((x) => x !== actor)) expect(JSON.stringify(privates[n])).not.toContain(film);
   });
 });
+
+describe('eski oyun adları', () => {
+  it('ekrana giden hiçbir dosyada kalmadı', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const files = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /\.(ts|tsx|css)$/.test(f));
+    const old = /1v1|kim kendine benziyor|never have i ever|truth or dare/i;
+    expect(files.filter((f) => old.test(readFileSync(`src/${f}`, 'utf8')))).toEqual([]);
+  });
+
+  it('oyun adları yalnızca games.ts içinde yazılır', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const files = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/games\.ts$/.test(f));
+    // Harfle devam eden sözcükler ("Düellocu") oyun adı sayılmaz.
+    const name = new RegExp(`(${Object.values(GAMES).map((g) => g.short).join('|')})(?!\\p{L})`, 'u');
+    const hits = files.flatMap((f) =>
+      readFileSync(`src/${f}`, 'utf8').split('\n')
+        .filter((l) => !/^\s*(\/\/|\/?\*)|\{\/\*/.test(l) && name.test(l.replace(/\/\/.*|\/\*.*\*\//, '')))
+        .map((l) => `${f}: ${l.trim().slice(0, 90)}`));
+    expect(hits).toEqual([]);
+  });
+});

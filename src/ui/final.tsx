@@ -1,3 +1,4 @@
+import { GAMES } from '../games';
 import type { PublicFinal } from '../engine/views';
 import { GAME_NAMES } from '../types';
 
@@ -29,8 +30,8 @@ export function FinalStage({ final }: { final: PublicFinal }) {
   if (final.step === 1) {
     return (
       <div class="stage-inner">
-        <h1>⚔️ Düello</h1>
-        {final.duels.length ? <Table rows={final.duels} /> : <p class="muted">Düello puanı yok.</p>}
+        <h1>{GAMES.duel.icon} {GAMES.duel.short}</h1>
+        {final.duels.length ? <Table rows={final.duels} /> : <p class="muted">{GAMES.duel.short} puanı yok.</p>}
       </div>
     );
   }

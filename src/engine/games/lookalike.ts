@@ -1,4 +1,4 @@
-// Kim kendine benziyor?: herkes, karakteri gerçeğine en çok benzeyen kişiye oy verir (kendine veremez).
+// Tıpkısının Aynısı: herkes, karakteri gerçeğine en çok benzeyen kişiye oy verir (kendine veremez).
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';

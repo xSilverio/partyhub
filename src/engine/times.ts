@@ -1,9 +1,10 @@
 // GM'in değiştirebildiği süreler (saniye). Yeni süre sıradaki turda/aşamada geçerli olur.
+import { GAMES } from '../games';
 import type { HostState } from './state';
 
 export const TIMERS = {
-  taboo: { label: 'Tabu', base: 60, choices: [30, 60, 90, 120] },
-  charades: { label: 'Sessiz Sinema', base: 90, choices: [60, 90, 120, 180] },
+  taboo: { label: GAMES.taboo.short, base: 60, choices: [30, 60, 90, 120] },
+  charades: { label: GAMES.charades.short, base: 90, choices: [60, 90, 120, 180] },
   day: { label: 'Vampir tartışması', base: 90, choices: [60, 90, 180, 300] },
 } as const;
 

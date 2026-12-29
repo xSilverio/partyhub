@@ -1,4 +1,4 @@
-// Final: oyun kırılımları -> 1v1 -> Gemini işaretli tam Timeline -> Podyum.
+// Final: oyun kırılımları -> düello -> Gemini işaretli tam Timeline -> Podyum.
 import { awards } from './awards';
 import { activePlayers, isGm } from './helpers';
 import type { Extension } from './engine';

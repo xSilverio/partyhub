@@ -165,7 +165,7 @@ export interface HostState {
   tv?: TvPrefs;
   /** Son aralığın cezaları. */
   penalties?: Penalty[];
-  /** 1v1 ceza aralığı: kazanınca +1, kaybedince -1. */
+  /** Düello ceza aralığı: kazanınca +1, kaybedince -1. */
   duelRun?: { played: number; net: Record<string, number> };
   /** GM'in değiştirdiği süreler, saniye. */
   times?: Partial<Record<TimerId, number>>;

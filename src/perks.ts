@@ -1,4 +1,5 @@
 // Lobide seçilen küçük avantajlar. Hiçbiri puan düşürmez; her biri yalnızca kendi sahibine ek puan verir.
+import { GAMES } from './games';
 import type { Ctx, HostState } from './engine/state';
 import type { Player, ScoreKey } from './types';
 
@@ -15,12 +16,12 @@ const only = (game: ScoreKey, part: number): Perk['bonus'] => (_ctx, _p, key, ba
 
 export const PERKS = {
   lucky: { icon: '🍀', name: 'Şanslı', desc: 'Puan aldığında %20 ihtimalle +4.', bonus: (ctx) => (ctx.rng() < 0.2 ? 4 : 0) },
-  brave: { icon: '🔥', name: 'Cesur Yürek', desc: 'Doğruluk mu Cesaret mi puanların %20 fazla.', bonus: only('truth_or_dare', 0.2) },
-  open: { icon: '🙋', name: 'Açık Sözlü', desc: 'Ben Hiç puanların %20 fazla.', bonus: only('nhie', 0.2) },
-  crowd: { icon: '🗳️', name: 'Halkın Nabzı', desc: 'En Çok Kim puanların %20 fazla.', bonus: only('most_likely', 0.2) },
-  night: { icon: '🌙', name: 'Gece Kuşu', desc: 'Vampir Köylü puanın %20 fazla.', bonus: only('vampire', 0.2) },
-  reader: { icon: '🎯', name: 'İnsan Sarrafı', desc: 'Beni Tanıyor musun puanların %20 fazla.', bonus: only('know', 0.2) },
-  duelist: { icon: '⚔️', name: 'Düellocu', desc: 'Düello galibiyetlerin %30 fazla puan.', bonus: only('duel', 0.3) },
+  brave: { icon: '🔥', name: 'Cesur Yürek', desc: `${GAMES.truth_or_dare.short} puanların %20 fazla.`, bonus: only('truth_or_dare', 0.2) },
+  open: { icon: '🙋', name: 'Açık Sözlü', desc: `${GAMES.nhie.short} puanların %20 fazla.`, bonus: only('nhie', 0.2) },
+  crowd: { icon: '🗳️', name: 'Halkın Nabzı', desc: `${GAMES.most_likely.short} puanların %20 fazla.`, bonus: only('most_likely', 0.2) },
+  night: { icon: '🌙', name: 'Gece Kuşu', desc: `${GAMES.vampire.short} puanın %20 fazla.`, bonus: only('vampire', 0.2) },
+  reader: { icon: '🎯', name: 'İnsan Sarrafı', desc: `${GAMES.know.short} puanların %20 fazla.`, bonus: only('know', 0.2) },
+  duelist: { icon: '⚔️', name: 'Düellocu', desc: `${GAMES.duel.short} galibiyetlerin %30 fazla puan.`, bonus: only('duel', 0.3) },
   buddy: { icon: '🤝', name: 'Yoldaş', desc: 'Başkasının görevine katılınca %50 fazla puan.', bonus: (_c, _p, _k, base, asPartner) => (asPartner ? share(base, 0.5) : 0) },
   underdog: {
     icon: '🌱',

@@ -1,4 +1,4 @@
-// Telefon orta alanı ve 1v1 penceresi.
+// Telefon orta alanı ve düello penceresi.
 import { EmojiIcon } from './scenes/PixelIcon';
 import { useState } from 'preact/hooks';
 import type { PrivateGame, PrivateView, PublicView } from '../engine/views';

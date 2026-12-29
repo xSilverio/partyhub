@@ -1,4 +1,5 @@
 // Sessiz Sinema: anlatan filmi sözsüz canlandırır; ilk bilen kazanır. Zorluk seviyesi yoktur.
+import { GAMES } from '../../games';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import { timeOf } from '../times';
@@ -32,7 +33,7 @@ function finish(ctx: Ctx, data: Data, winner: string | null) {
     give(ctx, data.actor, 'charades', ACTOR_SHARE);
     bump(ctx, winner, 'guessed');
   }
-  log(ctx, 'charades', `Sessiz Sinema “${data.card?.text}”: ${winner ? `ilk bilen ${nameOf(ctx.state, winner)}` : 'kimse bilemedi'}.`, !winner);
+  log(ctx, 'charades', `${GAMES.charades.short} “${data.card?.text}”: ${winner ? `ilk bilen ${nameOf(ctx.state, winner)}` : 'kimse bilemedi'}.`, !winner);
 }
 
 export const charades: GameModule<Data> = {

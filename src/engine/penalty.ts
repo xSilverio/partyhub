@@ -15,7 +15,7 @@ export interface Penalty {
   best: boolean;
 }
 
-/** 1v1'de aralık: bu kadar maç. */
+/** Düelloda aralık: bu kadar maç. */
 export const DUEL_INTERVAL = 3;
 
 const SHOT = ['🥃 Bir shot! (içmiyorsan bir bardak su)'];

@@ -1,4 +1,5 @@
-// 1v1: taş-kağıt-makas. Grup oyunlarından bağımsız yürür.
+// Düello: taş-kağıt-makas. Grup oyunlarından bağımsız yürür.
+import { GAMES } from '../games';
 import { randomToken } from '../net/ids';
 import type { Extension } from './engine';
 import { bump, give, log, nameOf } from './helpers';
@@ -33,7 +34,7 @@ function resolve(ctx: Ctx, d: Duel) {
     delete ctx.state.duelRun;
   }
   const names = `${nameOf(ctx.state, d.a)} vs ${nameOf(ctx.state, d.b)}`;
-  log(ctx, 'duel', `Düello ${names}: ${d.winnerId ? `${nameOf(ctx.state, d.winnerId)} kazandı` : 'berabere'}.`, !!d.winnerId);
+  log(ctx, 'duel', `${GAMES.duel.short} ${names}: ${d.winnerId ? `${nameOf(ctx.state, d.winnerId)} kazandı` : 'berabere'}.`, !!d.winnerId);
 }
 
 export const duelExtension: Extension = {

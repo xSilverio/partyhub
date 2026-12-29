@@ -1,6 +1,7 @@
 // Ice Breaker: iki kişilik, puansız sohbet oturumları. Aynı anda birden çok ikili olabilir.
 // Oturum istekle başlar; karşı taraf kabul edene kadar soru çekilmez.
 // Soru yalnızca o ikilinin telefonlarında görünür; herkese açık görünümde sadece isimler vardır.
+import { GAMES } from '../games';
 import { randomToken } from '../net/ids';
 import type { Extension } from './engine';
 import { activePlayers, bondKey, bondOf, isGm, log, nameOf } from './helpers';
@@ -22,7 +23,7 @@ async function begin(ctx: Ctx, s: IceSession) {
   s.q = (await ctx.draw('ice_breaker')).text;
   delete s.pending;
   bondOf(ctx.state, s.a, s.b).met++;
-  log(ctx, 'ice_breaker', `${nameOf(ctx.state, s.a)} ve ${nameOf(ctx.state, s.b)} Ice Breaker başlattı.`);
+  log(ctx, 'ice_breaker', `${nameOf(ctx.state, s.a)} ve ${nameOf(ctx.state, s.b)} ${GAMES.ice_breaker.short} başlattı.`);
 }
 
 export const iceBreakerExtension: Extension = {
@@ -98,7 +99,7 @@ export const iceBreakerExtension: Extension = {
     else {
       view.iceInvite =
         s.b === id
-          ? { action: { command: 'ice_respond', title: `🧊 ${partner} seninle Ice Breaker oynamak istiyor`, options: [{ value: 'decline', label: 'Reddet', icon: '🙅' }, { value: 'accept', label: 'Kabul', icon: '🧊' }] } }
+          ? { action: { command: 'ice_respond', title: `🧊 ${partner} seninle ${GAMES.ice_breaker.short} oynamak istiyor`, options: [{ value: 'decline', label: 'Reddet', icon: '🙅' }, { value: 'accept', label: 'Kabul', icon: '🧊' }] } }
           : { action: { command: 'ice_respond', title: `🧊 ${partner} bekleniyor…`, options: [{ value: 'decline', label: 'Vazgeç', icon: '✖️' }] } };
     }
   },

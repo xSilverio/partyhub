@@ -57,7 +57,7 @@ export function movesBetween(prev: PublicView, next: PublicView, at: number): Mo
     if (d.status === 'picking') out.push({ id, icon: '⚔️', text: `${name(d.a)} ve ${name(d.b)} kapışıyor`, note: GAMES.duel.short });
     if (d.status === 'done') {
       const hands = `${name(d.a)} ${HAND[d.picks?.[d.a] ?? ''] ?? ''} – ${HAND[d.picks?.[d.b] ?? ''] ?? ''} ${name(d.b)}`;
-      out.push({ id, icon: '⚔️', text: d.winnerId ? `${name(d.winnerId)} düelloyu kazandı` : 'Düello berabere', note: hands, big: true });
+      out.push({ id, icon: '⚔️', text: d.winnerId ? `${name(d.winnerId)} düelloyu kazandı` : `${GAMES.duel.short} berabere`, note: hands, big: true });
     }
   }
 
