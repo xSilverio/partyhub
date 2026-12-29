@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { PublicView } from '../engine/views';
 import { GAME_NAMES } from '../types';
 import { Avatar } from './avatar';
-import { Countdown } from './countdown';
+import { GameCard } from './cards/body';
 import { FinalStage } from './final';
 import { HowTo } from './how';
 import { Penalties } from './penalties';
@@ -84,27 +84,8 @@ export function Stage({ view, join }: { view: PublicView; join?: Join }) {
 
   return (
     <div class="stage-inner">
-      <div class="muted">{GAME_NAMES[g.id]} · Tur {g.round}</div>
-      {g.title && <h1>{g.title}</h1>}
-      <Countdown {...g} />
+      <GameCard g={g} players={view.players} />
       {g.round === 1 && !['play', 'reveal', 'result', 'check'].includes(g.phase) && (g.id !== 'vampire' || g.phase === 'roles') && <HowTo game={g.id} open />}
-      {g.prompt && <p class="prompt">{g.prompt}</p>}
-      {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
-      {g.choices && (
-        <div class="grid">
-          {g.choices.map((c) => <div class="card" key={c}>{c}</div>)}
-        </div>
-      )}
-      {g.id === 'lookalike' && (
-        <div class="roster">
-          {view.players.filter((p) => p.avatar).map((p) => {
-            const win = g.reveal?.lines.some((l) => l.win && l.label.startsWith(`${p.name} ·`));
-            return (
-              <figure key={p.id} class={win ? 'win' : ''}><Avatar code={p.avatar} size={view.players.length > 8 ? 1.3 : view.players.length > 4 ? 1.7 : 2.5} mood={win ? 'happy' : 'idle'} /><figcaption>{p.name}</figcaption></figure>
-            );
-          })}
-        </div>
-      )}
       {g.progress && !g.reveal && <p class="muted">{g.progress.done}/{g.progress.total} cevapladı</p>}
       {g.reveal && (
         <div class={`reveal ${g.id === 'know' && g.phase === 'result' ? 'board' : ''}`}>

@@ -3,9 +3,10 @@ import { EmojiIcon } from './scenes/PixelIcon';
 import { useState } from 'preact/hooks';
 import type { PrivateGame, PrivateView, PublicView } from '../engine/views';
 import { FINAL_STEPS } from '../engine/final';
-import { GAME_NAMES } from '../types';
+import { GAMES } from '../games';
+import { GameCard } from './cards/body';
+import { DuelCard, IceBreakerCard } from './cards/versus';
 import { Avatar } from './avatar';
-import { Countdown } from './countdown';
 import { Penalties } from './penalties';
 
 export interface ControlProps {
@@ -14,7 +15,11 @@ export interface ControlProps {
   send: (type: string, value?: string) => void;
 }
 
-export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlProps['send'] }) {
+/** Düğme rengi: onaylayan yeşil, yasak kırmızı, Doğruluk ve Cesaret kartlarıyla aynı renkte. */
+const TONES: Record<string, string> = { yes: 'go', ok: 'go', done: 'go', accept: 'go', taboo: 'ban', truth: 'truth', dare: 'dare' };
+const toneFor = (o: { value: string; icon?: string }) => (o.icon ? TONES[o.value.split(':')[0]!] ?? '' : '');
+
+export function ActionPanel({ data, send, quiet }: { data: PrivateGame; send: ControlProps['send']; quiet?: boolean }) {
   const a = data.action;
   // Sunucu onayını beklemeden dokunulan şık işaretlenir; soru değişince sıfırlanır.
   const asked = a ? `${a.title}|${a.options.map((o) => o.value).join()}` : '';
@@ -22,7 +27,7 @@ export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlPr
   const mine = tapped.asked === asked ? tapped.value : '';
   return (
     <>
-      {data.info?.map((line) => <div class="card" key={line}>{line}</div>)}
+      {!quiet && data.info?.filter((line) => !data.team || !line.startsWith(data.team)).map((line) => <div class="card" key={line}>{line}</div>)}
       {a && (
         <div class="col">
           <b>{a.title}</b>
@@ -41,11 +46,11 @@ export function ActionPanel({ data, send }: { data: PrivateGame; send: ControlPr
               <button class="primary">Gönder ✔</button>
             </form>
           )}
-          <div class={a.options.length > 1 ? 'grid' : 'col'}>
+          <div class={a.options.length > 1 ? `grid ${a.options.length === 3 && a.options.every((o) => o.icon) ? 'three' : ''}` : 'col'}>
             {a.options.map((o) => (
               <button
                 key={o.value}
-                class={`choice ${(mine || a.selected) === o.value ? 'on' : ''}`}
+                class={`choice ${toneFor(o)} ${(mine || a.selected) === o.value ? 'on' : ''}`}
                 onClick={() => (setTapped({ asked, value: o.value }), send(a.command, o.value))}
               >
                 <Avatar code={o.avatar} />
@@ -83,14 +88,12 @@ function IceCard({ me, send }: Pick<ControlProps, 'me' | 'send'>) {
   const ice = me.ice;
   if (!ice) return null;
   return (
-    <div class="card col">
-      <b>🧊 {ice.partner} ile Ice Breaker · {ice.round}. soru</b>
-      <p class="prompt">{ice.question}</p>
+    <IceBreakerCard ice={ice}>
       <div class="popup-actions">
         <button onClick={() => send('ice_end')}>Bitir</button>
         <button class="primary" onClick={() => send('ice_next', String(ice.round))}>Sonraki soru ▶</button>
       </div>
-    </div>
+    </IceBreakerCard>
   );
 }
 
@@ -149,7 +152,7 @@ export function Central({ pub, me, send }: ControlProps) {
       <>
         <div class="stack">
           {!pub.final && <p class="muted">Hoş geldin {me.name}. Oyun bekleniyor…</p>}
-          {!pub.final && !me.ice && !me.iceInvite && <p class="muted">Menüden birini seçip Ice Breaker ya da düello isteği gönderebilirsin.</p>}
+          {!pub.final && !me.ice && !me.iceInvite && <p class="muted">Menüden birini seçip {GAMES.ice_breaker.name} ya da {GAMES.duel.name} isteği gönderebilirsin.</p>}
           {!pub.final && <Penalties list={pub.penalties} mine={me.id} />}
           {pub.final && <div class="card">Parti bitti! Toplam puanın: <b>{me.score}</b></div>}
         </div>
@@ -164,14 +167,11 @@ export function Central({ pub, me, send }: ControlProps) {
   return (
     <>
       <div class="stack">
-        <div class="muted">{GAME_NAMES[g.id]}</div>
-        {g.title && <h2>{g.title}</h2>}
-        <Countdown {...g} />
+        <GameCard g={g} players={pub.players} me={me} />
         {me.game?.role && <RoleCard role={me.game.role} />}
-        {g.prompt && <p class="prompt">{g.prompt}</p>}
-        {g.prompt && g.x !== undefined && <p class="muted">Puan ×{g.x}</p>}
         <Penalties list={pub.penalties} mine={me.id} />
-        {g.reveal && (
+        {/* Aynı Dalga'da takım listesi kartın içinde. */}
+        {g.reveal && !(g.id === 'wavelength' && g.phase === 'write') && (
           <div class="card">
             <b>{g.reveal.title}</b>
             {g.reveal.lines.map((l) => <div key={l.label}>{l.label}: {l.names.join(', ') || '—'}</div>)}
@@ -179,7 +179,8 @@ export function Central({ pub, me, send }: ControlProps) {
         )}
       </div>
       <div class="dock">
-        {me.game && <ActionPanel data={me.game} send={send} />}
+        {/* Bu iki oyunda bilgi satırını kartın kendisi gösterir. */}
+        {me.game && <ActionPanel data={me.game} send={send} quiet={g.id === 'taboo' || g.id === 'charades'} />}
         {g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id && (
           <button class="primary" onClick={() => send('next')}>Sırayı ver ▶</button>
         )}
@@ -197,8 +198,7 @@ export function DuelMenu({ pub, me, send, close }: ControlProps & { close: () =>
   const rivals = pub.players.filter((p) => p.id !== me.id);
   return (
     <>
-      <h2>⚔️ Düello</h2>
-      {me.duel && <ActionPanel data={me.duel} send={send} />}
+      <DuelCard pub={pub} me={me}>{me.duel && <ActionPanel data={me.duel} send={send} />}</DuelCard>
       {!busy.has(me.id) && (
         <div class="col">
           <div class="muted">Rakip seç</div>

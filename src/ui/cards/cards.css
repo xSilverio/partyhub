@@ -1,0 +1,149 @@
+/*
+ * Oyun kartı. Ölçüler em: telefonda gövde yazısına, TV'de --ts ile ölçeklenen sahne yazısına bağlıdır.
+ * Kelime ve yasak kutularının renkleri sabittir; kontrast hiçbir temada bozulmaz.
+ */
+.game-card {
+  --tone: var(--accent2);
+  --paper: #fff8e6; --paper-ink: #14102b;
+  --go: #1a6b3c; --stop: #4a4468; --truth: #1f56b8; --dare: #b5360f; --ban: #a3122c;
+  display: flex; flex-direction: column; text-align: center; min-width: 0; margin: var(--px);
+  background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--text);
+  box-shadow: var(--frame), inset 0 0 0 var(--px) color-mix(in srgb, var(--tone) 60%, transparent), 0 calc(3 * var(--px)) 0 0 rgb(0 0 0 / .45);
+}
+.gc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35em .6em; padding: .5em .7em;
+  background: color-mix(in srgb, var(--tone) 26%, var(--bg)); text-align: left; }
+.gc-name { color: var(--text); }
+.gc-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; }
+.gc-round { color: var(--text); opacity: .85; }
+.gc-level, .gc-badge { padding: .1em .5em; color: #fff; box-shadow: var(--frame); margin: var(--px); white-space: nowrap; }
+.gc-level.soft { background: #1a6b3c; }
+.gc-level.medium { background: #1f56b8; }
+.gc-level.bold { background: #b5360f; }
+.gc-level.extreme { background: #8a1560; }
+.gc-badge { background: #4a4468; }
+.gc-tags .countdown { font-size: 1.7em; line-height: 1; }
+.game-card > .countdown { margin: .15em 0 -.15em; line-height: 1.1; }
+.game-card > .muted { padding: .5em .5em 0; }
+.gc-body { padding: .8em .7em; display: flex; flex-direction: column; align-items: center; gap: .7em; min-width: 0; }
+.gc-body:empty { display: none; }
+.gc-body > * { max-width: 100%; margin: 0; }
+
+.gc-focus, .gc-quote { overflow-wrap: anywhere; line-height: 1.25; }
+.gc-focus.xl, .gc-quote.xl { font-size: 1.75em; }
+.gc-focus.l, .gc-quote.l { font-size: 1.5em; }
+.gc-focus.m, .gc-quote.m { font-size: 1.25em; }
+.gc-focus.s, .gc-quote.s { font-size: 1.1em; }
+.gc-title { font-size: 1.6em; color: var(--tone); }
+.gc-kicker { color: var(--accent2); }
+.gc-context { color: var(--muted); }
+.gc-quote { background: var(--paper); color: var(--paper-ink); padding: .5em .7em; box-shadow: var(--frame); margin: var(--px); }
+
+.gc-person { display: flex; align-items: center; gap: .7em; text-align: left; }
+.gc-person span { display: flex; flex-direction: column; min-width: 0; }
+.gc-person small { color: var(--accent2); font-size: .9em; }
+.gc-person b { font-size: 1.6em; line-height: 1.1; overflow-wrap: anywhere; }
+
+.gc-steps { list-style: none; padding: 0; display: flex; gap: .35em; flex-wrap: wrap; justify-content: center; }
+.gc-steps li { padding: .1em .5em; font-size: .92em; color: var(--muted); background: var(--bg2); box-shadow: var(--frame); margin: var(--px); }
+.gc-steps li.on { background: var(--accent2); color: var(--on-accent); }
+.gc-steps li.past { text-decoration: line-through; }
+
+.gc-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: .8em; }
+.gc-picks span { padding: .4em .9em; color: #fff; box-shadow: var(--frame); font-size: 1.15em; }
+.gc-picks .go { background: var(--go); }
+.gc-picks .stop { background: var(--stop); }
+.gc-picks .truth { background: var(--truth); }
+.gc-picks .dare { background: var(--dare); }
+
+.game-card.truth { --tone: #5b93ff; }
+.game-card.dare { --tone: #ff7a45; }
+.gc-mode { align-self: stretch; padding: .25em; font-size: 1.4em; color: #fff; background: var(--truth); box-shadow: var(--frame); }
+.game-card.dare .gc-mode { background: var(--dare); }
+
+.gc-choices { list-style: none; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .6em; }
+.gc-choices li { display: flex; align-items: center; gap: .6em; text-align: left; padding: .5em .7em; background: var(--bg2); box-shadow: var(--frame); margin: var(--px); font-size: 1.1em; }
+.gc-choices li b { color: var(--accent2); font-size: 1.2em; }
+.gc-choices li span { min-width: 0; overflow-wrap: anywhere; }
+
+.gc-teams { display: flex; flex-wrap: wrap; justify-content: center; gap: .6em; }
+.gc-teams span { padding: .25em .7em; background: var(--bg2); box-shadow: var(--frame); }
+.gc-teams span.turn { outline: var(--px) solid var(--accent2); outline-offset: var(--px); }
+.gc-teams b { font-size: 1.4em; }
+.gc-teams span.mine { background: color-mix(in srgb, var(--accent2) 28%, var(--bg2)); }
+.gc-teams small { color: var(--accent2); }
+
+.gc-film { align-self: stretch; background: var(--paper); color: var(--paper-ink); padding: .6em .5em; box-shadow: var(--frame);
+  border-block: calc(3 * var(--px)) solid; border-image: repeating-linear-gradient(90deg, #14102b 0 9px, #fff8e6 9px 18px) 9; }
+.gc-film > div { font-size: 2.2em; line-height: 1.15; }
+.gc-hush { padding: .25em .8em; color: #fff; background: var(--ban); box-shadow: var(--frame); }
+
+.gc-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3em .6em; padding: .45em .7em; color: var(--muted);
+  background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.gc-foot.secret { color: var(--text); }
+.gc-lock { background: #5a3a00; color: #ffe08a; padding: .1em .5em; box-shadow: var(--frame); }
+
+/* Vampir Köylü: evreye göre renk. */
+.game-card.vampire { --tone: #ff4d6d; }
+.game-card.vampire.night { --tone: #7f8cff; }
+.game-card.vampire.dawn, .game-card.vampire.day { --tone: #ffb84d; }
+
+/* İkili oyunlar */
+.game-card.calm { --tone: #57d6c4; }
+.game-card.clash { --tone: #ff5c5c; }
+.gc-versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .6em; width: 100%; }
+.gc-versus figure { margin: 0; min-width: 0; display: grid; justify-items: center; overflow-wrap: anywhere; }
+.gc-versus > b { font-size: 2.2em; color: var(--tone); text-shadow: var(--px) var(--px) 0 var(--ink); }
+.gc-unknown { font-size: 3em; line-height: 70px; color: var(--muted); }
+
+/* Tabu */
+.game-card[data-game='taboo'] .gc-body:has(.tb-target) { padding: 0; gap: 0; align-items: stretch; }
+.tb-target { background: var(--paper); color: var(--paper-ink); padding: .6em .7em .8em; }
+.tb-target small { color: #5a4a7a; font-size: .95em; }
+.tb-word { font-size: 2.9em; line-height: 1.1; overflow: hidden; overflow-wrap: anywhere; }
+.tb-ban { background: #4d0817; color: #fff; padding: .55em .7em .8em; border-top: calc(2 * var(--px)) solid var(--ban); }
+.tb-ban h3 { margin: 0 0 .5em; text-transform: uppercase; color: #ffd9de; font-size: 1.05em; }
+.tb-ban ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+.tb-ban li { background: var(--ban); padding: .35em .4em; font-size: 1.2em; line-height: 1.15; overflow-wrap: anywhere; box-shadow: var(--frame); margin: var(--px); }
+.tb-ban li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tb-ban li span { color: #ffb3bf; }
+
+/* Telefonda dikey yer kıymetli: kural satırı incelir, soru ve düğmeler aynı ekrana sığar. */
+.phone .how:not([open]) { padding: .35em .7em; }
+.phone .central { gap: .7em; padding-block: .7em; }
+.phone .stack { gap: .7em; }
+.phone .dock > .card { padding: .45em .7em; }
+.phone .dock .col { gap: .5em; }
+.phone .dock .col > b { align-self: center; padding: .15em .6em; background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.phone button.choice { padding: .7em .5em; }
+.phone button.choice .icon .pixel-icon { width: 2.4rem; height: 2.4rem; }
+.phone button.choice .icon { font-size: 2rem; line-height: 1.1; }
+@media (max-width: 350px) { .phone .gc-head { font-size: .88em; } }
+
+/* Anlatan telefon tek elle tutulur: düğmeler hep ekranın altında, başparmak hizasında kalır. */
+.phone .thumb .dock { position: sticky; bottom: 4.5rem; z-index: 2; padding: .4em 0; background: color-mix(in srgb, var(--bg) 85%, transparent); }
+.phone.playing .thumb .dock { bottom: 8.5rem; }
+.phone .thumb .stack { margin-top: 0; }
+.phone .thumb button.choice { flex-direction: row; justify-content: center; min-height: 60px; padding: .5em; font-size: 1.15em; }
+.phone .thumb button.choice .icon .pixel-icon { width: 1.6rem; height: 1.6rem; }
+.phone .thumb button.choice .icon { font-size: 1.4rem; line-height: 1; }
+
+/* Taş, kağıt, makas yan yana. */
+.grid.three { grid-template-columns: repeat(3, 1fr); gap: .35em; }
+.grid.three > button { padding-inline: .2em; }
+
+/* Düğmeler kartla aynı renk dilini konuşur. */
+button.choice.go { background: #1a6b3c; color: #fff; }
+button.choice.ban { background: #a3122c; color: #fff; }
+button.choice.truth { background: #1f56b8; color: #fff; }
+button.choice.dare { background: #b5360f; color: #fff; }
+
+@media (max-height: 700px) {
+  .phone .gc-body { padding: .5em; gap: .45em; }
+  .phone .gc-head, .phone .gc-foot { padding: .3em .5em; }
+  .phone .game-card > .countdown { font-size: 2em; }
+  .phone .gc-focus.xl { font-size: 1.45em; }
+  .phone .gc-focus.l { font-size: 1.25em; }
+  .phone .gc-focus.m { font-size: 1.1em; }
+  .phone .tb-ban li { font-size: 1.05em; padding: .2em .3em; }
+  .phone .tb-ban, .phone .tb-target { padding-block: .35em .5em; }
+}

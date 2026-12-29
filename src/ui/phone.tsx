@@ -137,7 +137,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
           </button>
         ))}
       </nav>
-      <main class="central">
+      <main class={`central ${me.game?.card && (me.game.action?.options.length ?? 0) <= 2 ? 'thumb' : ''}`}>
         {client.message && <div class="card">{client.message}</div>}
         {pub.notice && <div class="card">{pub.notice}</div>}
         {creating ? (
@@ -151,12 +151,13 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
                 <button onClick={() => setEditing(true)}>✏️ Karakterim</button>
               </div>
             )}
-            {(pub.game || me.ice) && <HowTo game={pub.game?.id ?? 'ice_breaker'} open={false} />}
+            {/* Kelime kartı açıkken ekranda yalnızca kart ve düğmeler kalır. */}
+            {(pub.game || me.ice) && !me.game?.card && <HowTo game={pub.game?.id ?? 'ice_breaker'} open={false} />}
             <Central {...controls} />
             {pub.final && pub.final.step >= FINAL_STEPS - 1 && (
               <button class="primary" onClick={() => void saveMemory(pub)}>📸 Gece hatırasını kaydet</button>
             )}
-            {(pub.game || pub.final) && <ReactionBar send={send} />}
+            {(pub.game || pub.final) && !me.game?.card && <ReactionBar send={send} />}
           </>
         )}
       </main>

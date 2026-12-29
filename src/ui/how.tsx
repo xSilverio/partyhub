@@ -19,7 +19,7 @@ export const HOW: Record<GameId, string[]> = {
 export function HowTo({ game, open }: { game: GameId; open: boolean }) {
   return (
     <details class="card how" key={`${game}-${open}`} open={open}>
-      <summary>❓ Nasıl oynanır: {GAME_NAMES[game]}</summary>
+      <summary>❓ Nasıl oynanır{open ? `: ${GAME_NAMES[game]}` : ''}</summary>
       <ol>{HOW[game].map((line) => <li key={line}>{line}</li>)}</ol>
     </details>
   );
