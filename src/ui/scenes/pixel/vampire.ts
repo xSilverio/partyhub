@@ -1,4 +1,4 @@
-// Vampir Köylü: vampir bir anda ekrana fırlar, tüm ekranı ağzına alır; çeneler açılınca oyun görünür.
+// Vampir Köylü: gün batar, köye gece çöker; vampir bir anda ekrana fırlar, tüm ekranı ağzına alır; çeneler açılınca oyun görünür.
 import type { ThemeId } from '../../../types';
 import { backdrop, foreground } from './backdrop';
 import { dropTitle, shake } from './common';
@@ -67,6 +67,20 @@ function maw(k: number, split: number) {
 function world(t: number, theme: ThemeId) {
   const since = t - LEAP;
   backdrop(theme, t);
+  // gün batımı: güneş evlerin arkasına inerken gökyüzü geceye döner
+  const day = 1 - smooth(.35, RISE - .1, t);
+  if (day > 0) {
+    g.fillStyle = `rgba(255, 176, 84, ${day * .72})`;
+    g.fillRect(0, 0, W, H);
+    const sunY = lerp(150, 74, day);
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, W, 132); // ufkun altında kalan yanı görünmez
+    g.clip();
+    disc(166, sunY, 22, '#ffe27a');
+    disc(166, sunY, 17, '#fff8d8');
+    g.restore();
+  }
   house(92, 140, 34, 28, t, 1);
   house(198, 137, 38, 30, t, 4);
   // ışık söner: vampir yaklaşırken gökyüzü kararır

@@ -26,6 +26,9 @@ const MARKS: Record<string, [string, [number, string][]]> = {
   'Ü': ['U', [[-2, '01010']]],
 };
 
+/** Yazıdaki bütün harfler çizilebiliyor mu; eksik harf ekranda boşluk olarak kalır. */
+export const hasGlyphs = (text: string) => [...text].every((c) => c === ' ' || (MARKS[c]?.[0] ?? c) in FONT);
+
 export interface TitleColors { top: string; bottom: string; glow: string }
 
 type Cell = [number, number, number];

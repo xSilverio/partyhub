@@ -1,13 +1,18 @@
 import type { ScoreKey } from '../../../types';
 import { bottleScene } from './bottle';
-import { cardScene } from './card';
+import { charadesScene } from './charades';
 import { duelScene } from './duel';
 import { iceScene } from './ice';
 import { knowScene } from './know';
+import { lookalikeScene } from './lookalike';
 import { mostLikelyScene } from './mostlikely';
 import { nhieScene } from './nhie';
+import { tabooScene } from './taboo';
+import { twotruthsScene } from './twotruths';
 import type { PixelScene } from './types';
 import { vampireScene } from './vampire';
+import { wavelengthScene } from './wavelength';
+import { whowroteScene } from './whowrote';
 
 export type { PixelScene } from './types';
 
@@ -21,10 +26,10 @@ export const SCENES: Record<SceneKey, PixelScene> = {
   vampire: vampireScene,
   know: knowScene,
   duel: duelScene,
-  lookalike: cardScene('lookalike', ['crown', 'star']),
-  whowrote: cardScene('whowrote', ['bubble', 'star']),
-  taboo: cardScene('taboo', ['cross', 'bubble']),
-  wavelength: cardScene('wavelength', ['heart', 'star']),
-  charades: cardScene('charades', ['tv', 'star']),
-  twotruths: cardScene('twotruths', ['bubble', 'cross']),
+  lookalike: lookalikeScene,
+  whowrote: whowroteScene,
+  taboo: tabooScene,
+  wavelength: wavelengthScene,
+  charades: charadesScene,
+  twotruths: twotruthsScene,
 };

@@ -7,7 +7,7 @@ import { SCENES } from './scenes/pixel';
 import { PixelStage } from './scenes/PixelStage';
 import { PixelBg, type BgGame } from './scenes/PixelBg';
 
-const BACKGROUNDS: BgGame[] = ['ice_breaker', 'truth_or_dare', 'nhie', 'most_likely', 'vampire', 'know', 'duel', 'final'];
+const BACKGROUNDS: BgGame[] = ['ice_breaker', 'truth_or_dare', 'nhie', 'most_likely', 'vampire', 'know', 'duel', 'lookalike', 'whowrote', 'taboo', 'wavelength', 'charades', 'twotruths', 'final'];
 
 export function ScenePreview() {
   const [bg, setBg] = useState<BgGame>('ice_breaker');

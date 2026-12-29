@@ -26,7 +26,7 @@ export function GameIntro({ view }: { view: PublicView }) {
     else setPlaying(null);
   }, [game]);
 
-  // Yeni bir Ice Breaker ikilisi ya da 1v1: yalnızca grup oyunu yokken duyurulur.
+  // Yeni bir Ice Breaker ikilisi ya da düello: yalnızca grup oyunu yokken duyurulur.
   // Yalnızca kabul edilmiş davetler sayılır.
   useNewcomers(view.ices.filter((s) => !s.pending).map((s) => s.id), () => !game && play('ice_breaker'));
   useNewcomers(view.duels.filter((d) => d.status === 'picking').map((d) => d.id), () => !game && play('duel'));

@@ -1,26 +1,24 @@
 // Sahnelerin paylaştığı başlık, darbe efekti ve ekran parçalanması.
-import { GAME_NAMES, type ScoreKey, type ThemeId } from '../../../types';
+import { splashTitle } from '../../../games';
+import type { ScoreKey, ThemeId } from '../../../types';
 import { PALETTES } from './backdrop';
-import { H, W, g, hash, layer, lerp, line, outlined, poly, smooth, twinkle, into, type Ctx, type Pt } from './kit';
+import { COLORS, ICONS, type IconName } from './icons';
+import { H, W, g, hash, layer, lerp, line, outlined, poly, rect, smooth, twinkle, into, type Ctx, type Pt } from './kit';
 import { title } from './title';
 
-const TITLES: Record<ScoreKey, string[]> = {
-  ice_breaker: ['ICE BREAKER'],
-  nhie: ['BEN HİÇ...'],
-  truth_or_dare: ['DOĞRULUK MU', 'CESARET Mİ?'],
-  most_likely: ['EN ÇOK KİM...?'],
-  vampire: ['VAMPİR KÖYLÜ'],
-  know: ['BENİ TANIYOR', 'MUSUN?'],
-  duel: ['1V1'],
-  lookalike: ['KİM KENDİNE', 'BENZİYOR?'],
-  whowrote: ['KİM YAZDI?'],
-  taboo: ['TABU'],
-  wavelength: ['AYNI DALGA'],
-  charades: ['SESSİZ', 'SİNEMA'],
-  twotruths: ['İKİ DOĞRU', 'BİR YALAN'],
-};
-// Adlar değişirse başlıklar da elle güncellenmeli.
-export const titleFor = (game: ScoreKey) => TITLES[game] ?? [GAME_NAMES[game].toLocaleUpperCase('tr')];
+/** Başlık oyunun güncel adından gelir; burada ayrıca yazılmaz. */
+export const titleFor = splashTitle;
+
+/** 12×12 simgeyi (0,0) üstte ortalı, `size` büyüklüğünde piksellerle çizer. */
+export function icon(name: IconName, size: number) {
+  const rows = ICONS[name], half = (rows[0]!.length * size) / 2;
+  rows.forEach((row, j) =>
+    [...row].forEach((k, i) => {
+      const color = COLORS[k.toLowerCase()];
+      if (color) rect(i * size - half, j * size, size, size, color);
+    }),
+  );
+}
 
 /** Başlık `from` anında yukarıdan inip hafifçe seker. */
 export function dropTitle(game: ScoreKey, theme: ThemeId, t: number, from: number) {

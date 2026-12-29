@@ -1,8 +1,10 @@
-// 1v1: iki kılıç çarpışır, ekran çapraz kesilir ve iki yarı ayrılarak oyunu açar.
+// Düello: iki rakip karşı karşıya gelir, kılıçlar çarpışır, ortada VS belirir; ekran çapraz kesilir ve iki yarı ayrılarak oyunu açar.
 import type { ThemeId } from '../../../types';
 import { backdrop, foreground } from './backdrop';
 import { dropTitle, impact, shake, sparks } from './common';
 import { H, W, clamp, g, into, layer, lerp, line, poly, rect, round, smooth, stamp, disc, type Ctx, type Pt } from './kit';
+import { CAST, person } from './people';
+import { textAt } from './title';
 import type { PixelScene } from './types';
 
 const CLASH = 1.3, SLASH = 3.6, SPLIT = 4.0, END = 5.4;
@@ -28,6 +30,19 @@ function world(t: number, theme: ThemeId) {
   const rock = t > CLASH ? Math.sin((t - CLASH) * 14) * Math.exp(-(t - CLASH) * 4) * .15 : 0;
   stamp(() => sword('#c4243c'), lerp(-40, 138, k), 118, 1.25, lerp(-2.4, .72, k) + rock);
   stamp(() => sword('#3a6ae8'), lerp(360, 182, k), 118, 1.25, lerp(2.4, -.72, k) - rock);
+  // rakipler iki uçtan koşup yüz yüze gelir
+  const run = smooth(.1, 1.1, t), step = run < 1 && Math.floor(t * 9) % 2 === 0;
+  const mood = t > CLASH ? 'shock' : 'idle';
+  person(lerp(-30, 42, run), 172, CAST[0]!, mood, 1, step);
+  person(lerp(350, 278, run), 172, CAST[3]!, mood, -1, step);
+  const vs = smooth(CLASH + .1, CLASH + .3, t);
+  if (vs > 0) {
+    stamp(() => {
+      disc(0, 0, 24, '#ffd45c');
+      disc(0, 0, 20, '#1a1c4a');
+      textAt('VS', 0, -10, 3, '#fff');
+    }, 160, 106, lerp(1.8, 1, vs));
+  }
   impact(160, 90, t - CLASH, 1.2);
   sparks(160, 90, t - CLASH, ['#fff', '#ffd45c', '#ff8a3a']);
   dropTitle('duel', theme, t, CLASH + .3);
