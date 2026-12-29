@@ -1,0 +1,410 @@
+{
+  "source": "data/questions.base.json",
+  "source_sha256": "54ccc42959683027aa456bbf2993f694f865b91c4d27bd56c1405a11b16941c2",
+  "id_scheme": "<bölüm yolu>/<bölüm içindeki sıra, 1den başlar>",
+  "status": "completed",
+  "total_records": 13853,
+  "scanned_records": 13853,
+  "flagged_records": 956,
+  "last_id": "know/500",
+  "by_game": {
+    "Ben Hiç": {
+      "total": 2059,
+      "scanned": 2059,
+      "flagged": 194
+    },
+    "En Çok Kim...?": {
+      "total": 2041,
+      "scanned": 2041,
+      "flagged": 81
+    },
+    "Ice Breaker": {
+      "total": 2039,
+      "scanned": 2039,
+      "flagged": 101
+    },
+    "Doğruluk mu Cesaret mi": {
+      "total": 4044,
+      "scanned": 4044,
+      "flagged": 191
+    },
+    "Tabu": {
+      "total": 2000,
+      "scanned": 2000,
+      "flagged": 218
+    },
+    "Sessiz Sinema": {
+      "total": 170,
+      "scanned": 170,
+      "flagged": 9
+    },
+    "Aynı Dalga": {
+      "total": 500,
+      "scanned": 500,
+      "flagged": 52
+    },
+    "Kim Yazdı?": {
+      "total": 500,
+      "scanned": 500,
+      "flagged": 74
+    },
+    "Beni Tanıyor musun": {
+      "total": 500,
+      "scanned": 500,
+      "flagged": 36
+    }
+  },
+  "sections": [
+    {
+      "section": "nhie/soft/0.8",
+      "game": "Ben Hiç",
+      "total": 239,
+      "scanned": 239,
+      "flagged": 11,
+      "last_id": "nhie/soft/0.8/239",
+      "completed": true
+    },
+    {
+      "section": "nhie/soft/1",
+      "game": "Ben Hiç",
+      "total": 305,
+      "scanned": 305,
+      "flagged": 12,
+      "last_id": "nhie/soft/1/305",
+      "completed": true
+    },
+    {
+      "section": "nhie/medium/1.2",
+      "game": "Ben Hiç",
+      "total": 503,
+      "scanned": 503,
+      "flagged": 42,
+      "last_id": "nhie/medium/1.2/503",
+      "completed": true
+    },
+    {
+      "section": "nhie/bold/1.6",
+      "game": "Ben Hiç",
+      "total": 507,
+      "scanned": 507,
+      "flagged": 74,
+      "last_id": "nhie/bold/1.6/507",
+      "completed": true
+    },
+    {
+      "section": "nhie/extreme/2",
+      "game": "Ben Hiç",
+      "total": 505,
+      "scanned": 505,
+      "flagged": 55,
+      "last_id": "nhie/extreme/2/505",
+      "completed": true
+    },
+    {
+      "section": "most_likely/soft/0.8",
+      "game": "En Çok Kim...?",
+      "total": 208,
+      "scanned": 208,
+      "flagged": 3,
+      "last_id": "most_likely/soft/0.8/208",
+      "completed": true
+    },
+    {
+      "section": "most_likely/soft/1",
+      "game": "En Çok Kim...?",
+      "total": 303,
+      "scanned": 303,
+      "flagged": 3,
+      "last_id": "most_likely/soft/1/303",
+      "completed": true
+    },
+    {
+      "section": "most_likely/medium/1.2",
+      "game": "En Çok Kim...?",
+      "total": 516,
+      "scanned": 516,
+      "flagged": 18,
+      "last_id": "most_likely/medium/1.2/516",
+      "completed": true
+    },
+    {
+      "section": "most_likely/bold/1.6",
+      "game": "En Çok Kim...?",
+      "total": 512,
+      "scanned": 512,
+      "flagged": 25,
+      "last_id": "most_likely/bold/1.6/512",
+      "completed": true
+    },
+    {
+      "section": "most_likely/extreme/2",
+      "game": "En Çok Kim...?",
+      "total": 502,
+      "scanned": 502,
+      "flagged": 32,
+      "last_id": "most_likely/extreme/2/502",
+      "completed": true
+    },
+    {
+      "section": "ice_breaker/soft/0.8",
+      "game": "Ice Breaker",
+      "total": 177,
+      "scanned": 177,
+      "flagged": 3,
+      "last_id": "ice_breaker/soft/0.8/177",
+      "completed": true
+    },
+    {
+      "section": "ice_breaker/soft/1",
+      "game": "Ice Breaker",
+      "total": 332,
+      "scanned": 332,
+      "flagged": 17,
+      "last_id": "ice_breaker/soft/1/332",
+      "completed": true
+    },
+    {
+      "section": "ice_breaker/medium/1.2",
+      "game": "Ice Breaker",
+      "total": 505,
+      "scanned": 505,
+      "flagged": 13,
+      "last_id": "ice_breaker/medium/1.2/505",
+      "completed": true
+    },
+    {
+      "section": "ice_breaker/bold/1.6",
+      "game": "Ice Breaker",
+      "total": 512,
+      "scanned": 512,
+      "flagged": 26,
+      "last_id": "ice_breaker/bold/1.6/512",
+      "completed": true
+    },
+    {
+      "section": "ice_breaker/extreme/2",
+      "game": "Ice Breaker",
+      "total": 513,
+      "scanned": 513,
+      "flagged": 42,
+      "last_id": "ice_breaker/extreme/2/513",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/soft/truth/0.8",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 113,
+      "scanned": 113,
+      "flagged": 0,
+      "last_id": "truth_or_dare/soft/truth/0.8/113",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/soft/truth/1",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 393,
+      "scanned": 393,
+      "flagged": 12,
+      "last_id": "truth_or_dare/soft/truth/1/393",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/soft/dare/0.8",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 127,
+      "scanned": 127,
+      "flagged": 3,
+      "last_id": "truth_or_dare/soft/dare/0.8/127",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/soft/dare/1",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 384,
+      "scanned": 384,
+      "flagged": 6,
+      "last_id": "truth_or_dare/soft/dare/1/384",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/medium/truth/1.2",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 506,
+      "scanned": 506,
+      "flagged": 15,
+      "last_id": "truth_or_dare/medium/truth/1.2/506",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/medium/dare/1.2",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 500,
+      "scanned": 500,
+      "flagged": 26,
+      "last_id": "truth_or_dare/medium/dare/1.2/500",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/bold/truth/1.6",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 501,
+      "scanned": 501,
+      "flagged": 22,
+      "last_id": "truth_or_dare/bold/truth/1.6/501",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/bold/dare/1.6",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 507,
+      "scanned": 507,
+      "flagged": 37,
+      "last_id": "truth_or_dare/bold/dare/1.6/507",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/extreme/truth/2",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 500,
+      "scanned": 500,
+      "flagged": 28,
+      "last_id": "truth_or_dare/extreme/truth/2/500",
+      "completed": true
+    },
+    {
+      "section": "truth_or_dare/extreme/dare/2",
+      "game": "Doğruluk mu Cesaret mi",
+      "total": 513,
+      "scanned": 513,
+      "flagged": 42,
+      "last_id": "truth_or_dare/extreme/dare/2/513",
+      "completed": true
+    },
+    {
+      "section": "taboo/soft",
+      "game": "Tabu",
+      "total": 500,
+      "scanned": 500,
+      "flagged": 31,
+      "last_id": "taboo/soft/500",
+      "completed": true
+    },
+    {
+      "section": "taboo/medium",
+      "game": "Tabu",
+      "total": 500,
+      "scanned": 500,
+      "flagged": 47,
+      "last_id": "taboo/medium/500",
+      "completed": true
+    },
+    {
+      "section": "taboo/bold",
+      "game": "Tabu",
+      "total": 500,
+      "scanned": 500,
+      "flagged": 44,
+      "last_id": "taboo/bold/500",
+      "completed": true
+    },
+    {
+      "section": "taboo/extreme",
+      "game": "Tabu",
+      "total": 500,
+      "scanned": 500,
+      "flagged": 96,
+      "last_id": "taboo/extreme/500",
+      "completed": true
+    },
+    {
+      "section": "charades",
+      "game": "Sessiz Sinema",
+      "total": 170,
+      "scanned": 170,
+      "flagged": 9,
+      "last_id": "charades/170",
+      "completed": true
+    },
+    {
+      "section": "wave/soft",
+      "game": "Aynı Dalga",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 12,
+      "last_id": "wave/soft/125",
+      "completed": true
+    },
+    {
+      "section": "wave/medium",
+      "game": "Aynı Dalga",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 9,
+      "last_id": "wave/medium/125",
+      "completed": true
+    },
+    {
+      "section": "wave/bold",
+      "game": "Aynı Dalga",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 12,
+      "last_id": "wave/bold/125",
+      "completed": true
+    },
+    {
+      "section": "wave/extreme",
+      "game": "Aynı Dalga",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 19,
+      "last_id": "wave/extreme/125",
+      "completed": true
+    },
+    {
+      "section": "who_wrote/soft",
+      "game": "Kim Yazdı?",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 18,
+      "last_id": "who_wrote/soft/125",
+      "completed": true
+    },
+    {
+      "section": "who_wrote/medium",
+      "game": "Kim Yazdı?",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 24,
+      "last_id": "who_wrote/medium/125",
+      "completed": true
+    },
+    {
+      "section": "who_wrote/bold",
+      "game": "Kim Yazdı?",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 16,
+      "last_id": "who_wrote/bold/125",
+      "completed": true
+    },
+    {
+      "section": "who_wrote/extreme",
+      "game": "Kim Yazdı?",
+      "total": 125,
+      "scanned": 125,
+      "flagged": 16,
+      "last_id": "who_wrote/extreme/125",
+      "completed": true
+    },
+    {
+      "section": "know",
+      "game": "Beni Tanıyor musun",
+      "total": 500,
+      "scanned": 500,
+      "flagged": 36,
+      "last_id": "know/500",
+      "completed": true
+    }
+  ]
+}
