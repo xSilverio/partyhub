@@ -12,7 +12,7 @@ describe('pixel art sahneleri', () => {
     for (const key of keys) {
       expect(titleFor(key).join(' ').length).toBeGreaterThan(0);
       expect(SCENES[key].duration).toBeGreaterThan(3);
-      expect(SOUNDS[key]).toMatch(/\.wav/);
+      expect(SOUNDS[key]).toMatch(/\.mp3/);
     }
   });
 

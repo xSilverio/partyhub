@@ -79,7 +79,6 @@ function world(t: number, theme: ThemeId) {
 let film: Ctx;
 export const charadesScene: PixelScene = {
   duration: END,
-  hush: CLOSE + .3,
   draw(t, theme) {
     if (t < CLOSE) return world(t, theme);
     if (t < HOLE) {

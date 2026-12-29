@@ -62,7 +62,6 @@ const jag = (y: number) => (Math.floor(y / 6) % 2 ? 5 : -5) + (hash(Math.floor(y
 
 export const whowroteScene: PixelScene = {
   duration: END,
-  hush: GROW + .15,
   draw(t, theme) {
     if (t < TEAR) {
       const [x, y] = shake(t, t - SEAL, 4);

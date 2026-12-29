@@ -53,7 +53,6 @@ function world(t: number, theme: ThemeId) {
 
 export const wavelengthScene: PixelScene = {
   duration: END,
-  hush: OPEN + .15,
   draw(t, theme) {
     const [x, y] = shake(t, t - SYNC, 3);
     g.save();

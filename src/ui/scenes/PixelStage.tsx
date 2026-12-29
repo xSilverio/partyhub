@@ -33,7 +33,6 @@ export function PixelStage({ game, theme, onDone }: Props) {
       const timer = setTimeout(() => done.current(), STILL_MS);
       return () => { clearTimeout(timer); silence(); };
     }
-    const hush = scene.hush ? setTimeout(silence, scene.hush * 1000) : undefined;
     let start: number | undefined, frame = 0, last = -1;
     const tick = (now: number) => {
       start ??= now;
@@ -50,7 +49,7 @@ export function PixelStage({ game, theme, onDone }: Props) {
     // Arka plandaki sekmede kare gelmese de sahne kapanır.
     const timer = setTimeout(() => done.current(), scene.duration * 1000);
     // Sahne atlanırsa sesler de kesilir.
-    return () => { cancelAnimationFrame(frame); clearTimeout(timer); clearTimeout(hush); silence(); };
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); silence(); };
   }, [game, theme]);
 
   return <canvas ref={ref} class="pixel-scene" width={W} height={H} data-game={game} onClick={() => done.current()} />;

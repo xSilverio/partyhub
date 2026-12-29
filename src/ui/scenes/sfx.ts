@@ -1,18 +1,18 @@
-// Sahne sesleri: her oyunun girişi için hazır tek parça kayıt (CC0 kayıtlar ve sentezle tasarlandı).
+// Sahne sesleri: her oyunun girişi için hazır tek parça kayıt (CC0 kayıtlar ve çip sesleri; tasarımı sfx/tasarim/sahne2.py).
 import type { SceneKey as ScoreKey } from './pixel';
-import duel from './audio/duel.wav';
-import iceBreaker from './audio/ice_breaker.wav';
-import know from './audio/know.wav';
-import mostLikely from './audio/most_likely.wav';
-import nhie from './audio/nhie.wav';
-import truthOrDare from './audio/truth_or_dare.wav';
-import vampire from './audio/vampire.wav';
-import lookalike from './audio/lookalike.wav';
-import whowrote from './audio/whowrote.wav';
-import taboo from './audio/taboo.wav';
-import wavelength from './audio/wavelength.wav';
-import charades from './audio/charades.wav';
-import twotruths from './audio/twotruths.wav';
+import duel from './audio/duel.mp3';
+import iceBreaker from './audio/ice_breaker.mp3';
+import know from './audio/know.mp3';
+import mostLikely from './audio/most_likely.mp3';
+import nhie from './audio/nhie.mp3';
+import truthOrDare from './audio/truth_or_dare.mp3';
+import vampire from './audio/vampire.mp3';
+import lookalike from './audio/lookalike.mp3';
+import whowrote from './audio/whowrote.mp3';
+import taboo from './audio/taboo.mp3';
+import wavelength from './audio/wavelength.mp3';
+import charades from './audio/charades.mp3';
+import twotruths from './audio/twotruths.mp3';
 
 export const SOUNDS: Record<ScoreKey, string> = {
   ice_breaker: iceBreaker, truth_or_dare: truthOrDare, nhie, most_likely: mostLikely, vampire, know, duel,
