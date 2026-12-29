@@ -92,10 +92,11 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
     const mem = memory.current;
 
     const watch = async () => {
+      clearTimeout(timer);
       try {
         const s = await spotify.playback();
         if (dead) return;
-        host.command('jb_now', s?.title ? JSON.stringify({ title: s.title, artist: s.artist, progress: s.progress, duration: s.duration, playing: s.playing, at: Date.now() }) : '');
+        host.command('jb_now', s?.title ? JSON.stringify({ title: s.title, artist: s.artist, progress: s.progress, duration: s.duration, playing: s.playing, shuffle: s.shuffle, at: Date.now() }) : '');
         if (queued) {
           if (s?.id === queued.ref && s.playing) started = true;
           else if (started && (!s || s.id !== queued.ref || s.progress === 0)) return host.command('jb_ended', queued.id);
@@ -108,6 +109,11 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
       }
       if (!dead) timer = setTimeout(watch, 2000);
     };
+
+    // Spotify değişikliği bir an sonra bildirir; iki kez bakılır.
+    let soon: ReturnType<typeof setTimeout>[] = [];
+    const nudge = () => (soon.forEach(clearTimeout), (soon = [250, 900].map((ms) => setTimeout(() => !dead && void watch(), ms))));
+    spotify.changes.addEventListener('change', nudge);
 
     const begin = async () => {
       await pausing;
@@ -137,6 +143,8 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
     return () => {
       dead = true;
       clearTimeout(timer);
+      soon.forEach(clearTimeout);
+      spotify.changes.removeEventListener('change', nudge);
       if (queued) pausing = spotify.pause();
     };
   }, [connected, current?.id, background]);

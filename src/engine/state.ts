@@ -61,6 +61,7 @@ export interface Track {
 
 /** TV'nin Spotify'dan okuduğu anlık durum; `at` anındaki konum. */
 export interface NowPlaying {
+  shuffle?: boolean;
   title: string;
   artist: string;
   progress: number;

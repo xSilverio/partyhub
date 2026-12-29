@@ -83,7 +83,10 @@ async function api(method: string, path: string, body?: unknown): Promise<Respon
     signal: AbortSignal.timeout(6000),
   });
   if (res.status === 404) throw new Error('Açık bir Spotify cihazı yok. Spotify uygulamasında bir şarkı başlatıp tekrar deneyin.');
-  if (res.status === 403) throw new Error('Spotify oynatma reddedildi (Premium gerekir).');
+  if (res.status === 403) {
+    const reason = await res.json().then((j: { error?: { reason?: string } }) => j.error?.reason, () => undefined);
+    throw new Error(reason === 'PREMIUM_REQUIRED' ? 'Spotify oynatma reddedildi (Premium gerekir).' : 'Spotify bu işlemi şu an çalan içerik için kabul etmiyor.');
+  }
   if (!res.ok) throw new Error(`Spotify hata ${res.status}`);
   return res;
 }
@@ -114,7 +117,18 @@ export async function collectionName(uri: string): Promise<string> {
   }
 }
 
+/** Komuttan hemen sonra durumun yeniden okunması için. */
+export const changes = new EventTarget();
+
 export async function control(action: MusicControl): Promise<void> {
+  try {
+    await run(action);
+  } finally {
+    changes.dispatchEvent(new Event('change'));
+  }
+}
+
+async function run(action: MusicControl): Promise<void> {
   if (action === 'pause') return void (await pause());
   if (action === 'next') return void (await api('POST', '/me/player/next'));
   if (action === 'prev') return void (await api('POST', '/me/player/previous'));

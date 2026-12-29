@@ -22,7 +22,7 @@ function enqueue(state: HostState, track: Omit<Track, 'id'>, log_: () => void) {
 /** Yalnızca anlamlı değişiklikte (parça, duraklatma, sarma) durum güncellenir. */
 function sameMoment(a: NowPlaying, b: NowPlaying): boolean {
   const expected = a.progress + (a.playing ? b.at - a.at : 0);
-  return a.title === b.title && a.artist === b.artist && a.playing === b.playing && Math.abs(expected - b.progress) < 2500;
+  return a.title === b.title && a.artist === b.artist && a.playing === b.playing && a.shuffle === b.shuffle && Math.abs(expected - b.progress) < 2500;
 }
 
 /** Oyuncu başına en son arama. */

@@ -65,7 +65,7 @@ function GmMusic({ pub, send }: ControlProps) {
           {now?.playing ? '⏸️' : '▶️'}
         </button>
         <button aria-label="Sonraki şarkı" onClick={() => send('jb_control', 'next')}>⏭️</button>
-        <button aria-label="Karışık çalmayı aç ya da kapat" onClick={() => send('jb_control', 'shuffle')}>🔀</button>
+        <button class={now?.shuffle ? 'on' : ''} aria-pressed={!!now?.shuffle} aria-label="Karışık çalmayı aç ya da kapat" onClick={() => send('jb_control', 'shuffle')}>🔀</button>
       </div>
       {playlist && (
         <div class="row between nowrap">
