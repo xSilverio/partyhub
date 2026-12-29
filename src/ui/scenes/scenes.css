@@ -33,7 +33,9 @@
 .creator-shapes small { font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
 .creator-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
 .creator-colors button { min-height: 46px; min-width: 0; padding: 0; font-size: 11px; }
-.creator .on { outline: 4px solid #ffd45c; outline-offset: -2px; }
+.creator-sets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.creator-sets button { min-height: 44px; padding: 4px 8px; }
+.creator-sets small { opacity: .7; }
 .creator-colors .on { outline: 4px solid #fff; box-shadow: 0 0 0 6px #2a1424; z-index: 1; }
 .perk { display: flex; flex-direction: column; text-align: left; gap: 4px; }
 .roster { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }

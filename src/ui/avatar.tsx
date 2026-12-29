@@ -1,7 +1,7 @@
 // Karakter çizimleri (boydan ve yüz portresi) ile karakter + avantaj oluşturucu.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { GROUPS, OPTIONS, decodeAvatar, encodeAvatar, lookOf, randomAvatar, type Group, type Look } from '../avatar';
+import { GROUPS, OPTIONS, decodeAvatar, encodeAvatar, lookOf, randomAvatar, type Group, type HairSet, type Look } from '../avatar';
 import { PERKS, isPerk, type PerkId } from '../perks';
 import type { PrivateView, PublicGame } from '../engine/views';
 import { Countdown } from './countdown';
@@ -46,6 +46,8 @@ export const Avatar = ({ code, size = 1, mood = 'idle', lazy }: DrawProps) => <D
 /** Yüz portresi, 40×40 iri piksel. */
 export const Bust = ({ code, size = 1.5, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} size={size} mood={mood} lazy={lazy} draw={bust} w={BUST} h={BUST} />;
 
+const SETS: HairSet[] = ['Erkek', 'Kadın'];
+const inSet = (set: HairSet) => OPTIONS[rowOf('hair')]!.values.filter((v) => v.sets?.includes(set)).length;
 const rowOf = (key: keyof Look) => OPTIONS.findIndex((o) => o.key === key);
 /** Boydan çizimde seçilen parçalar. */
 const ON_BODY: (keyof Look)[] = ['body', 'height', 'outfit', 'bottom', 'shoes', 'prop'];
@@ -54,6 +56,9 @@ const NEEDS: Partial<Record<keyof Look, (keyof Look)[]>> = { beardColor: ['beard
 /** Seçilen parçanın üstünü örten, küçük resimde çıkarılanlar. */
 const HIDES: Partial<Record<keyof Look, (keyof Look)[]>> = { hair: ['hat'], hairColor: ['hat'], streak: ['hat'], eyes: ['glasses'], eyeColor: ['glasses'], brows: ['glasses'], makeup: ['glasses'], earring: ['hat'], mouth: ['beard'], lips: ['beard'] };
 
+/** Listede kısadan uzuna, sonra toplananlar, en sonda seyrek ve kazınmış olanlar. */
+const hairRank = (h: Look['hair']) => (h.kind ? 30 : h.tie ? 20 : h.back * 3 + h.sides);
+
 /** `joke`: şaka parçaları da sunulur ve başta durur. */
 function Builder({ picks, change, clock, joke }: { picks: number[]; change: (next: number[]) => void; clock?: ComponentChildren; joke?: boolean }) {
   // Kategori değişince liste baştan görünür.
@@ -61,6 +66,8 @@ function Builder({ picks, change, clock, joke }: { picks: number[]; change: (nex
   const show = () => chips.current?.scrollIntoView({ block: 'nearest' });
   const [group, setGroup] = useState<Group>('Yüz');
   const [key, setKey] = useState<keyof Look>('skin');
+  // Seçilene kadar eldeki saçın listesi açıktır; seçilince 🎲 de bu listeden saç verir.
+  const [chosenSet, setSet] = useState<HairSet>();
   const [past, setPast] = useState<number[][]>([]);
   const set = (next: number[]) => {
     setPast([...past.slice(-19), picks]);
@@ -74,7 +81,10 @@ function Builder({ picks, change, clock, joke }: { picks: number[]; change: (nex
   const hidden = [...(HIDES[option.key] ?? []), ...(onBody ? [] : ['prop' as const])].map(rowOf);
   const preview = (i: number) => encodeAvatar(picks.map((v, r) => (r === row ? i : hidden.includes(r) ? 0 : v)));
   const swatches = option.values.some((v) => v.swatch);
-  const choices = option.values.map((v, i) => ({ ...v, i })).filter((v) => joke || !v.silly || picks[row] === v.i);
+  const split = !!option.values[0]!.sets;
+  const hairSet = chosenSet ?? option.values[picks[row]!]!.sets?.[0] ?? 'Erkek';
+  const choices = option.values.map((v, i) => ({ ...v, i })).filter((v) => (joke || !v.silly || picks[row] === v.i) && (!split || v.sets!.includes(hairSet)));
+  if (split) choices.sort((a, b) => hairRank(a.v as Look['hair']) - hairRank(b.v as Look['hair']));
   if (joke) choices.sort((a, b) => Number(!!b.silly) - Number(!!a.silly));
   const Thumb = onBody ? Avatar : Bust;
   const code = encodeAvatar(picks);
@@ -86,7 +96,7 @@ function Builder({ picks, change, clock, joke }: { picks: number[]; change: (nex
         <Bust code={code} size={3} />
         <Avatar code={code} />
         <div class="col">
-          <button aria-label="Rastgele karakter" onClick={() => set(randomAvatar(Math.random, joke))}>🎲</button>
+          <button aria-label="Rastgele karakter" onClick={() => set(randomAvatar(Math.random, joke, chosenSet))}>🎲</button>
           <button aria-label="Son değişikliği geri al" disabled={!past.length} onClick={() => (change(past.at(-1)!), setPast(past.slice(0, -1)))}>↩️</button>
         </div>
       </div>
@@ -101,7 +111,12 @@ function Builder({ picks, change, clock, joke }: { picks: number[]; change: (nex
       <nav class="creator-chips" ref={chips}>
         {shown.map((o) => <button key={o.key} class={o === option ? 'on' : ''} aria-pressed={o === option} onClick={() => (setKey(o.key), show())}>{joke && o.values.some((v) => v.silly) ? '🤪 ' : ''}{o.label}</button>)}
       </nav>
-      <div class={swatches ? 'creator-colors' : 'creator-shapes'} key={option.key}>
+      {split && (
+        <nav class="creator-sets" aria-label="Saç listesi">
+          {SETS.map((s) => <button key={s} class={s === hairSet ? 'on' : ''} aria-pressed={s === hairSet} onClick={() => (setSet(s), show())}>{s} <small>{inSet(s)}</small></button>)}
+        </nav>
+      )}
+      <div class={swatches ? 'creator-colors' : 'creator-shapes'} key={option.key + (split ? hairSet : '')}>
         {choices.map(({ i, ...v }) => (
           <button key={v.name} class={picks[row] === i ? 'on' : ''} aria-pressed={picks[row] === i} aria-label={v.swatch ? `${option.label} ${v.name}` : undefined}
             style={v.swatch ? { background: v.swatch } : undefined} onClick={() => picks[row] !== i && set(picks.map((p, r) => (r === row ? i : p)))}>

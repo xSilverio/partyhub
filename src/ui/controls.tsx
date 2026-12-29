@@ -8,6 +8,7 @@ import { GameCard } from './cards/body';
 import { DuelCard, IceBreakerCard } from './cards/versus';
 import { Avatar, Bust } from './avatar';
 import { Penalties } from './penalties';
+import { People } from './pick';
 
 export interface ControlProps {
   pub: PublicView;
@@ -19,8 +20,11 @@ export interface ControlProps {
 const TONES: Record<string, string> = { yes: 'go', ok: 'go', done: 'go', accept: 'go', taboo: 'ban', truth: 'truth', dare: 'dare' };
 const toneFor = (o: { value: string; icon?: string }) => (o.icon ? TONES[o.value.split(':')[0]!] ?? '' : '');
 
-export function ActionPanel({ data, send, quiet }: { data: PrivateGame; send: ControlProps['send']; quiet?: boolean }) {
+/** `players` verilirse kişi şıkları yüzleriyle, karakter penceresindeki gibi kare kare durur. */
+export function ActionPanel({ data, send, quiet, players }: { data: PrivateGame; send: ControlProps['send']; quiet?: boolean; players?: PublicView['players'] }) {
   const a = data.action;
+  const face = (id: string) => players?.find((p) => p.id === id)?.avatar;
+  const people = !!a && a.options.length > 1 && !a.options.some((o) => o.avatar) && a.options.some((o) => face(o.value));
   // Sunucu onayını beklemeden dokunulan şık işaretlenir; soru değişince sıfırlanır.
   const asked = a ? `${a.title}|${a.options.map((o) => o.value).join()}` : '';
   const [tapped, setTapped] = useState({ asked: '', value: '' });
@@ -46,14 +50,14 @@ export function ActionPanel({ data, send, quiet }: { data: PrivateGame; send: Co
               <button class="primary">Gönder ✔</button>
             </form>
           )}
-          <div class={a.options.length > 1 ? `grid ${a.options.length === 3 && a.options.every((o) => o.icon) ? 'three' : ''}` : 'col'}>
+          <div class={people ? 'pick-people' : a.options.length > 1 ? `grid ${a.options.length === 3 && a.options.every((o) => o.icon) ? 'three' : ''}` : 'col'}>
             {a.options.map((o) => (
               <button
                 key={o.value}
                 class={`choice ${toneFor(o)} ${(mine || a.selected) === o.value ? 'on' : ''}`}
                 onClick={() => (setTapped({ asked, value: o.value }), send(a.command, o.value))}
               >
-                <Bust code={o.avatar} size={2} />
+                <Bust code={o.avatar ?? (people ? face(o.value) : undefined)} size={people ? 1.5 : 2} />
                 {o.icon && <span class="icon"><EmojiIcon emoji={o.icon} /></span>}
                 {o.label}
               </button>
@@ -180,7 +184,7 @@ export function Central({ pub, me, send }: ControlProps) {
       </div>
       <div class="dock">
         {/* Bu iki oyunda bilgi satırını kartın kendisi gösterir. */}
-        {me.game && <ActionPanel data={me.game} send={send} quiet={g.id === 'taboo' || g.id === 'charades'} />}
+        {me.game && <ActionPanel data={me.game} players={pub.players} send={send} quiet={g.id === 'taboo' || g.id === 'charades'} />}
         {g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id && (
           <button class="primary" onClick={() => send('next')}>Sırayı ver ▶</button>
         )}
@@ -202,11 +206,7 @@ export function DuelMenu({ pub, me, send, close }: ControlProps & { close: () =>
       {!busy.has(me.id) && (
         <div class="col">
           <div class="muted">Rakip seç</div>
-          {rivals.map((p) => (
-            <button key={p.id} disabled={busy.has(p.id)} onClick={() => (send('duel_challenge', p.id), close())}>
-              {p.name}
-            </button>
-          ))}
+          <People list={rivals} disabled={(id) => busy.has(id)} onPick={(id) => (send('duel_challenge', id), close())} />
           {!rivals.length && <div class="muted">Başka oyuncu yok.</div>}
         </div>
       )}

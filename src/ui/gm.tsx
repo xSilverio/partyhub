@@ -1,17 +1,30 @@
-// Sürüklenebilir sağ/sol kenar menüsü: herkese "Ana menü", GM'e ayrıca "GM" bölümü.
+// Sürüklenebilir sağ/sol kenar menüsü: herkese ikili oyunlar, GM'e ayrıca oyun, ayar, TV ve kişi sekmeleri.
 // Yalnızca herkese açık durumu kullanır; gizli rol/seçim gösteremez.
-import { GAMES, infoOf } from '../games';
+import { GAMES, infoOf, type GameMode } from '../games';
 import { useRef, useState } from 'preact/hooks';
 import { MATCH_MODES } from '../engine/iceMatch';
 import { PENALTY_MODES } from '../engine/penalty';
 import { TIMERS, type TimerId } from '../engine/times';
 import { THEME_NAMES } from '../theme';
-import { GAME_NAMES, THEMES, type GameId } from '../types';
+import { THEMES, type GameId } from '../types';
 import type { ControlProps } from './controls';
+import { Chips, People, Tabs } from './pick';
+import { EmojiIcon } from './scenes/PixelIcon';
 
 const POS = 'ph.gmpos';
 /** Tıpkısının Aynısı iki oynanışıyla listenin başında ayrıca durur. */
 const GROUP_GAMES: GameId[] = ['whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades', 'twotruths'];
+
+type Tab = 'game' | 'pairs' | 'rules' | 'tv' | 'people';
+const TABS: { id: Tab; icon: string; label: string }[] = [
+  { id: 'game', icon: '🎮', label: 'Oyun' },
+  { id: 'pairs', icon: '⚔️', label: 'İkili' },
+  { id: 'rules', icon: '⏱️', label: 'Ayar' },
+  { id: 'tv', icon: '📺', label: 'TV' },
+  { id: 'people', icon: '👥', label: 'Kişi' },
+];
+/** TV'de ara bir değer seçiliyse o da listede görünür. */
+const steps = (list: number[], now: number): [number, string][] => [...new Set([...list, now])].sort((a, b) => a - b).map((n) => [n, `%${n}`]);
 
 /** Ana ekranın ayarları; TV kendi değerlerini `pub.tv` ile bildirir. */
 function TvSection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
@@ -19,29 +32,11 @@ function TvSection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
   const set = (value: string) => send('tv_set', value);
   return (
     <>
-      <div class="muted">Ana ekran (TV)</div>
-      <div class="row between nowrap">
-        <span class="grow">Sahne sesi %{volume}</span>
-        <button aria-label="TV sesini kıs" disabled={volume <= 0} onClick={() => set(`volume:${Math.max(0, volume - 10)}`)}>−</button>
-        <button aria-label="TV sesini aç" disabled={volume >= 100} onClick={() => set(`volume:${Math.min(100, volume + 10)}`)}>+</button>
-      </div>
-      <div class="row between nowrap">
-        <span class="grow">Yazı boyutu %{text}</span>
-        <button aria-label="TV yazılarını küçült" disabled={text <= 80} onClick={() => set(`text:${Math.max(80, text - 10)}`)}>A−</button>
-        <button aria-label="TV yazılarını büyüt" disabled={text >= 180} onClick={() => set(`text:${Math.min(180, text + 10)}`)}>A+</button>
-      </div>
-      <div class="grid">
-        <button class={device === 'computer' ? 'on' : ''} onClick={() => set('device:computer')}>🖥️ Bilgisayar</button>
-        <button class={device === 'tablet' ? 'on' : ''} onClick={() => set('device:tablet')}>📱 Tablet</button>
-      </div>
-      <button class={intro ? 'on' : ''} aria-pressed={intro} onClick={() => set(`intro:${intro ? 'off' : 'on'}`)}>
-        Giriş animasyonları: {intro ? 'açık' : 'kapalı'}
-      </button>
-      {pub.started && (
-        <button class={pub.tvSettings ? 'on' : ''} aria-pressed={pub.tvSettings} onClick={() => send('toggle_tv_settings')}>
-          ⚙️ {pub.tvSettings ? 'TV kurulum ayarlarını gizle' : 'TV kurulum ayarlarını göster'}
-        </button>
-      )}
+      <Chips label="Sahne sesi" list={steps([0, 30, 50, 70, 100], volume)} value={volume} onPick={(v) => set(`volume:${v}`)} />
+      <Chips label="Yazı boyutu" list={steps([80, 100, 120, 140, 160, 180], text)} value={text} onPick={(v) => set(`text:${v}`)} />
+      <Chips label="Ekran" list={[['computer', '🖥️ Bilgisayar'], ['tablet', '📱 Tablet']]} value={device} onPick={(v) => set(`device:${v}`)} />
+      <Chips label="Giriş animasyonları" list={[['on', 'Açık'], ['off', 'Kapalı']]} value={intro ? 'on' : 'off'} onPick={(v) => set(`intro:${v}`)} />
+      {pub.started && <Chips label="TV kurulum ayarları" list={[['on', 'Görünsün'], ['off', 'Gizli']]} value={pub.tvSettings ? 'on' : 'off'} onPick={() => send('toggle_tv_settings')} />}
     </>
   );
 }
@@ -52,11 +47,30 @@ export function SideMenu({ pub, me, send }: ControlProps) {
   const [pos, setPos] = useState<{ side: 'left' | 'right'; y: number }>(() =>
     JSON.parse(localStorage.getItem(POS) ?? '{"side":"right","y":40}'),
   );
+  const [picked, setTab] = useState<Tab>('game');
+  const [target, setTarget] = useState('');
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const others = pub.players.filter((p) => p.id !== me.id);
   const inIce = new Set(pub.ices.flatMap((s) => [s.a, s.b]));
   const inDuel = new Set(pub.duels.filter((d) => d.status !== 'done').flatMap((d) => [d.a, d.b]));
   const invite = (type: string, id: string) => (send(type, id), setOpen(false));
+
+  const pairing = pub.started && !pub.final;
+  // Yetkisi olmayan yalnızca ikili oyunları görür.
+  const tab: Tab = me.isGm ? picked : 'pairs';
+  const rivalName = others.find((p) => p.id === target)?.name;
+  const rival = rivalName === undefined ? '' : target;
+  const modes = (go: (mode: string) => void) => (
+    <div class="col">{Object.entries(MATCH_MODES).map(([mode, label]) => <button key={mode} onClick={() => go(mode)}>{label}</button>)}</div>
+  );
+  const tile = (id: GameId, mode?: GameMode, hint?: string) => {
+    const { name, icon } = infoOf(id, mode);
+    return (
+      <button key={id + (mode ?? '')} onClick={() => start(mode ? `${id}:${mode}` : id)}>
+        <span class="icon"><EmojiIcon emoji={icon} /></span>{name}{hint && <small class="game-hint">{hint}</small>}
+      </button>
+    );
+  };
 
   const down = (e: PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -91,117 +105,109 @@ export function SideMenu({ pub, me, send }: ControlProps) {
       </button>
       {open && (
         <aside class={`gm-panel ${pos.side}`}>
-          <div class="row between panel-head">
-            <b>Ana menü</b>
-            <button aria-label="Menüyü kapat" onClick={() => setOpen(false)}>✕</button>
+          <div class="panel-head col">
+            <div class="row between">
+              <b>{me.isGm ? 'GM menüsü' : 'Ana menü'}</b>
+              <button aria-label="Menüyü kapat" onClick={() => setOpen(false)}>✕</button>
+            </div>
+            {me.isGm && <Tabs list={TABS} value={tab} onPick={setTab} />}
           </div>
-          {!pub.final && pub.started && (
+          {tab === 'pairs' && (pairing ? (
             <>
-              <div class="muted">İkili oyun isteği: {GAMES.ice_breaker.icon} {GAMES.ice_breaker.short} · {GAMES.duel.icon} {GAMES.duel.short}</div>
-              {others.map((p) => (
-                <div class="row between nowrap" key={p.id}>
-                  <span class="grow">{p.name}</span>
-                  <button aria-label={`${p.name} kişisine ${GAMES.ice_breaker.short} isteği`} disabled={inIce.has(me.id) || inIce.has(p.id)} onClick={() => invite('ice_start', p.id)}>🧊</button>
-                  <button aria-label={`${p.name} kişisine düello isteği`} disabled={inDuel.has(me.id) || inDuel.has(p.id)} onClick={() => invite('duel_challenge', p.id)}>⚔️</button>
-                </div>
-              ))}
+              <div class="muted">Birini seç, sonra oyunu seç.</div>
+              <People list={others} value={rival} onPick={setTarget} />
               {!others.length && <div class="muted">Başka oyuncu yok.</div>}
+              {!!others.length && (
+                <div class="grid">
+                  <button class="primary" disabled={!rival || inIce.has(me.id) || inIce.has(rival)} onClick={() => invite('ice_start', rival)}>{GAMES.ice_breaker.icon} {GAMES.ice_breaker.short}</button>
+                  <button class="primary" disabled={!rival || inDuel.has(me.id) || inDuel.has(rival)} onClick={() => invite('duel_challenge', rival)}>{GAMES.duel.icon} {GAMES.duel.short}</button>
+                </div>
+              )}
               {inIce.has(me.id) && <button onClick={() => send('ice_end')}>{GAMES.ice_breaker.short} sohbetini bitir</button>}
               {!inIce.has(me.id) && !!others.length && (
                 <>
-                  <div class="muted">🧊 Beni eşleştir</div>
-                  <div class="col">
-                    {Object.entries(MATCH_MODES).map(([mode, label]) => (
-                      <button key={mode} onClick={() => invite('ice_match', mode)}>{label}</button>
-                    ))}
-                  </div>
+                  <h3 class="menu-head">🧊 Beni eşleştir</h3>
+                  {modes((mode) => invite('ice_match', mode))}
+                </>
+              )}
+              {me.isGm && !!others.length && (
+                <>
+                  <h3 class="menu-head">🧊 Herkesi eşleştir</h3>
+                  <div class="muted">Süren ikililer yenilenir.</div>
+                  {modes((mode) => (!pub.ices.length || confirm(`Süren ${GAMES.ice_breaker.short} ikilileri bitip yeniden eşleştirilsin mi?`)) && invite('ice_match_all', mode))}
+                  {!!pub.ices.length && <button onClick={() => send('ice_end_all')}>Tüm ikilileri bitir</button>}
                 </>
               )}
             </>
-          )}
-          {me.isGm && (
-          <>
-          <h3 class="menu-head">GM</h3>
-          {pub.started && !pub.final && !!others.length && (
-            <>
-              <div class="muted">🧊 Herkesi eşleştir (süren ikililer yenilenir)</div>
-              <div class="col">
-                {Object.entries(MATCH_MODES).map(([mode, label]) => (
-                  <button key={mode} onClick={() => (!pub.ices.length || confirm(`Süren ${GAMES.ice_breaker.short} ikilileri bitip yeniden eşleştirilsin mi?`)) && invite('ice_match_all', mode)}>{label}</button>
-                ))}
-                {!!pub.ices.length && <button onClick={() => send('ice_end_all')}>Tüm ikilileri bitir</button>}
-              </div>
-            </>
-          )}
-          {/* İleri götüren düğme sağda, bitiren solda. */}
-          {!pub.started ? (
-            <button class="primary" onClick={() => (send('start_party'), setOpen(false))}>▶ Oyunu başlat</button>
-          ) : pub.game ? (
-            <>
-              <button class={pub.game.paused ? 'on' : ''} onClick={() => send('toggle_pause')}>
-                {pub.game.paused ? '▶ Süreyi sürdür' : '⏸ Süreyi durdur'}
-              </button>
-              <div class="grid">
-                <button onClick={() => confirm('Oyun bitirilsin mi?') && send('end_game')}>Oyunu bitir</button>
-                <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
-              </div>
-            </>
-          ) : pub.final ? (
-            <div class="grid">
-              <button onClick={() => confirm('Skorlar ve olaylar silinip yeni parti başlasın mı?') && send('new_party')}>Yeni parti</button>
-              <button class="primary" onClick={() => send('final_next')}>Final: sonraki ▶</button>
-            </div>
           ) : (
+            <div class="muted">{pub.final ? 'Parti finalde.' : 'İkili oyunlar parti başlayınca açılır.'}</div>
+          ))}
+          {tab === 'game' && (
             <>
-              <div class="grid">
-                <button onClick={() => start('lookalike')}>{GAME_NAMES.lookalike}<small class="game-hint">en benzeyen kazanır</small></button>
-                <button onClick={() => start('lookalike:funny')}>{infoOf('lookalike', 'funny').name}<small class="game-hint">en komik karakter kazanır</small></button>
-                {GROUP_GAMES.map((g) => (
-                  <button key={g} onClick={() => start(g)}>{GAME_NAMES[g]}</button>
-                ))}
-              </div>
-              <button class="primary" onClick={() => confirm('Parti bitirilip finale geçilsin mi?') && send('final_start')}>Partiyi bitir 🏆</button>
+              {/* İleri götüren düğme sağda, bitiren solda. */}
+              {!pub.started ? (
+                <button class="primary" onClick={() => (send('start_party'), setOpen(false))}>▶ Oyunu başlat</button>
+              ) : pub.game ? (
+                <>
+                  <button class={pub.game.paused ? 'on' : ''} onClick={() => send('toggle_pause')}>
+                    {pub.game.paused ? '▶ Süreyi sürdür' : '⏸ Süreyi durdur'}
+                  </button>
+                  <div class="grid">
+                    <button onClick={() => confirm('Oyun bitirilsin mi?') && send('end_game')}>Oyunu bitir</button>
+                    <button class="primary" onClick={() => send('next')}>Sonraki ▶</button>
+                  </div>
+                </>
+              ) : pub.final ? (
+                <div class="grid">
+                  <button onClick={() => confirm('Skorlar ve olaylar silinip yeni parti başlasın mı?') && send('new_party')}>Yeni parti</button>
+                  <button class="primary" onClick={() => send('final_next')}>Final: sonraki ▶</button>
+                </div>
+              ) : (
+                <>
+                  <div class="pick-games">
+                    {tile('lookalike', undefined, 'en benzeyen kazanır')}
+                    {tile('lookalike', 'funny', 'en komik kazanır')}
+                    {GROUP_GAMES.map((g) => tile(g))}
+                  </div>
+                  <button class="primary" onClick={() => confirm('Parti bitirilip finale geçilsin mi?') && send('final_start')}>Partiyi bitir 🏆</button>
+                </>
+              )}
+              {me.undo && (
+                <button onClick={() => confirm(`Şu puanlar geri alınsın mı?\n${me.undo}`) && send('undo_points')}>↩️ Son puanı geri al: {me.undo}</button>
+              )}
             </>
           )}
-          <button class={pub.qr ? 'on' : ''} aria-pressed={pub.qr} onClick={() => (send('toggle_qr'), setOpen(false))}>
-            📱 {pub.qr ? 'Karekodu gizle' : 'Karekodu TV\'de göster'}
-          </button>
-          {me.undo && (
-            <button onClick={() => confirm(`Şu puanlar geri alınsın mı?\n${me.undo}`) && send('undo_points')}>↩️ Son puanı geri al: {me.undo}</button>
+          {tab === 'rules' && (
+            <>
+              <Chips label="Cezalar" list={Object.entries(PENALTY_MODES)} value={pub.penaltyMode as string} onPick={(v) => send('set_penalty', v)} />
+              <h3 class="menu-head">Süreler</h3>
+              <div class="muted">Sıradaki turdan itibaren geçerli.</div>
+              {(Object.keys(TIMERS) as TimerId[]).map((t) => (
+                <Chips key={t} label={TIMERS[t].label} list={TIMERS[t].choices.map((s) => [s, `${s} sn`])} value={pub.times[t]} onPick={(s) => send('set_time', `${t}:${s}`)} />
+              ))}
+              <h3 class="menu-head">Görünüm</h3>
+              <Chips label="Tema" list={THEMES.map((t) => [t, THEME_NAMES[t]])} value={pub.theme} onPick={(t) => send('set_theme', t)} />
+            </>
           )}
-          <label class="row between nowrap">
-            <span class="grow">Cezalar</span>
-            <select value={pub.penaltyMode} onChange={(e) => send('set_penalty', e.currentTarget.value)}>
-              {Object.entries(PENALTY_MODES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
-          </label>
-          <div class="muted">Süreler (sıradaki turdan itibaren)</div>
-          {(Object.keys(TIMERS) as TimerId[]).map((t) => (
-            <label class="row between nowrap" key={t}>
-              <span class="grow">{TIMERS[t].label}</span>
-              <select value={String(pub.times[t])} onChange={(e) => send('set_time', `${t}:${e.currentTarget.value}`)}>
-                {TIMERS[t].choices.map((s) => <option key={s} value={String(s)}>{s} sn</option>)}
-              </select>
-            </label>
-          ))}
-          <TvSection pub={pub} send={send} />
-          <div class="muted">Tema</div>
-          <div class="grid">
-            {THEMES.map((t) => (
-              <button key={t} class={pub.theme === t ? 'on' : ''} onClick={() => send('set_theme', t)}>
-                {THEME_NAMES[t]}
+          {tab === 'tv' && (
+            <>
+              <button class={pub.qr ? 'on' : ''} aria-pressed={pub.qr} onClick={() => (send('toggle_qr'), setOpen(false))}>
+                📱 {pub.qr ? 'Karekodu gizle' : 'Karekodu TV\'de göster'}
               </button>
-            ))}
-          </div>
-          <div class="muted">Oyuncular</div>
-          {others.map((p) => (
-            <div class="row between nowrap" key={p.id}>
-              <span class="grow">{p.online ? '🟢' : '⚪'} {p.name}</span>
-              <button onClick={() => confirm(`GM yetkisi ${p.name} kişisine devredilsin mi?`) && send('transfer_gm', p.id)}>👑 Devret</button>
-              <button onClick={() => confirm(`${p.name} çıkarılsın mı?`) && send('kick', p.id)}>Çıkar</button>
-            </div>
-          ))}
-          </>
+              <TvSection pub={pub} send={send} />
+            </>
+          )}
+          {tab === 'people' && (
+            <>
+              <People list={others} value={rival} onPick={setTarget} mark={(p) => (p.online ? '🟢 ' : '⚪ ')} />
+              {!others.length && <div class="muted">Başka oyuncu yok.</div>}
+              {!!others.length && (
+                <div class="grid">
+                  <button disabled={!rival} onClick={() => confirm(`${rivalName} çıkarılsın mı?`) && send('kick', rival)}>Çıkar</button>
+                  <button disabled={!rival} onClick={() => confirm(`GM yetkisi ${rivalName} kişisine devredilsin mi?`) && send('transfer_gm', rival)}>👑 GM yap</button>
+                </div>
+              )}
+            </>
           )}
         </aside>
       )}

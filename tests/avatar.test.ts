@@ -67,6 +67,33 @@ describe('karakter kodu', () => {
   });
 });
 
+describe('saç listeleri', () => {
+  const row = OPTIONS.findIndex((o) => o.key === 'hair'), hairs = OPTIONS[row]!.values;
+  const count = (set: 'Erkek' | 'Kadın') => hairs.filter((v) => v.sets!.includes(set)).length;
+
+  it('her saç en az bir listede, adlar tekil, eski sıralar yerinde', () => {
+    expect(hairs.every((v) => v.sets!.length > 0)).toBe(true);
+    expect(new Set(hairs.map((v) => v.name)).size).toBe(hairs.length);
+    expect([hairs[0]!.name, hairs[7]!.name, hairs[47]!.name]).toEqual(['Dağınık kısa', 'Üç numara', 'Rasta topuz']);
+    expect(count('Erkek')).toBeGreaterThanOrEqual(70);
+    expect(count('Kadın')).toBeGreaterThanOrEqual(40);
+  });
+
+  it('kod en çok iki haneli sıra taşır', () => {
+    for (const o of OPTIONS) expect(o.values.length).toBeLessThanOrEqual(100);
+  });
+
+  it('rastgele karakter seçili listeden saç alır', () => {
+    const beard = OPTIONS.findIndex((o) => o.key === 'beard');
+    for (let i = 0; i < 200; i++) {
+      expect(hairs[randomAvatar(Math.random, false, 'Erkek')[row]!]!.sets).toContain('Erkek');
+      const k = randomAvatar(Math.random, false, 'Kadın');
+      expect(hairs[k[row]!]!.sets).toContain('Kadın');
+      expect(k[beard]).toBe(0);
+    }
+  });
+});
+
 describe('Tıpkısının Aynısı', () => {
   type Play = Awaited<ReturnType<typeof play>>;
   const ready = async (p: Play, names: string[], code = CODE) => {

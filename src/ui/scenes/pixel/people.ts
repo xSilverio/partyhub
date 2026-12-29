@@ -35,6 +35,11 @@ export function fringeDepth(f: HairStyle['fringe'], u: number, c: number): numbe
     case 'slick': return 0.8 + Math.abs(u) * 0.6;
     case 'wispy': return Math.abs(u) > 0.55 ? 4.4 : 1 + (Math.abs(c) % 4 === 1 ? 2 : 0);
     case 'high': return Math.abs(u) > 0.6 ? 0.2 : 0.7;
+    case 'crop': return 2 + (c & 1) * 0.7;
+    case 'comma': return u < -0.3 ? 0.8 + (-0.3 - u) * 3 : 1 + Math.sin(((u + 0.3) / 1.3) * Math.PI) * 3.2;
+    case 'curtain': return Math.abs(u) < 0.12 ? 0.4 : 2 + Math.abs(u) * 2.4;
+    case 'emo': return 1.2 + (u + 1) * 2.3;
+    case 'peak': return Math.abs(u) < 0.22 ? 1.4 : Math.abs(u) < 0.8 ? -0.7 : 0.8;
     default: return 0;
   }
 }
@@ -65,6 +70,7 @@ function build(who: Look, mood: Mood, look: number, step: boolean): HTMLCanvasEl
     const tex = (c: number, y: number, base = 2) =>
       hs.tex === 'curly' ? (hash(c * 3 + y * 17, 5) > 0.62 ? 3 : hash(c + y * 9, 7) > 0.66 ? 1 : base)
       : hs.tex === 'wavy' ? ((c + Math.round(Math.sin(y * 0.9) * 1.4) + 40) % 4 === 0 ? 1 : base)
+      : hs.tex === 'rows' ? ((c + 40) % 3 === 0 ? 0 : 3)
       : hs.tex === 'dreads' ? ((c + 40) % 3 === 0 ? 0 : (y % 3 === 0 ? 1 : base))
       : (c + 40) % 4 === 0 ? 1 : base;
 
@@ -279,8 +285,8 @@ function tieBack(hs: HairStyle, t: number, H: number, P: At, M: At, lock: Lock, 
 function hairFront(who: Look, face: number[], t: number, H: number, P: At, M: At, lock: Lock, tex: Tex) {
   const hs = who.hair, hair = who.hairColor;
   if (hs.kind === 'bald') return P(-3, t + 1, 3, 1, who.skin, 4);
-  const thin = hs.kind === 'thin', buzz = hs.kind === 'buzz', hawk = hs.tie === 'mohawk';
-  const rise = buzz ? 1 : 2 + (hs.top > 2 ? 1 : 0), shaved = hs.sides === 0;
+  const thin = hs.kind === 'thin', buzz = hs.kind === 'buzz' || hs.kind === 'shadow', hawk = hs.tie === 'mohawk';
+  const rise = hs.kind === 'shadow' ? 0 : buzz ? 1 : 2 + (hs.top > 2 ? 1 : 0), shaved = hs.sides === 0;
   for (let c = -H; c < H; c++) {
     const u = (c + 0.5) / H, e = Math.abs(u), edge = Math.abs(c + 0.5) > (face[3] ?? 6) - 0.5;
     const arch = Math.round((1 - Math.sqrt(Math.max(0, 1 - e * e))) * 5);
@@ -288,19 +294,25 @@ function hairFront(who: Look, face: number[], t: number, H: number, P: At, M: At
     if (hs.fringe === 'spiky') from -= [2, 0, 1][((c % 3) + 3) % 3]!;
     if (hs.fringe === 'messy' && hs.tex !== 'curly' && (c + 40) % 4 === 0) from -= 1;
     if (hs.tex === 'curly') from -= Math.round(hash(c, 11));
+    if (hs.shape === 'flat') from = t - rise - 1 + (e > 0.9 ? 1 : 0);
+    if (hs.shape === 'pomp') from -= e < 0.8 ? 2 : 1;
+    if (hs.shape === 'quiff') from -= Math.round(3 * Math.exp(-(((u - 0.3) / 0.45) ** 2)));
+    if (hs.shape === 'faux') from += e < 0.32 ? -3 : 1;
+    if (thin && hs.comb && e < 0.7) { P(c, t + 1 + (c > 0 ? 1 : 0), 1, 1, hair, 1); if (c & 1) P(c, t, 1, 1, hair, 2); }
     if (thin && e < 0.7) continue;
     if (hawk && Math.abs(c + 0.5) < 2) { from = t - 6; to = t + 1; }
     else if (hawk) { from = t - 1 + arch; to = t + 1; }
-    if (edge) to = Math.max(to, t + SIDE_ROWS[hs.sides]! - (Math.abs(c + 0.5) > H - 1 ? 1 : 0));
+    if (edge && hs.fade !== 3) to = Math.max(to, t + SIDE_ROWS[hs.sides]! - (Math.abs(c + 0.5) > H - 1 ? 1 : 0));
     const inner = hs.sides > 1 && Math.abs(c + 0.5) > (face[8] ?? 6) - 0.5;
     if (inner) to = Math.max(to, t + SIDE_ROWS[hs.sides]! - 2);
     for (let y = from; y <= to; y++) {
       const flat = buzz || (hawk && Math.abs(c + 0.5) > 2) || (shaved && edge);
       const shine = !flat && y === t + (rise > 2 ? -1 : 0) && c < 3 && c > -H + 1;
-      const tone = flat ? ((c + y) % 2 ? 1 : 2) : shine ? 4 : y === from ? 3 : y === to ? 1 : u > 0.75 ? 1 : tex(c, y);
+      const tone = hs.tex === 'waves' ? ((y + (Math.abs(c + 0.5) >> 1)) % 2 ? 0 : 3) : flat ? ((c + y) % 2 ? 1 : 2) : shine ? 4 : y === from ? 3 : y === to ? 1 : u > 0.75 ? 1 : tex(c, y);
       P(c, y, 1, 1, flat ? hair : lock(c), tone);
     }
   }
+  if (hs.line) P(-H + 2, t, 1, 2, who.skin, 1);
   if (hs.tie === 'pony' || hs.tie === 'sidepony' || hs.tie === 'twintails') { P(H - 1, t + (hs.tie === 'sidepony' ? 8 : 3), 2, 1, who.accent, 3); if (hs.tie === 'twintails') P(-H - 1, t + 3, 2, 1, who.accent, 3); }
   if (hs.tie === 'halfup') P(-2, t - 4, 4, 2, hair, 3);
   const braid = (x: number) => { for (let y = 0; y < 11; y++) { P(x, t + 9 + y, 3, 1, hair, y % 3 === 0 ? 0 : y % 3 === 1 ? 3 : 2); } P(x, t + 20, 3, 1, who.accent, 3); P(x + 1, t + 21, 1, 1, hair, 1); };

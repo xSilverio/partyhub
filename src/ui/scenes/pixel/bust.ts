@@ -75,8 +75,9 @@ function build(who: Look, mood: BustMood): HTMLCanvasElement {
 
   // ---- saçın dokusu ----
   const vol = hs.tex === 'curly' ? 5 : hs.tex === 'straight' ? 2 : 3;
-  const R = wide + (hs.kind === 'buzz' ? 1 : vol + (lidded ? Math.min(hs.top, 1) : hs.top) * 1.6);
-  const crown = TOP - (hs.kind === 'buzz' ? 3 : 7 + hs.top * 3 + (hs.fringe === 'spiky' ? -2 : 0));
+  const cropped = hs.kind === 'buzz' || hs.kind === 'shadow';
+  const R = wide + (cropped ? 1 : vol + (lidded ? Math.min(hs.top, 1) : hs.top) * 1.6);
+  const crown = TOP - (cropped ? 3 : 7 + hs.top * 3 + (hs.fringe === 'spiky' ? -2 : 0));
   const texture = (id: number, down = false) => {
     const cell = (x: number, y: number, fx: number, fy: number) => { const row = Math.floor(y / fy); return [((x + (row & 1) * fx / 2) % fx) / fx - 0.5, (y % fy) / fy - 0.5] as const; };
     if (hs.tex === 'curly') {
@@ -85,6 +86,11 @@ function build(who: Look, mood: BustMood): HTMLCanvasElement {
     } else if (hs.tex === 'dreads') {
       decal(id, hair, (x, y) => ((x - C) * (down ? 1 : 1 - (y - crown) / 400) + 300) % 10 < 3, -1);
       decal(id, hair, (x, y) => (y + Math.floor((x + 300) / 10) * 4) % 10 < 3, -1);
+    } else if (hs.tex === 'rows') {
+      // başa yapışık örgü sıraları, arada deri görünür
+      const lane = (x: number, y: number) => (down ? (x + 300) / 9 : Math.atan2(x - C, y - crown + 30) * 6 + 40.15);
+      decal(id, blend(skin, hair, down ? 1 : 0.4), (x, y) => lane(x, y) % 1 < 0.3, down ? -2 : 0);
+      decal(id, hair, (x, y) => lane(x, y) % 1 >= 0.3 && (Math.floor(y * G) + Math.floor(lane(x, y))) % 3 === 0, -1);
     } else {
       // teller tepeden yelpaze gibi iner
       const ray = (x: number, y: number) => {
@@ -185,17 +191,27 @@ function build(who: Look, mood: BustMood): HTMLCanvasElement {
 
   function frontHair() {
     if (hs.kind === 'bald') { D(15, 12, 3, 1, skin, 4); D(14, 13, 1, 1, skin, 4); return; }
-    const hawk = hs.tie === 'mohawk', shaved = hs.sides === 0 || hs.kind === 'buzz';
-    if (shaved) decal(head, blend(skin, hair, 0.62), (x, y) => {
+    const hawk = hs.tie === 'mohawk', shaved = hs.sides === 0 || cropped;
+    if (hs.kind === 'shadow') { decal(head, blend(skin, hair, 0.32), (x, y) => y < TOP + 9 + Math.abs((x - C) / wide) ** 3 * 14 || Math.abs(x - C) > half(y) - 5 && y < 62); return; }
+    if (hs.fade) {
+      // degrade: yukarıda koyu, kulağa doğru deriye karışır
+      const from = [0, 55, 48, 41][hs.fade]!;
+      [0.72, 0.46, 0.22].forEach((k, i) => decal(head, blend(skin, hair, k), (x, y) => {
+        const top = i ? from + (i - 1) * 7 : 0;
+        return Math.abs(x - C) > half(y) - 7 && y >= top && y < from + i * 7;
+      }));
+    } else if (shaved) decal(head, blend(skin, hair, 0.62), (x, y) => {
       const u = (x - C) / wide;
-      return (hs.kind === 'buzz' || hawk) && y < TOP + 9 + Math.abs(u) ** 3 * 12 || Math.abs(x - C) > half(y) - 5 && y < 62;
+      return (cropped || hawk) && y < TOP + 9 + Math.abs(u) ** 3 * 12 || Math.abs(x - C) > half(y) - 5 && y < 62;
     });
     if (hs.kind === 'buzz') {
       const cut = paint(blend(skin, hair, 0.8), [C - R, crown, C + R, 62], (x, y) => {
         const u = (x - C) / R, dy = (58 - y) / (58 - crown);
-        return dy > 0 && u * u + dy * dy <= 1 && (y < TOP + 8 + Math.abs(u) ** 4 * 14 || Math.abs(x - C) > half(y) - 3) ? [u * 0.9, -dy * 0.7] : null;
+        const line = hs.fringe === 'peak' ? TOP + 3 + fringeDepth('peak', u, 0) * 5 : TOP + 8 + Math.abs(u) ** 4 * 14;
+        return dy > 0 && u * u + dy * dy <= 1 && (y < line || !hs.fade && Math.abs(x - C) > half(y) - 3) ? [u * 0.9, -dy * 0.7] : null;
       });
-      decal(cut, blend(skin, hair, 0.8), (x, y) => (Math.floor(x * G) + Math.floor(y * G)) % 3 === 0, -1);
+      if (hs.tex === 'waves') decal(cut, blend(skin, hair, 0.8), (x, y) => Math.floor(Math.hypot((x - C) * 0.7, y - crown + 14) * G) % 3 === 0, -2);
+      else decal(cut, blend(skin, hair, 0.8), (x, y) => (Math.floor(x * G) + Math.floor(y * G)) % 3 === 0, -1);
       return;
     }
     const sideEnd = [54, 66, 94, 118][hs.sides]!;
@@ -205,8 +221,9 @@ function build(who: Look, mood: BustMood): HTMLCanvasElement {
       if (hawk) { const w = 9 - Math.max(0, crown + 6 - y) * 0.2; return a < w && y > crown - 8 + tip * 4 && y < TOP + 10 ? [dx / w * 0.9, -0.3] : null; }
       // dış çizgi
       const spike = hs.fringe === 'spiky' ? (1 - tip) * 11 - 2 : hs.fringe === 'messy' && hs.tex === 'straight' ? (1 - tip) * 4 * hash(lock, 4) : 0;
-      const top = crown - spike, mid = 60, dy = (mid - y) / (mid - top);
-      const edge = y < mid ? R * Math.sqrt(Math.max(0, 1 - Math.max(0, dy) ** (hs.tex === 'straight' ? 2.3 : 2))) + bump(Math.atan2(dx, mid - y) * 20) * 0.7 : R + bump(y) * 0.8 - (y > sideEnd - 10 && hs.sides > 1 ? (y - sideEnd + 10) * 0.25 : 0);
+      const lift = lidded || !hs.shape ? 0 : hs.shape === 'quiff' ? 13 * Math.exp(-(((u - 0.3) / 0.45) ** 2)) : hs.shape === 'pomp' ? 11 : hs.shape === 'faux' ? (Math.abs(u) < 0.34 ? 12 - tip * 5 : -4) : 1;
+      const top = crown - spike - lift, mid = 60, dy = (mid - y) / (mid - top);
+      const edge = y < mid ? R * Math.sqrt(Math.max(0, 1 - Math.max(0, dy) ** (hs.shape === 'flat' ? 9 : hs.shape === 'pomp' ? 3.2 : hs.tex === 'straight' ? 2.3 : 2))) + bump(Math.atan2(dx, mid - y) * 20) * 0.7 : R + bump(y) * 0.8 - (y > sideEnd - 10 && hs.sides > 1 ? (y - sideEnd + 10) * 0.25 : 0);
       if (a > edge || y < top - 4) return null;
       const n: [number, number] = [u * 0.85, y < mid ? -Math.max(0, dy) * 0.62 : 0.05];
       if (hs.kind === 'thin') return a > half(y) - 3 && y > TOP + 12 && y < sideEnd ? n : null;
@@ -219,6 +236,8 @@ function build(who: Look, mood: BustMood): HTMLCanvasElement {
       return a > inner && y < sideEnd - (hs.sides > 1 ? tip * 3 : (a - inner) * 1.2) ? n : null;
     }, 3);
     texture(front);
+    if (hs.kind === 'thin' && hs.comb) decal(head, hair, (x, y) => y < TOP + 13 && y > TOP + 1 && (Math.floor(y * G) + (x > C + 8 ? 1 : 0)) % 2 === 0, 0);
+    if (hs.line && !lidded) for (let i = 0; i < 4; i++) D(13 - (i >> 1), crown * G + 2 + i, 1, 1, blend(skin, hair, 0.12), 2);
   }
 
   function headwear() {

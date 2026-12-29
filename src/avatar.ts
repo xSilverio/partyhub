@@ -2,13 +2,13 @@
 // Sıra ve anlam sabittir: yeni değer listenin, yeni seçenek OPTIONS'ın SONUNA eklenir; eski kodlar böyle bozulmaz.
 // Yalnızca veri: motor ve telefon da okur, çizim sprite.ts ile bust.ts'tedir.
 
-export type Fringe = 'none' | 'bangs' | 'side' | 'sideR' | 'middle' | 'swept' | 'messy' | 'spiky' | 'slick' | 'wispy' | 'high' | 'bowl';
+export type Fringe = 'none' | 'bangs' | 'side' | 'sideR' | 'middle' | 'swept' | 'messy' | 'spiky' | 'slick' | 'wispy' | 'high' | 'bowl' | 'crop' | 'comma' | 'curtain' | 'emo' | 'peak';
 export type Tie = 'pony' | 'highpony' | 'sidepony' | 'topbun' | 'lowbun' | 'messybun' | 'twintails' | 'twinbuns' | 'braid' | 'twinbraids' | 'mohawk' | 'halfup';
 /** Saç modeli parçalardan kurulur; iki çizim de aynı tarifi okur. */
 export interface HairStyle {
-  kind?: 'bald' | 'buzz' | 'thin';
+  kind?: 'bald' | 'buzz' | 'thin' | 'shadow';
   fringe: Fringe;
-  tex: 'straight' | 'wavy' | 'curly' | 'dreads';
+  tex: 'straight' | 'wavy' | 'curly' | 'dreads' | 'rows' | 'waves';
   /** Tepe hacmi 0–3. */
   top: number;
   /** Yanlar: 0 kazınmış, 1 kulak, 2 çene, 3 omuz. */
@@ -16,6 +16,14 @@ export interface HairStyle {
   /** Arkadan dökülen boy: 0 yok, 1 ense, 2 omuz, 3 göğüs, 4 bel. */
   back: number;
   tie?: Tie;
+  /** Kazınmış yanlarda degrade: 1 alçak, 3 yüksek. */
+  fade?: 1 | 2 | 3;
+  /** Tepenin biçimi: düz, önü kalkık, kabarık, ortası dik. */
+  shape?: 'flat' | 'quiff' | 'pomp' | 'faux';
+  /** Jiletle çekilmiş ayrım çizgisi. */
+  line?: boolean;
+  /** Açık tepenin üstüne taranmış teller. */
+  comb?: boolean;
 }
 export type Face = 'oval' | 'round' | 'square' | 'heart' | 'long' | 'diamond' | 'pointed' | 'full';
 export type Eyes = 'almond' | 'round' | 'big' | 'narrow' | 'upturned' | 'downturned' | 'sleepy' | 'lashes' | 'hooded' | 'small' | 'cross';
@@ -52,8 +60,10 @@ export type Group = 'Yüz' | 'Göz' | 'Saç' | 'Vücut' | 'Giysi' | 'Ekstra';
 export const GROUPS: { name: Group; icon: string }[] = [
   { name: 'Yüz', icon: '🙂' }, { name: 'Göz', icon: '👁️' }, { name: 'Saç', icon: '💇' }, { name: 'Vücut', icon: '🧍' }, { name: 'Giysi', icon: '👕' }, { name: 'Ekstra', icon: '👓' },
 ];
-/** `silly`: yalnızca en komik karakter modunda sunulan şaka parçası. */
-export interface Value { name: string; swatch?: string; v: unknown; silly?: boolean }
+/** Saç modellerinin iki listesi. */
+export type HairSet = 'Erkek' | 'Kadın';
+/** `silly`: yalnızca en komik karakter modunda sunulan şaka parçası. `sets`: seçenek iki listeye ayrılıyorsa hangilerinde olduğu. */
+export interface Value { name: string; swatch?: string; v: unknown; silly?: boolean; sets?: HairSet[] }
 export interface Option { key: keyof Look; label: string; group: Group; values: Value[] }
 
 const named = <T,>(list: [T, string][]): Value[] => list.map(([v, name]) => ({ v, name }));
@@ -91,55 +101,100 @@ const BODIES: [string, Body][] = [
 ];
 
 const style = (fringe: Fringe, tex: HairStyle['tex'], top: number, sides: number, back: number, tie?: Tie): HairStyle => ({ fringe, tex, top, sides, back, tie });
-const HAIRS: [HairStyle, string][] = [
-  [style('messy', 'straight', 2, 1, 1), 'Dağınık kısa'],
-  [style('side', 'straight', 1, 1, 0), 'Yandan ayrık'],
-  [style('sideR', 'straight', 1, 1, 0), 'Sağdan ayrık'],
-  [style('slick', 'straight', 1, 1, 1), 'Geriye taranmış'],
-  [style('spiky', 'straight', 3, 1, 0), 'Diken diken'],
-  [style('bangs', 'straight', 1, 1, 1), 'Kısa kâküllü'],
-  [style('swept', 'straight', 2, 0, 0), 'Yanları kazınmış'],
-  [{ ...style('high', 'straight', 0, 0, 0), kind: 'buzz' }, 'Üç numara'],
-  [{ ...style('none', 'straight', 0, 0, 0), kind: 'bald' }, 'Kel'],
-  [{ ...style('none', 'straight', 0, 1, 0), kind: 'thin' }, 'Tepesi açık'],
-  [style('high', 'straight', 1, 1, 0), 'Alnı açık'],
-  [style('none', 'straight', 3, 0, 0, 'mohawk'), 'Mohikan'],
-  [style('bowl', 'straight', 1, 1, 0), 'Kâse kesim'],
-  [style('messy', 'wavy', 2, 1, 1), 'Kısa dalgalı'],
-  [style('messy', 'curly', 2, 1, 1), 'Kısa kıvırcık'],
-  [style('high', 'curly', 3, 1, 1), 'Afro'],
-  [style('middle', 'straight', 1, 2, 1), 'Perçemli orta boy'],
-  [style('swept', 'straight', 2, 1, 1), 'Piksi'],
-  [style('messy', 'straight', 2, 1, 2), 'Kurt kesimi'],
-  [style('middle', 'straight', 1, 2, 1), 'Küt'],
-  [style('bangs', 'straight', 1, 2, 1), 'Kâküllü küt'],
-  [style('side', 'wavy', 2, 2, 1), 'Dalgalı küt'],
-  [style('middle', 'straight', 1, 3, 2), 'Omuz hizası düz'],
-  [style('side', 'wavy', 2, 3, 2), 'Omuz hizası dalgalı'],
-  [style('messy', 'curly', 3, 2, 2), 'Omuz hizası kıvırcık'],
-  [style('middle', 'straight', 1, 3, 3), 'Uzun düz, ortadan'],
-  [style('side', 'straight', 1, 3, 3), 'Uzun düz, yandan'],
-  [style('bangs', 'straight', 1, 3, 3), 'Uzun kâküllü'],
-  [style('side', 'wavy', 2, 3, 3), 'Uzun dalgalı'],
-  [style('messy', 'curly', 3, 3, 3), 'Uzun kıvırcık'],
-  [style('middle', 'straight', 1, 3, 4), 'Bele kadar düz'],
-  [style('wispy', 'wavy', 2, 3, 4), 'Bele kadar dalgalı'],
-  [style('swept', 'straight', 1, 1, 0, 'pony'), 'At kuyruğu'],
-  [style('slick', 'straight', 1, 1, 0, 'highpony'), 'Yüksek at kuyruğu'],
-  [style('side', 'straight', 1, 1, 0, 'sidepony'), 'Yandan at kuyruğu'],
-  [style('bangs', 'straight', 1, 1, 0, 'pony'), 'Kâküllü at kuyruğu'],
-  [style('wispy', 'curly', 2, 1, 0, 'highpony'), 'Kıvırcık at kuyruğu'],
-  [style('slick', 'straight', 1, 1, 0, 'topbun'), 'Tepe topuzu'],
-  [style('middle', 'straight', 1, 1, 0, 'lowbun'), 'Ense topuzu'],
-  [style('wispy', 'wavy', 2, 1, 0, 'messybun'), 'Dağınık topuz'],
-  [style('swept', 'straight', 1, 0, 0, 'topbun'), 'Kazınmış yan, topuz'],
-  [style('bangs', 'straight', 1, 1, 0, 'twinbuns'), 'İki topuz'],
-  [style('bangs', 'straight', 1, 1, 0, 'twintails'), 'İki kuyruk'],
-  [style('side', 'straight', 1, 1, 0, 'braid'), 'Yan örgü'],
-  [style('middle', 'straight', 1, 1, 0, 'twinbraids'), 'İki örgü'],
-  [style('middle', 'straight', 1, 3, 3, 'halfup'), 'Yarım toplu'],
-  [style('middle', 'dreads', 2, 3, 2), 'Rasta'],
-  [style('slick', 'dreads', 2, 1, 0, 'topbun'), 'Rasta topuz'],
+/** Yanları kazınmış, degradeli kesim. */
+const cut = (fringe: Fringe, tex: HairStyle['tex'], top: number, fade: 1 | 2 | 3, more: Partial<HairStyle> = {}): HairStyle => ({ fringe, tex, top, sides: 0, back: 0, fade, ...more });
+/** Son sütun: hangi listede çıkar (E erkek, K kadın); ikisine de uyan iki listede görünür. */
+const HAIRS: [HairStyle, string, 'E' | 'K' | 'EK'][] = [
+  [style('messy', 'straight', 2, 1, 1), 'Dağınık kısa', 'E'],
+  [style('side', 'straight', 1, 1, 0), 'Yandan ayrık', 'E'],
+  [style('sideR', 'straight', 1, 1, 0), 'Sağdan ayrık', 'E'],
+  [style('slick', 'straight', 1, 1, 1), 'Geriye taranmış', 'E'],
+  [style('spiky', 'straight', 3, 1, 0), 'Diken diken', 'E'],
+  [style('bangs', 'straight', 1, 1, 1), 'Kısa kâküllü', 'EK'],
+  [style('swept', 'straight', 2, 0, 0), 'Yanları kazınmış', 'EK'],
+  [{ ...style('high', 'straight', 0, 0, 0), kind: 'buzz' }, 'Üç numara', 'EK'],
+  [{ ...style('none', 'straight', 0, 0, 0), kind: 'bald' }, 'Kel', 'EK'],
+  [{ ...style('none', 'straight', 0, 1, 0), kind: 'thin' }, 'Tepesi açık', 'E'],
+  [style('high', 'straight', 1, 1, 0), 'Alnı açık', 'E'],
+  [style('none', 'straight', 3, 0, 0, 'mohawk'), 'Mohikan', 'EK'],
+  [style('bowl', 'straight', 1, 1, 0), 'Kâse kesim', 'EK'],
+  [style('messy', 'wavy', 2, 1, 1), 'Kısa dalgalı', 'EK'],
+  [style('messy', 'curly', 2, 1, 1), 'Kısa kıvırcık', 'EK'],
+  [style('high', 'curly', 3, 1, 1), 'Afro', 'EK'],
+  [style('curtain', 'straight', 1, 2, 1), 'Perçemli orta boy', 'E'],
+  [style('swept', 'straight', 2, 1, 1), 'Piksi', 'K'],
+  [style('messy', 'straight', 2, 1, 2), 'Kurt kesimi', 'EK'],
+  [style('middle', 'straight', 1, 2, 1), 'Küt', 'K'],
+  [style('bangs', 'straight', 1, 2, 1), 'Kâküllü küt', 'K'],
+  [style('side', 'wavy', 2, 2, 1), 'Dalgalı küt', 'K'],
+  [style('middle', 'straight', 1, 3, 2), 'Omuz hizası düz', 'EK'],
+  [style('side', 'wavy', 2, 3, 2), 'Omuz hizası dalgalı', 'EK'],
+  [style('messy', 'curly', 3, 2, 2), 'Omuz hizası kıvırcık', 'EK'],
+  [style('middle', 'straight', 1, 3, 3), 'Uzun düz, ortadan', 'EK'],
+  [style('side', 'straight', 1, 3, 3), 'Uzun düz, yandan', 'K'],
+  [style('bangs', 'straight', 1, 3, 3), 'Uzun kâküllü', 'K'],
+  [style('side', 'wavy', 2, 3, 3), 'Uzun dalgalı', 'EK'],
+  [style('messy', 'curly', 3, 3, 3), 'Uzun kıvırcık', 'EK'],
+  [style('middle', 'straight', 1, 3, 4), 'Bele kadar düz', 'K'],
+  [style('wispy', 'wavy', 2, 3, 4), 'Bele kadar dalgalı', 'K'],
+  [style('swept', 'straight', 1, 1, 0, 'pony'), 'At kuyruğu', 'EK'],
+  [style('slick', 'straight', 1, 1, 0, 'highpony'), 'Yüksek at kuyruğu', 'K'],
+  [style('side', 'straight', 1, 1, 0, 'sidepony'), 'Yandan at kuyruğu', 'K'],
+  [style('bangs', 'straight', 1, 1, 0, 'pony'), 'Kâküllü at kuyruğu', 'K'],
+  [style('wispy', 'curly', 2, 1, 0, 'highpony'), 'Kıvırcık at kuyruğu', 'K'],
+  [style('slick', 'straight', 1, 1, 0, 'topbun'), 'Tepe topuzu', 'EK'],
+  [style('middle', 'straight', 1, 1, 0, 'lowbun'), 'Ense topuzu', 'EK'],
+  [style('wispy', 'wavy', 2, 1, 0, 'messybun'), 'Dağınık topuz', 'EK'],
+  [style('swept', 'straight', 1, 0, 0, 'topbun'), 'Kazınmış yan, topuz', 'EK'],
+  [style('bangs', 'straight', 1, 1, 0, 'twinbuns'), 'İki topuz', 'K'],
+  [style('bangs', 'straight', 1, 1, 0, 'twintails'), 'İki kuyruk', 'K'],
+  [style('side', 'straight', 1, 1, 0, 'braid'), 'Yan örgü', 'K'],
+  [style('middle', 'straight', 1, 1, 0, 'twinbraids'), 'İki örgü', 'K'],
+  [style('middle', 'straight', 1, 3, 3, 'halfup'), 'Yarım toplu', 'EK'],
+  [style('middle', 'dreads', 2, 3, 2), 'Rasta', 'EK'],
+  [style('slick', 'dreads', 2, 1, 0, 'topbun'), 'Rasta topuz', 'EK'],
+  [cut('high', 'straight', 1, 2), 'Amerikan tıraşı', 'E'],
+  [cut('crop', 'straight', 1, 2), 'Fransız kesim', 'E'],
+  [cut('crop', 'curly', 2, 3), 'Fransız kesim, kıvırcık', 'E'],
+  [cut('side', 'straight', 1, 1, { line: true }), 'Yana taranmış, çizgili', 'E'],
+  [cut('side', 'straight', 2, 2), 'Yana taranmış, degrade', 'E'],
+  [cut('slick', 'straight', 2, 2), 'Geriye taranmış, degrade', 'E'],
+  [style('slick', 'straight', 1, 1, 2), 'Geriye taranmış, uzun', 'E'],
+  [style('slick', 'wavy', 2, 1, 1), 'Geriye taranmış, dalgalı', 'E'],
+  [cut('slick', 'straight', 1, 2, { shape: 'pomp' }), 'Pompadur', 'E'],
+  [{ ...style('slick', 'straight', 1, 1, 1), shape: 'pomp' }, 'Rockçı', 'E'],
+  [cut('high', 'straight', 1, 2, { shape: 'quiff' }), 'Önü kalkık', 'E'],
+  [{ ...style('high', 'wavy', 1, 1, 0), shape: 'quiff' }, 'Önü kalkık, dalgalı', 'E'],
+  [cut('messy', 'straight', 2, 2), 'Dağınık, degrade', 'E'],
+  [cut('spiky', 'straight', 2, 3), 'Dikenli, degrade', 'E'],
+  [cut('high', 'straight', 1, 3, { shape: 'flat' }), 'Alabros', 'E'],
+  [cut('high', 'curly', 3, 2, { shape: 'flat' }), 'Düz tepe', 'E'],
+  [cut('high', 'straight', 1, 1, { shape: 'faux' }), 'Yalancı mohikan', 'E'],
+  [cut('high', 'curly', 2, 3, { shape: 'faux' }), 'Kıvırcık mohikan', 'E'],
+  [cut('messy', 'curly', 2, 2), 'Kıvırcık, degrade', 'E'],
+  [cut('bangs', 'curly', 3, 3), 'Kıvırcık perçem', 'E'],
+  [cut('high', 'curly', 3, 1), 'Afro, degrade', 'E'],
+  [style('high', 'curly', 1, 1, 0), 'Kısa afro', 'EK'],
+  [cut('messy', 'wavy', 2, 1), 'Dalgalı, degrade', 'E'],
+  [style('comma', 'straight', 2, 1, 0), 'Virgül perçem', 'E'],
+  [cut('curtain', 'straight', 2, 1), 'Perde perçem', 'E'],
+  [style('emo', 'straight', 2, 1, 1), 'Göze düşen perçem', 'EK'],
+  [style('swept', 'wavy', 2, 2, 1), 'Dökümlü orta boy', 'EK'],
+  [style('curtain', 'curly', 2, 2, 1), 'Kıvırcık orta boy', 'EK'],
+  [cut('messy', 'straight', 2, 1, { back: 2 }), 'Aslan yelesi', 'E'],
+  [cut('messy', 'curly', 2, 1, { back: 2 }), 'Kıvırcık aslan yelesi', 'E'],
+  [{ ...style('high', 'straight', 0, 0, 0), kind: 'shadow' }, 'Sıfır tıraş', 'E'],
+  [{ ...style('high', 'straight', 0, 0, 0), kind: 'buzz', fade: 3 }, 'Asker tıraşı', 'E'],
+  [{ ...style('high', 'waves', 0, 0, 0), kind: 'buzz', fade: 2 }, '360 dalga', 'E'],
+  [style('slick', 'rows', 1, 1, 2), 'Sıkı örgü', 'EK'],
+  [cut('slick', 'rows', 1, 2), 'Sıkı örgü, degrade', 'E'],
+  [style('messy', 'dreads', 2, 1, 0), 'Kısa rasta', 'EK'],
+  [cut('spiky', 'dreads', 2, 3), 'Kısa rasta, degrade', 'E'],
+  [style('peak', 'straight', 1, 1, 0), 'Önden açılmış', 'E'],
+  [{ ...style('peak', 'straight', 0, 0, 0), kind: 'buzz' }, 'Önden açılmış, kısa', 'E'],
+  [{ ...style('none', 'straight', 0, 1, 0), kind: 'thin', comb: true }, 'Yandan kapatılmış', 'E'],
+  [{ ...style('none', 'wavy', 0, 2, 1), kind: 'thin' }, 'Tepesi açık, uzun', 'E'],
+  [cut('slick', 'straight', 1, 2, { tie: 'braid' }), 'Viking örgüsü', 'E'],
 ];
 
 /** Kodun sırası bu listedir. */
@@ -154,7 +209,7 @@ export const OPTIONS: Option[] = [
   { key: 'eyeColor', label: 'Göz rengi', group: 'Göz', values: colors(EYES) },
   { key: 'brows', label: 'Kaş', group: 'Göz', values: named<Brows>([['straight', 'Düz'], ['arched', 'Kavisli'], ['thick', 'Kalın'], ['thin', 'İnce'], ['raised', 'Kalkık'], ['angry', 'Çatık'], ['bushy', 'Gür'], ['short', 'Kısa'], ['uni', 'Birleşik'], ['none', 'Yok']]) },
   { key: 'makeup', label: 'Göz makyajı', group: 'Göz', values: named<Makeup>([['none', 'Yok'], ['liner', 'Göz kalemi'], ['blue', 'Mavi far'], ['purple', 'Mor far'], ['gold', 'Altın far'], ['rose', 'Pembe far']]) },
-  { key: 'hair', label: 'Saç modeli', group: 'Saç', values: named(HAIRS) },
+  { key: 'hair', label: 'Saç modeli', group: 'Saç', values: HAIRS.map(([v, name, sets]) => ({ v, name, sets: [...sets].map((c) => (c === 'E' ? 'Erkek' : 'Kadın')) })) },
   { key: 'hairColor', label: 'Saç rengi', group: 'Saç', values: colors(HAIR_COLORS) },
   { key: 'streak', label: 'Röfle', group: 'Saç', values: colors(['#f6e0a0', '#c89048', '#d4582c', '#c0304c', '#f49ac0', '#a44cbc', '#3c78d0', '#38c0c8', '#8cc84c', '#e8e4f0', '#2c2030'], 'Yok') },
   { key: 'beard', label: 'Sakal ve bıyık', group: 'Saç', values: named<Beard>([['none', 'Yok'], ['stubble', 'Kirli sakal'], ['moustache', 'Bıyık'], ['thickstache', 'Kalın bıyık'], ['handlebar', 'Pala bıyık'], ['goatee', 'Keçi sakalı'], ['chin', 'Çene sakalı'], ['short', 'Kısa sakal'], ['full', 'Dolgun sakal'], ['long', 'Uzun sakal'], ['strap', 'Şerit sakal'], ['burns', 'Favori'], ['vandyke', 'Bıyık ve keçi sakalı']]) },
@@ -187,13 +242,14 @@ const nearest = (key: keyof Look, hex: string) => Math.max(0, OPTIONS[at(key)]!.
 
 /** Rastgele karakterde her aksesuar birden çıkmasın diye "Yok" ağırlığı. */
 const RARE: Partial<Record<keyof Look, number>> = { lips: 0.75, mark: 0.6, makeup: 0.85, streak: 0.85, beard: 0.6, beardColor: 0.95, glasses: 0.65, hat: 0.7, earring: 0.6, neck: 0.7, prop: 0.75, height: 0.5 };
-/** `joke`: şaka parçaları da çıkabilir, hatta sık çıkar. */
-export const randomAvatar = (rng: () => number = Math.random, joke = false) =>
+/** `joke`: şaka parçaları da çıkabilir, hatta sık çıkar. `set`: saç yalnızca bu listeden seçilir, sakal ve makyaj ona uyar. */
+export const randomAvatar = (rng: () => number = Math.random, joke = false, set?: HairSet) =>
   OPTIONS.map((o) => {
     const fun = o.values.flatMap((v, i) => (v.silly ? i : []));
     if (joke && fun.length && rng() < 0.45) return fun[Math.floor(rng() * fun.length)]!;
+    if (!joke && (set === 'Kadın' ? o.key === 'beard' : set === 'Erkek' && (o.key === 'lips' || o.key === 'makeup'))) return 0;
     if (RARE[o.key] && rng() < RARE[o.key]! * (joke ? 0.5 : 1)) return 0;
-    const plain = o.values.flatMap((v, i) => (v.silly ? [] : i));
+    const plain = o.values.flatMap((v, i) => (v.silly || (set && v.sets && !v.sets.includes(set)) ? [] : i));
     return plain[Math.floor(rng() * plain.length)]!;
   });
 export const encodeAvatar = (picks: number[]) => picks.join('.');
