@@ -4,6 +4,7 @@
 //   "nhie": { "soft": { "0.8": ["Ben hiç ..."], "1.2": ["..."] } }
 // truth_or_dare'de seviyenin altında ayrıca "truth" ve "dare" vardır.
 // "@" ile başlayan görev başka bir oyuncuyu içerir: GM o kişiyi seçer.
+// "charades" tek bir film listesidir: "charades": ["Titanik", ...]
 // "know" satırları: "soru|seçenek 1|seçenek 2|seçenek 3|seçenek 4"
 import base from '../../data/questions.base.json';
 import type { KV } from '../net/local';
@@ -25,7 +26,7 @@ export interface Library {
   whoWrote: Record<Difficulty, string[]>;
   /** Tabu kartı: "kelime|yasak 1|…|yasak 5". */
   taboo: Record<Difficulty, string[]>;
-  /** Sessiz Sinema: film, dizi ya da eylem. */
+  /** Sessiz Sinema: yalnızca film adları, seviyesiz (her seviyede aynı liste). */
   charades: Record<Difficulty, string[]>;
   /** Aynı Dalga kategorileri. */
   wave: Record<Difficulty, string[]>;
@@ -89,7 +90,8 @@ function read(raw: unknown, fallback?: Library): Library {
   for (const [name, key] of Object.entries(LISTS) as [ListName, string][]) {
     lists[name] = {} as Record<Difficulty, string[]>;
     for (const d of DIFFICULTIES) {
-      const list = node(root[key])?.[d] ?? [];
+      // Eski seviyeli Sessiz Sinema listeleri yok sayılır.
+      const list = (name === 'charades' ? (Array.isArray(root[key]) ? root[key] : []) : node(root[key])?.[d]) ?? [];
       const valid = (t: unknown) => typeof t === 'string' && !!t.trim() && (name !== 'taboo' || t.split('|').length > 1);
       if (!Array.isArray(list) || !list.every(valid)) throw new Error(`${key}.${d}: liste hatalı.`);
       lists[name][d] = list.length ? (list as string[]).map((t) => t.trim()) : (fallback?.[name][d] ?? []);
@@ -120,7 +122,7 @@ export function serializeLibrary({ pools, know, ...lists }: Library): string {
   const file: Node = { schemaVersion: '2.0.0' };
   for (const g of GAMES)
     file[g] = Object.fromEntries(DIFFICULTIES.map((d) => [d, g === 'truth_or_dare' ? { truth: group(pools[g][d].truth), dare: group(pools[g][d].dare) } : group(pools[g][d].truth)]));
-  for (const [name, key] of Object.entries(LISTS) as [ListName, string][]) file[key] = lists[name];
+  for (const [name, key] of Object.entries(LISTS) as [ListName, string][]) file[key] = name === 'charades' ? lists[name][DIFFICULTIES[0]] : lists[name];
   file.know = know.map((k) => [k.q, ...k.options].join('|'));
   return JSON.stringify(file, null, 1);
 }

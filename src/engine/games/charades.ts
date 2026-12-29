@@ -1,5 +1,4 @@
-// Sessiz Sinema: anlatan sözsüz canlandırır; ilk bilen kazanır.
-import { MULTIPLIERS } from '../../score';
+// Sessiz Sinema: anlatan filmi sözsüz canlandırır; ilk bilen kazanır. Zorluk seviyesi yoktur.
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import { timeOf } from '../times';
@@ -29,9 +28,8 @@ function setTurn(ctx: Ctx, data: Data) {
 function finish(ctx: Ctx, data: Data, winner: string | null) {
   Object.assign(data, { phase: 'result', winner, deadline: 0 });
   if (winner) {
-    const x = MULTIPLIERS[data.card!.level];
-    give(ctx, winner, 'charades', x);
-    give(ctx, data.actor, 'charades', x * ACTOR_SHARE);
+    give(ctx, winner, 'charades', 1);
+    give(ctx, data.actor, 'charades', ACTOR_SHARE);
     bump(ctx, winner, 'guessed');
   }
   log(ctx, 'charades', `Sessiz Sinema “${data.card?.text}”: ${winner ? `ilk bilen ${nameOf(ctx.state, winner)}` : 'kimse bilemedi'}.`, !winner);

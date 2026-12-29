@@ -65,6 +65,12 @@ describe('Aynı Dalga', () => {
 });
 
 describe('Sessiz Sinema', () => {
+  it('tek film listesi vardır; eski seviyeli liste yok sayılır', () => {
+    expect(new Set(Object.values(BASE_LIBRARY.charades).map((l) => l.join())).size).toBe(1);
+    const old = parseLibrary(JSON.stringify({ charades: { soft: ['Uyumak'] } }));
+    expect(old.charades).toEqual(BASE_LIBRARY.charades);
+  });
+
   it('ilk bilen kazanır, anlatan yarım puan alır', async () => {
     const p = await start('charades');
     expect(priv(p, 'Bora').info![0]).not.toContain('🎬');
