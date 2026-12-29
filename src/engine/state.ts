@@ -200,4 +200,6 @@ export interface Ctx {
   pickHighlights?(lines: string[]): Promise<number[] | null>;
   searchTracks?(query: string): Promise<SongResult[]>;
   controlMusic?(action: MusicControl): Promise<void>;
+  /** Parçayı Spotify sırasına ekler; `hold` ise çalmayı başlatmaz. */
+  queueTrack?(trackId: string, hold: boolean): Promise<void>;
 }

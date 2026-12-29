@@ -34,7 +34,7 @@ function SpotifySearch({ me, send }: ControlProps) {
         />
         <button class="primary">Ara</button>
       </form>
-      {added && <div>✅ Sıraya eklendi: {added}</div>}
+      {added && <div>✅ Spotify sırasına gönderildi: {added}</div>}
       {waiting && <div class="muted">Aranıyor…</div>}
       {!!asked && !waiting && found?.error && <div>{found.error}</div>}
       {!!asked && !waiting && found && !found.error && !found.results.length && <div class="muted">Sonuç yok.</div>}
@@ -106,7 +106,7 @@ export function JukeboxDrawer(props: ControlProps) {
   );
   return (
     <div class="col">
-      <div>{current ? <>▶️ <b>{current.label}</b> · {current.by}</> : <span class="muted">Sırada istek yok.</span>}</div>
+      <div>{current ? <>▶️ <b>{current.label}</b> · {current.by}</> : <span class="muted">{spotify ? 'Seçtiğin şarkı Spotify sırasına eklenir.' : 'Sırada istek yok.'}</span>}</div>
       {me.isGm && <GmMusic {...props} />}
       {spotify ? (
         <>

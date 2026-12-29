@@ -9,7 +9,9 @@ const REF = '4cOdK2wGLETKBW3PvgPWqT';
 function setup() {
   const engine = createEngine(MODULES, EXTENSIONS);
   const state = newState('TEST');
+  const queued: string[] = [];
   const ctx: Ctx = {
+    queueTrack: async (id) => void queued.push(id),
     state,
     now: 1000,
     rng: () => 0,
@@ -18,12 +20,12 @@ function setup() {
   };
   const send = (playerId: string, type: string, value = '') =>
     engine.apply(ctx, { id: '1', playerId, type, payload: { value, name: value }, at: 1000 });
-  return { engine, state, send };
+  return { engine, state, send, queued };
 }
 
 describe('spotify arama', () => {
-  it('sonuç yalnızca arayana görünür; seçim kuyruğa girer', async () => {
-    const { engine, state, send } = setup();
+  it('sonuç yalnızca arayana görünür; seçim Spotify sırasına gider, sitede tutulmaz', async () => {
+    const { engine, state, send, queued } = setup();
     await send('a', 'join', 'Ada');
     await send('b', 'join', 'Bora');
     await send('b', 'jb_search', 'kuzu');
@@ -39,7 +41,11 @@ describe('spotify arama', () => {
     await send('a', 'jb_pick', REF); // başkasının sonucu seçilemez
     expect(state.jukebox.current).toBeNull();
     await send('b', 'jb_pick', REF);
-    expect(state.jukebox.current).toMatchObject({ source: 'spotify', ref: REF, label: 'kuzu – Sanatçı', by: 'Bora' });
+    expect(queued).toEqual([REF]);
+    expect(state.jukebox.current).toBeNull();
+    expect(state.jukebox.queue).toEqual([]);
+    await send('a', 'jb_add', `https://open.spotify.com/track/${REF}`);
+    expect(queued).toEqual([REF, REF]);
   });
 
   it('çalan şarkı yalnızca anlamlı değişiklikte güncellenir', async () => {

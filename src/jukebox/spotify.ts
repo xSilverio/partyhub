@@ -137,6 +137,30 @@ async function run(action: MusicControl): Promise<void> {
   else await api('PUT', now?.playing ? '/me/player/pause' : '/me/player/play');
 }
 
+async function add(trackId: string, hold: boolean): Promise<void> {
+  const now = await playback();
+  // Hiçbir şey açık değilse sıra yoktur; parça doğrudan başlatılır.
+  if (!now?.id) {
+    if (hold) throw new Error('Spotify şu an boşta; TV\'deki parça bitince tekrar ekleyin.');
+    await play(trackId);
+    // Spotify bunu bildirmeden gelen ikinci istek parçanın üstüne yazmasın.
+    await new Promise((r) => setTimeout(r, 1200));
+    return;
+  }
+  await api('POST', `/me/player/queue?uri=spotify:track:${trackId}`);
+  // Son parça bitip çalma durmuşsa sıradakine geçilir. Yarıda duraklatılmışsa dokunulmaz.
+  if (!hold && !now.playing && now.progress === 0) await api('POST', '/me/player/next');
+}
+
+let adding: Promise<unknown> = Promise.resolve();
+
+/** İstekler sırayla işlenir ki aynı anda gelenler birbirini ezmesin. */
+export function addToQueue(trackId: string, hold: boolean): Promise<void> {
+  const done = adding.then(() => add(trackId, hold)).finally(() => changes.dispatchEvent(new Event('change')));
+  adding = done.catch(() => undefined);
+  return done;
+}
+
 interface ApiTrack {
   id: string;
   name: string;

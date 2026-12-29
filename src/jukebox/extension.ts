@@ -1,5 +1,6 @@
-// Jukebox kuyruğu: telefonlar ister, TV çalar.
+// Jukebox: Spotify istekleri Spotify'ın kendi sırasına eklenir; YouTube ve dosyaları TV sırayla çalar.
 import type { Extension } from '../engine/engine';
+import type { Ctx } from '../engine/state';
 import { HOST_ID, isGm, log, nameOf } from '../engine/helpers';
 import type { HostState, MusicControl, NowPlaying, SongSearch, Track } from '../engine/state';
 import { randomToken } from '../net/ids';
@@ -17,6 +18,20 @@ function enqueue(state: HostState, track: Omit<Track, 'id'>, log_: () => void) {
   jb.queue.push({ id: randomToken(4), ...track });
   log_();
   if (!jb.current) advance(state);
+}
+
+/** Sitede tutulmaz: sıradaki parçaya geçişi Spotify yapar. */
+async function toSpotify(ctx: Ctx, ref: string, label: string, by: string) {
+  const jb = ctx.state.jukebox;
+  try {
+    if (!ctx.queueTrack || !jb.spotify) throw new Error("TV Spotify'a bağlı değil.");
+    // TV YouTube ya da dosya çalarken Spotify kendiliğinden başlamasın.
+    await ctx.queueTrack(ref, !!jb.current);
+    log(ctx, 'jukebox', `${by} Spotify sırasına ${label} ekledi.`);
+  } catch (e) {
+    jb.error = (e as Error).message;
+    ctx.state.notice = `Şarkı eklenemedi: ${jb.error}`;
+  }
 }
 
 /** Yalnızca anlamlı değişiklikte (parça, duraklatma, sarma) durum güncellenir. */
@@ -43,7 +58,11 @@ export const jukeboxExtension: Extension = {
           state.notice = 'Geçerli bir YouTube veya Spotify parça bağlantısı girin.';
           return true;
         }
-        const label = parsed.source === 'local' ? parsed.ref : parsed.source === 'youtube' ? 'YouTube parçası' : 'Spotify parçası';
+        if (parsed.source === 'spotify') {
+          await toSpotify(ctx, parsed.ref, 'bir parça', nameOf(state, id));
+          return true;
+        }
+        const label = parsed.source === 'local' ? parsed.ref : 'YouTube parçası';
         enqueue(state, { ...parsed, label, by: nameOf(state, id) }, () =>
           log(ctx, 'jukebox', `${nameOf(state, id)} Jukebox'a parça ekledi.`),
         );
@@ -71,10 +90,9 @@ export const jukeboxExtension: Extension = {
         const hit = jb.searches?.[id]?.results.find((r) => r.ref === value);
         if (!hit) return true;
         const label = `${hit.title} – ${hit.artist}`.slice(0, 80);
-        enqueue(state, { source: 'spotify', ref: hit.ref, label, by: nameOf(state, id) }, () =>
-          log(ctx, 'jukebox', `${nameOf(state, id)} Jukebox'a “${label}” ekledi.`),
-        );
         delete jb.searches![id];
+        jb.error = '';
+        await toSpotify(ctx, hit.ref, `“${label}”`, nameOf(state, id));
         return true;
       }
       case 'jb_playlist': {

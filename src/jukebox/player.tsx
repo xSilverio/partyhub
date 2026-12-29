@@ -55,14 +55,11 @@ function YouTube({ track, host }: { track: Track; host: Host }) {
   return <div class="video" ref={box} />;
 }
 
-/** Önceki duraklatma bitmeden yeni parça başlatılmasın. */
-let pausing: Promise<unknown> = Promise.resolve();
-
 const STARTED = 'ph.playlist.started';
 
 /**
- * Tek Spotify döngüsü: sıradaki isteği başlatır, bitişini izler, istek yokken arka plan listesini çalar
- * ve o an ne çalıyorsa (kuyruk dışı dahil) herkese yayınlar.
+ * Tek Spotify döngüsü: arka plan listesini çalar ve o an ne çalıyorsa herkese yayınlar.
+ * İstenen şarkılar Spotify'ın kendi sırasındadır; geçişi Spotify yapar.
  */
 function useSpotify(connected: boolean, current: Track | null, playlist: Playlist | null, host: Host, onError: (m: string) => void) {
   useEffect(() => {
@@ -71,8 +68,11 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
 
   // Listede kalınan yer; araya istek girince oradan sürer.
   const memory = useRef<{ interrupted: boolean; at?: { uri: string; ms: number } }>({ interrupted: false });
-  const queued = current?.source === 'spotify' ? current : null;
-  // İstek çalarken listenin değişmesi döngüyü yeniden kurmaz.
+  // Eski sürümden sitede kalmış Spotify isteği varsa atlanır.
+  useEffect(() => {
+    if (current?.source === 'spotify') host.command('jb_ended', current.id);
+  }, [current?.id]);
+  // YouTube ya da dosya çalarken listenin değişmesi döngüyü yeniden kurmaz.
   const background = current ? '' : (playlist?.nonce ?? '');
 
   useEffect(() => {
@@ -86,7 +86,6 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
 
   useEffect(() => {
     if (!connected) return;
-    let started = false;
     let dead = false;
     let timer: ReturnType<typeof setTimeout>;
     const mem = memory.current;
@@ -97,10 +96,7 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
         const s = await spotify.playback();
         if (dead) return;
         host.command('jb_now', s?.title ? JSON.stringify({ title: s.title, artist: s.artist, progress: s.progress, duration: s.duration, playing: s.playing, shuffle: s.shuffle, at: Date.now() }) : '');
-        if (queued) {
-          if (s?.id === queued.ref && s.playing) started = true;
-          else if (started && (!s || s.id !== queued.ref || s.progress === 0)) return host.command('jb_ended', queued.id);
-        } else if (!current && playlist && s?.id && s.context === playlist.uri) {
+        if (!current && playlist && s?.id && s.context === playlist.uri) {
           mem.at = { uri: `spotify:track:${s.id}`, ms: s.progress };
         }
         onError('');
@@ -116,9 +112,6 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
     spotify.changes.addEventListener('change', nudge);
 
     const begin = async () => {
-      await pausing;
-      if (dead) return;
-      if (queued) return void (await spotify.play(queued.ref));
       // YouTube ya da dosya çalarken Spotify susar.
       if (current) return void (await spotify.pause());
       if (!playlist) return;
@@ -137,7 +130,7 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
       },
       (e: Error) => {
         onError(e.message);
-        if (!dead && !queued) void watch();
+        if (!dead) void watch();
       },
     );
     return () => {
@@ -145,7 +138,6 @@ function useSpotify(connected: boolean, current: Track | null, playlist: Playlis
       clearTimeout(timer);
       soon.forEach(clearTimeout);
       spotify.changes.removeEventListener('change', nudge);
-      if (queued) pausing = spotify.pause();
     };
   }, [connected, current?.id, background]);
 }
