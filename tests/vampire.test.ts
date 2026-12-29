@@ -29,7 +29,7 @@ describe('vampir köylü', () => {
 
   it('roller aşamasında TV yalnızca dağılımı gösterir', async () => {
     const { p } = await game(['a', 'b', 'c']);
-    expect(p.views().pub.game!.prompt).toContain('1 🧛 Vampir · 1 🔭 Gözlemci · 1 🧑‍🌾 Düz Köylü');
+    expect(p.views().pub.game!.prompt).toContain('1 🧛 Vampir · 1 🔭 Gözlemci · 1 🧑‍🌾 Köylü');
   });
 
   it('gece herkes aynı görünümü alır, süre sabit, sahte seçimler etkisiz', async () => {

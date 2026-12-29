@@ -13,7 +13,7 @@ export const ROLE_INFO: Record<Role, { name: string; desc: string }> = {
   seer: { name: '🔭 Gözlemci', desc: 'Geceleri seçtiğin kişinin vampir olup olmadığını öğrenirsin.' },
   judge: { name: '⚖️ Yargıç', desc: 'Oyunda bir kez, infaz kararını gizlice bozabilirsin.' },
   mayor: { name: '🎩 Başkan', desc: 'Gündüz oylamasında oyun iki sayılır.' },
-  villager: { name: '🧑‍🌾 Düz Köylü', desc: 'Özel gücün yok. Vampirleri konuşarak bul.' },
+  villager: { name: '🧑‍🌾 Köylü', desc: 'Özel gücün yok. Vampirleri konuşarak bul.' },
 };
 
 export const DURATIONS: Record<Exclude<Phase, 'end'>, number> = {
@@ -40,7 +40,7 @@ export interface VampireData {
 
 /**
  * Oyuncu sayısına göre roller: her 4 kişiye 1 vampir (en az 1), Gözlemci 2, Yargıç 4,
- * Başkan 5 kişiden itibaren; kalanlar Düz Köylü.
+ * Başkan 5 kişiden itibaren; kalanlar Köylü.
  */
 export function roleDeck(n: number): Role[] {
   const deck: Role[] = Array<Role>(Math.max(1, Math.floor(n / 4))).fill('vampire');

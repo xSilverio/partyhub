@@ -4,7 +4,7 @@
 - GM: yalnızca GM telefonunda sağ/sol sürüklenebilir kenar menüsü; gizli rolleri/seçimleri ifşa etmez.
 - Oturum: localStorage sessionToken ile rejoin; yalnızca left/kicked durumunda sıfırlanır.
 - Skor: eksi puan yok (min 0), taban * zorluk çarpanı, Ice Breaker puansız. Oyun sonu skor telefonda (grup oyunlarında TV özeti). Ayrılma skoru sadece partiden ayrılmada.
-- Oyunlar: Ice Breaker (telefondan başlatma), Never Have I Ever, Doğruluk mu Cesaret mi (görsel seçim), En Çok Kim...? (ifşa sahnesi), Vampir Köylü (karartmasız gece, sabit süre, sahte seçimler, Gözlemci/Yargıç/Başkan/Düz Köylü), 1v1. Güven Testi yok.
+- Oyunlar: Ice Breaker (telefondan başlatma), Never Have I Ever, Doğruluk mu Cesaret mi (görsel seçim), En Çok Kim...? (ifşa sahnesi), Vampir Köylü (karartmasız gece, sabit süre, sahte seçimler, Gözlemci/Yargıç/Başkan/Köylü), 1v1. Güven Testi yok.
 - AI & Stok: API anahtarı oturumluk localStorage'da. Öncelik: Stok (5'er soru) -> AI -> JSON RNG.
 - Final: Oyun kırılımları -> 1v1 -> Gemini işaretli + tam olaylı Timeline -> Podyum.
 - Her dosyayı bitirdiğinde git add/commit/push yap; API anahtarı veya secret commit'leme.
