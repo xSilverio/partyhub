@@ -1,16 +1,5 @@
 [
  {
-  "id": "nhie/soft/0.8/68",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir burç yorumunu okuyup günümü ona yormadım.",
-  "reason": "Bir önceki kayıtla (nhie/soft/0.8/67) aynı cümle, yalnızca fiil farklı.",
-  "confidence": 0.95,
-  "related_id": "nhie/soft/0.8/67",
-  "related_text": "Ben hiç bir burç yorumunu okuyup günümü ona göre yorumlamadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/soft/0.8/199",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -84,8 +73,8 @@
   "reason": "nhie/medium/1.2/473 ve 3 ile aynı konu: okunmamış kitabı okumuş gibi göstermek.",
   "confidence": 0.6,
   "related_id": "nhie/medium/1.2/473",
-  "related_text": "Ben hiç okumadığım bir kitabı okumuş gibi anlatmadım.",
-  "suggestion": "Yakın ama farklı olabilir; kalabilir."
+  "related_text": "Ben hiç internet çekmiyor diye gittiğim bir yerden erken kalkmadım.",
+  "suggestion": "Karşılaştığı kayıt bu turda değişti; tekrar sürüyor mu bakılmalı."
  },
  {
   "id": "nhie/medium/1.2/272",
@@ -154,17 +143,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/medium/1.2/473",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç okumadığım bir kitabı okumuş gibi anlatmadım.",
-  "reason": "nhie/medium/1.2/234 ile aynı: okunmamış kitabı okumuş gibi göstermek.",
-  "confidence": 0.95,
-  "related_id": "nhie/medium/1.2/234",
-  "related_text": "Ben hiç bir kitabı okumadığım halde okudum demedim.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/medium/1.2/477",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -196,28 +174,6 @@
   "related_id": "nhie/medium/1.2/201",
   "related_text": "Ben hiç hasta numarası yapıp bir plandan kaçmadım.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/medium/1.2/485",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir filmde ağlayıp gözüme bir şey kaçtı demedim.",
-  "reason": "nhie/soft/1/3 ile aynı cümle, farklı seviyede.",
-  "confidence": 0.95,
-  "related_id": "nhie/soft/1/3",
-  "related_text": "Ben hiç film izlerken ağlayıp gözüme bir şey kaçtı demedim.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/medium/1.2/486",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç telefonda konuşuyormuş gibi yapıp birinden kaçmadım.",
-  "reason": "nhie/medium/1.2/1 ile aynı cümle.",
-  "confidence": 0.99,
-  "related_id": "nhie/medium/1.2/1",
-  "related_text": "Ben hiç telefonda konuşur gibi yapıp birinden kaçmadım.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/medium/1.2/487",
@@ -297,17 +253,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/medium/1.2/500",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç mesajı bildirimden okuyup görmemiş gibi yapmadım.",
-  "reason": "nhie/medium/1.2/270 ile aynı: bildirimden okuyup görmemiş gibi yapma.",
-  "confidence": 0.9,
-  "related_id": "nhie/medium/1.2/270",
-  "related_text": "Ben hiç birinin mesajını bildirimden okuyup \"görmedim\" demedim.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/medium/1.2/502",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -341,17 +286,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "nhie/bold/1.6/118",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir yalanımı sürdürmek için ikinci yalanı söylemedim.",
-  "reason": "nhie/medium/1.2/394 ile aynı cümle, farklı seviyede.",
-  "confidence": 0.9,
-  "related_id": "nhie/medium/1.2/394",
-  "related_text": "Ben hiç bir yalanımı kapatmak için ikinci bir yalan söylemedim.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/bold/1.6/119",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -361,28 +295,6 @@
   "related_id": "nhie/bold/1.6/34",
   "related_text": "Ben hiç bir ortamda ağladığımı saklamak için tuvalete kapanmadım.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/120",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birini kıskandırmak için paylaşım yapmadım.",
-  "reason": "nhie/bold/1.6/10 ile aynı: kıskandırmak için paylaşım.",
-  "confidence": 0.9,
-  "related_id": "nhie/bold/1.6/10",
-  "related_text": "Ben hiç birini kıskandırmak için bir fotoğraf koymadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/122",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç eski sevgilimin profiline gizlice bakmadım.",
-  "reason": "nhie/bold/1.6/2 ile aynı cümle.",
-  "confidence": 0.95,
-  "related_id": "nhie/bold/1.6/2",
-  "related_text": "Ben hiç eski sevgilimin profilini gizlice incelemedim.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/bold/1.6/139",
@@ -396,17 +308,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "nhie/bold/1.6/140",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir randevudan bahane uydurup erken ayrılmadım.",
-  "reason": "nhie/bold/1.6/114 ile aynı: randevudan bahaneyle erken kalkma.",
-  "confidence": 0.95,
-  "related_id": "nhie/bold/1.6/114",
-  "related_text": "Ben hiç bir ilk buluşmadan bahane uydurup erken kalkmadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/bold/1.6/190",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -416,17 +317,6 @@
   "related_id": "nhie/bold/1.6/5",
   "related_text": "Ben hiç birinin yeni sevgilisini merak edip araştırmadım.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/191",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç engellediğim birinin engelini sırf bakmak için açmadım.",
-  "reason": "nhie/bold/1.6/151 ile aynı cümle.",
-  "confidence": 0.95,
-  "related_id": "nhie/bold/1.6/151",
-  "related_text": "Ben hiç engellediğim birinin engelini gizlice açıp bakmadım.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/bold/1.6/192",
@@ -462,28 +352,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "nhie/bold/1.6/209",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç arkadaşımın ilişkisinin bitmesine içten içe sevinmedim.",
-  "reason": "nhie/bold/1.6/56 ile aynı cümle.",
-  "confidence": 0.95,
-  "related_id": "nhie/bold/1.6/56",
-  "related_text": "Ben hiç bir arkadaşımın ilişkisi bitince gizlice sevinmedim.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/214",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç eski mesajlaşmaları açıp baştan okumadım.",
-  "reason": "nhie/medium/1.2/246 ile aynı cümle, farklı seviyede.",
-  "confidence": 0.9,
-  "related_id": "nhie/medium/1.2/246",
-  "related_text": "Ben hiç eski bir konuşmayı açıp baştan okumadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/bold/1.6/215",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -493,39 +361,6 @@
   "related_id": "nhie/medium/1.2/240",
   "related_text": "Ben hiç bir buluşmadan sıkılıp arkadaşımdan beni aramasını istemedim.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/223",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç ağladığımı saklamak için banyoya kapanmadım.",
-  "reason": "nhie/bold/1.6/34 ile aynı: ağladığını saklamak için banyoya kapanma.",
-  "confidence": 0.9,
-  "related_id": "nhie/bold/1.6/34",
-  "related_text": "Ben hiç bir ortamda ağladığımı saklamak için tuvalete kapanmadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/234",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç ayrılmak istediğim halde doğru anı bekleyip aylar geçirmedim.",
-  "reason": "nhie/bold/1.6/144 ile aynı cümle.",
-  "confidence": 0.97,
-  "related_id": "nhie/bold/1.6/144",
-  "related_text": "Ben hiç ayrılmak istediğim halde doğru zamanı beklerken aylar geçirmedim.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/237",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir arkadaşımla aynı kişiden hoşlanmadım.",
-  "reason": "nhie/bold/1.6/52 ile aynı: arkadaşla aynı kişiden hoşlanma.",
-  "confidence": 0.9,
-  "related_id": "nhie/bold/1.6/52",
-  "related_text": "Ben hiç bir arkadaşımın hoşlandığı kişiden hoşlanmadım.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/bold/1.6/255",
@@ -572,28 +407,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "nhie/bold/1.6/272",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç haksız olduğumu anlayıp yine de savunmaya devam etmedim.",
-  "reason": "nhie/medium/1.2/225 ile aynı: haksızken tartışmayı sürdürme.",
-  "confidence": 0.9,
-  "related_id": "nhie/medium/1.2/225",
-  "related_text": "Ben hiç haksız olduğumu bildiğim halde tartışmayı sürdürmedim.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/273",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin başarısızlığına içimden sevinmedim.",
-  "reason": "nhie/bold/1.6/68 ile aynı: başkasının başarısızlığına sevinme.",
-  "confidence": 0.9,
-  "related_id": "nhie/bold/1.6/68",
-  "related_text": "Ben hiç birinin başarısızlığına içten içe rahatlamadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/bold/1.6/274",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -614,17 +427,6 @@
   "related_id": "nhie/medium/1.2/84",
   "related_text": "Ben hiç başkasının yerine imza ya da yoklama vermedim.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/289",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç paylaştığım bir şeyi az beğeni aldı diye silmedim.",
-  "reason": "nhie/medium/1.2/30 ile aynı: az beğeni aldı diye silme.",
-  "confidence": 0.95,
-  "related_id": "nhie/medium/1.2/30",
-  "related_text": "Ben hiç bir fotoğrafı az beğeni aldı diye silmedim.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/bold/1.6/292",
@@ -658,17 +460,6 @@
   "related_id": "nhie/medium/1.2/243",
   "related_text": "Ben hiç birinin ilgisini çekmek için o kişinin hobisine birden merak sarmadım.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/323",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin günlüğüne ya da notlarına bakmadım.",
-  "reason": "nhie/medium/1.2/399 ile aynı cümle, farklı seviyede.",
-  "confidence": 0.95,
-  "related_id": "nhie/medium/1.2/399",
-  "related_text": "Ben hiç birinin günlüğüne ya da notlarına göz atmadım.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/bold/1.6/343",
@@ -726,39 +517,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "nhie/bold/1.6/364",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bir hediyeyi son dakikada benzin istasyonundan almadım.",
-  "reason": "nhie/soft/1/190 ile aynı; içerik de \"Zor\" için çok hafif.",
-  "confidence": 0.95,
-  "related_id": "nhie/soft/1/190",
-  "related_text": "Ben hiç bir hediyeyi son dakikada benzinlikten ya da marketten almadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/372",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç toplu taşımada uyuyup tanımadığım birine yaslanmadım.",
-  "reason": "nhie/soft/1/28 ile aynı: toplu taşımada tanımadığı birine yaslanma. İçerik de Hafif düzeyinde.",
-  "confidence": 0.9,
-  "related_id": "nhie/soft/1/28",
-  "related_text": "Ben hiç toplu taşımada tanımadığım birinin omzunda uyuklamadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/374",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birine el sallayıp aslında arkamdakine salladığını sonradan fark etmedim.",
-  "reason": "nhie/soft/1/27 ve 29 ile aynı el sallama durumu; seviye de yanlış.",
-  "confidence": 0.9,
-  "related_id": "nhie/soft/1/27",
-  "related_text": "Ben hiç bana el sallandığını sanıp boşa el sallamadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/bold/1.6/375",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -768,28 +526,6 @@
   "related_id": "nhie/soft/1/32",
   "related_text": "Ben hiç bana \"afiyet olsun\" diyen garsona \"sana da\" demedim.",
   "suggestion": "Karşılaştığı kayıt bu turda değişti; tekrar sürüyor mu bakılmalı."
- },
- {
-  "id": "nhie/bold/1.6/377",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç cenaze ya da ciddi bir anda gülmemek için kendimi zor tutmadım.",
-  "reason": "nhie/medium/1.2/402 ile aynı cümle.",
-  "confidence": 0.95,
-  "related_id": "nhie/medium/1.2/402",
-  "related_text": "Ben hiç cenaze gibi ciddi bir ortamda gülmemek için kendimi zor tutmadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/381",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç yanlış gruba fotoğraf atıp saniyeler içinde silmedim.",
-  "reason": "nhie/soft/1/161 ile aynı; seviye de yanlış.",
-  "confidence": 0.95,
-  "related_id": "nhie/soft/1/161",
-  "related_text": "Ben hiç yanlış gruba fotoğraf atıp hemen silmedim.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/bold/1.6/383",
@@ -847,17 +583,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "nhie/bold/1.6/401",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birinin burcuna bakıp uyumumuzu araştırmadım.",
-  "reason": "nhie/medium/1.2/247 ile aynı: burç uyumu bakma.",
-  "confidence": 0.9,
-  "related_id": "nhie/medium/1.2/247",
-  "related_text": "Ben hiç birinin burcuna bakıp uyum hesaplamadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/bold/1.6/415",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -869,28 +594,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "nhie/bold/1.6/447",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç birini değiştirebileceğimi sanıp yanılmadım.",
-  "reason": "nhie/bold/1.6/178 ile aynı cümle.",
-  "confidence": 0.95,
-  "related_id": "nhie/bold/1.6/178",
-  "related_text": "Ben hiç birini değiştirebileceğime inanıp yanılmadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/462",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç ayrılıp barışma döngüsünü ikiden fazla yaşamadım.",
-  "reason": "nhie/bold/1.6/129 ile aynı: ikiden fazla ayrılıp barışma.",
-  "confidence": 0.9,
-  "related_id": "nhie/bold/1.6/129",
-  "related_text": "Ben hiç aynı kişiyle ikiden fazla barışıp ayrılmadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "nhie/bold/1.6/470",
   "game": "Ben Hiç",
   "status": "suspect_duplicate",
@@ -900,28 +603,6 @@
   "related_id": "nhie/bold/1.6/125",
   "related_text": "Ben hiç eski sevgilimi kıskandırmak için bir şey paylaşmadım.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/bold/1.6/486",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bu gruptan birini kıskanıp belli etmemeye çalışmadım.",
-  "reason": "nhie/medium/1.2/431 ile aynı: gruptan birini kıskanma.",
-  "confidence": 0.9,
-  "related_id": "nhie/medium/1.2/431",
-  "related_text": "Ben hiç bu gruptan birini kıskanmadım.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "nhie/bold/1.6/488",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç bu gruptan birine olan kırgınlığımı söylemeden taşımadım.",
-  "reason": "nhie/bold/1.6/46 ile aynı: gruptan birine kırılıp içine atma.",
-  "confidence": 0.9,
-  "related_id": "nhie/bold/1.6/46",
-  "related_text": "Ben hiç bu gruptan birine kırılıp bunu içime atmadım.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/extreme/2/10",
@@ -999,17 +680,6 @@
   "related_id": "nhie/extreme/2/36",
   "related_text": "Ben hiç az kalsın birlikte olduğum kişinin adını karıştırmadım.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "nhie/extreme/2/152",
-  "game": "Ben Hiç",
-  "status": "suspect_duplicate",
-  "text": "Ben hiç zevk almış gibi rol yapmadım.",
-  "reason": "nhie/extreme/2/24 ile aynı: zevk alıyormuş gibi rol yapma.",
-  "confidence": 0.95,
-  "related_id": "nhie/extreme/2/24",
-  "related_text": "Ben hiç yatakta keyif alıyormuş gibi rol yapmadım.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "nhie/extreme/2/188",
@@ -1250,17 +920,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "most_likely/bold/1.6/38",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim intikam için sabırla fırsat bekler?",
-  "reason": "most_likely/bold/1.6/10 ile aynı: intikam için bekleme.",
-  "confidence": 0.9,
-  "related_id": "most_likely/bold/1.6/10",
-  "related_text": "En çok kim intikam planını yıllarca bekletir?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "most_likely/bold/1.6/63",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -1349,17 +1008,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "most_likely/bold/1.6/188",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim intikamını aylar sonra soğuk soğuk alır?",
-  "reason": "most_likely/bold/1.6/10 ve 38 ile aynı: geciken intikam.",
-  "confidence": 0.9,
-  "related_id": "most_likely/bold/1.6/10",
-  "related_text": "En çok kim intikam planını yıllarca bekletir?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "most_likely/bold/1.6/197",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -1393,17 +1041,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "most_likely/bold/1.6/261",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim küçücük bir hareket yüzünden birinden buz gibi soğur?",
-  "reason": "most_likely/bold/1.6/260 ile aynı: küçük bir şeyden bir anda soğuma.",
-  "confidence": 0.9,
-  "related_id": "most_likely/bold/1.6/260",
-  "related_text": "En çok kim flörtünün kusurunu görünce anında soğur?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "most_likely/bold/1.6/330",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -1433,17 +1070,6 @@
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
  },
  {
-  "id": "most_likely/extreme/2/1",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim iki kişiyi aynı anda idare eder?",
-  "reason": "most_likely/bold/1.6/84 ile aynı cümle.",
-  "confidence": 0.98,
-  "related_id": "most_likely/bold/1.6/84",
-  "related_text": "En çok kim aynı anda iki kişiyi idare eder?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "most_likely/extreme/2/71",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -1455,17 +1081,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "most_likely/extreme/2/78",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "Kim müstehcen mesajı en ustaca yazar?",
-  "reason": "most_likely/extreme/2/33 ile aynı: müstehcen mesajda ustalık.",
-  "confidence": 0.9,
-  "related_id": "most_likely/extreme/2/33",
-  "related_text": "Kim müstehcen mesajlaşmada en yaratıcıdır?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "most_likely/extreme/2/82",
   "game": "En Çok Kim...?",
   "status": "suspect_duplicate",
@@ -1475,17 +1090,6 @@
   "related_id": "most_likely/extreme/2/14",
   "related_text": "En çok kim müstehcen bir fotoğrafı yanlış kişiye atar?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/extreme/2/91",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "En çok kim sabah sessizce kıyafetlerini toplayıp kaçar?",
-  "reason": "most_likely/extreme/2/12 ile aynı: sabah sessizce kaçma.",
-  "confidence": 0.9,
-  "related_id": "most_likely/extreme/2/12",
-  "related_text": "En çok kim tek gecelik ilişkiden sonra sabah sessizce kaçar?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "most_likely/extreme/2/151",
@@ -1519,17 +1123,6 @@
   "related_id": "most_likely/extreme/2/26",
   "related_text": "En çok kim bu odadan biriyle bir şeyler yaşamayı en az bir kez düşünmüştür?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "most_likely/extreme/2/210",
-  "game": "En Çok Kim...?",
-  "status": "suspect_duplicate",
-  "text": "Kim en kritik anda yanlış isim sayıklayıp felakete yol açar?",
-  "reason": "most_likely/extreme/2/42 ile aynı: kritik anda yanlış isim.",
-  "confidence": 0.9,
-  "related_id": "most_likely/extreme/2/42",
-  "related_text": "Kim yanlış adı en kritik anda söyler?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "most_likely/extreme/2/232",
@@ -1574,17 +1167,6 @@
   "related_id": "ice_breaker/soft/0.8/9",
   "related_text": "En sevdiğin mevsim hangisi?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "ice_breaker/soft/1/81",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Bir süper gücün olsa ne olurdu?",
-  "reason": "ice_breaker/soft/0.8/3 ile aynı: süper güç seçme.",
-  "confidence": 0.9,
-  "related_id": "ice_breaker/soft/0.8/3",
-  "related_text": "Süper güç seçsen hangisi olurdu?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "ice_breaker/soft/1/96",
@@ -1640,17 +1222,6 @@
   "related_id": "ice_breaker/medium/1.2/5",
   "related_text": "Bir yıl önceki kendine ne söylerdin?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "ice_breaker/medium/1.2/107",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Hayatında dönüm noktası dediğin bir an var mı?",
-  "reason": "ice_breaker/medium/1.2/7 ile aynı: hayattaki dönüm noktası.",
-  "confidence": 0.95,
-  "related_id": "ice_breaker/medium/1.2/7",
-  "related_text": "Hayatında dönüm noktası olan an neydi?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "ice_breaker/medium/1.2/109",
@@ -1845,17 +1416,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "ice_breaker/extreme/2/149",
-  "game": "Ice Breaker",
-  "status": "suspect_duplicate",
-  "text": "Aldatma senin için nerede başlar: mesaj, öpücük, düşünce?",
-  "reason": "ice_breaker/extreme/2/20 ile aynı: aldatma nerede başlar.",
-  "confidence": 0.92,
-  "related_id": "ice_breaker/extreme/2/20",
-  "related_text": "Aldatma senin için tam olarak nerede başlar?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "ice_breaker/extreme/2/152",
   "game": "Ice Breaker",
   "status": "suspect_duplicate",
@@ -1927,17 +1487,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/soft/truth/1/217",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Elindeyken telefonunu aradığın en son ne zamandı?",
-  "reason": "truth_or_dare/soft/truth/1/40 ile aynı: elindeki telefonu arama.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/soft/truth/1/40",
-  "related_text": "Elinde tuttuğun şeyi aradığın oldu mu?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/soft/truth/1/271",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -1960,17 +1509,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/soft/dare/1/207",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle 20 saniye ayna oyunu oyna: o ne yaparsa aynısını yap.",
-  "reason": "truth_or_dare/soft/dare/1/20 ile aynı görev: ayna oyunu.",
-  "confidence": 0.95,
-  "related_id": "truth_or_dare/soft/dare/1/20",
-  "related_text": "@Seçilen kişiyle ayna oyunu oyna: 30 saniye her hareketini taklit et.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/medium/truth/1.2/93",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -1982,17 +1520,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/medium/truth/1.2/128",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Annene ya da babana söylediğin en sık küçük yalan ne?",
-  "reason": "truth_or_dare/medium/truth/1.2/11 ile aynı: aileye söylenen küçük yalan.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/medium/truth/1.2/11",
-  "related_text": "Ailene söylediğin en sık küçük yalan ne?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/medium/truth/1.2/213",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2002,28 +1529,6 @@
   "related_id": "truth_or_dare/medium/truth/1.2/30",
   "related_text": "En son ne zaman kıskandığını belli etmemeye çalıştın?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/truth/1.2/317",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Bu gruptan kimle aynı evde yaşayamazsın, neden?",
-  "reason": "truth_or_dare/medium/truth/1.2/9 ile aynı: gruptan kiminle aynı evde yaşayamazsın.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/medium/truth/1.2/9",
-  "related_text": "Gruptakilerden kiminle asla ev arkadaşı olmazdın, neden?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "truth_or_dare/medium/truth/1.2/337",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "İlk izlenimde herkesin sende yanıldığı şey ne?",
-  "reason": "truth_or_dare/medium/truth/1.2/38 ile aynı: ilk izlenimde yanılgı.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/medium/truth/1.2/38",
-  "related_text": "İlk izlenimde herkesin seni yanlış tanıdığı yön ne?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "truth_or_dare/medium/dare/1.2/4",
@@ -2079,17 +1584,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "truth_or_dare/medium/dare/1.2/46",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle pazarlık sahnesi: ona çorabını sat.",
-  "reason": "truth_or_dare/soft/dare/1/218 ile aynı: çorap satma pazarlığı.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/soft/dare/1/218",
-  "related_text": "@Seçilen kişiyle bir pazarlık sahnesi oyna: sen satıcı, o müşteri, ürün tek bir çorap.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/medium/dare/1.2/50",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2099,17 +1593,6 @@
   "related_id": "truth_or_dare/soft/dare/1/217",
   "related_text": "@Seçilen kişiyle haber sunucusu ikilisi olup günün olayını sunun.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/51",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Telefonundaki son çektiğin fotoğrafı gruba göster ve hikâyesini anlat.",
-  "reason": "truth_or_dare/medium/dare/1.2/1 ile aynı: son fotoğrafı gösterip hikâyesini anlatma.",
-  "confidence": 0.95,
-  "related_id": "truth_or_dare/medium/dare/1.2/1",
-  "related_text": "Galerindeki en son fotoğrafı gruba göster ve hikâyesini anlat (istemezsen pas).",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "truth_or_dare/medium/dare/1.2/55",
@@ -2178,28 +1661,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/medium/dare/1.2/158",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Sinirlendiğinde nasıl konuştuğunu canlandır.",
-  "reason": "truth_or_dare/medium/dare/1.2/40 ile aynı: sinirli hâlini gösterme.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/medium/dare/1.2/40",
-  "related_text": "Sinirlendiğinde nasıl davrandığını göster.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/160",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Uykudan yeni kalkmış hâlini abartısız canlandır.",
-  "reason": "truth_or_dare/medium/dare/1.2/39 ile aynı: uykudan yeni kalkmış hâl.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/medium/dare/1.2/39",
-  "related_text": "Sabah uyandığın halini birebir canlandır.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/medium/dare/1.2/191",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2242,17 +1703,6 @@
   "related_id": "truth_or_dare/medium/dare/1.2/27",
   "related_text": "@Seçilen kişiye serenat yap.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/medium/dare/1.2/371",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Sevmediğin bir yemeği dünyanın en lezzetli şeyi gibi anlat.",
-  "reason": "truth_or_dare/medium/dare/1.2/20 ile aynı: sevmediğin yemeği övme.",
-  "confidence": 0.95,
-  "related_id": "truth_or_dare/medium/dare/1.2/20",
-  "related_text": "Sevmediğin bir yemeği dünyanın en iyisiymiş gibi öv.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "truth_or_dare/medium/dare/1.2/456",
@@ -2383,28 +1833,6 @@
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
  },
  {
-  "id": "truth_or_dare/bold/truth/1.6/278",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Kendine verdiğin ve her seferinde bozduğun söz ne?",
-  "reason": "truth_or_dare/medium/truth/1.2/43 ile aynı: kendine verip bozduğun söz.",
-  "confidence": 0.95,
-  "related_id": "truth_or_dare/medium/truth/1.2/43",
-  "related_text": "Kendine verdiğin ve sürekli bozduğun söz ne?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/2",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle 30 saniye göz teması kur, gülme.",
-  "reason": "truth_or_dare/medium/dare/1.2/191 ile aynı: 30 saniye gülmeden göz teması.",
-  "confidence": 0.95,
-  "related_id": "truth_or_dare/medium/dare/1.2/191",
-  "related_text": "@Seçilen kişiyle 30 saniye boyunca hiç gülmeden göz teması kur.",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/bold/dare/1.6/11",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2502,17 +1930,6 @@
   "related_id": "truth_or_dare/medium/dare/1.2/27",
   "related_text": "@Seçilen kişiye serenat yap.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/bold/dare/1.6/143",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiye onu ilk gördüğünde ne düşündüğünü dürüstçe anlat.",
-  "reason": "truth_or_dare/bold/dare/1.6/39 ile aynı: ilk izlenimi dürüstçe anlatma.",
-  "confidence": 0.95,
-  "related_id": "truth_or_dare/bold/dare/1.6/39",
-  "related_text": "@Seçilen kişiye onunla ilgili ilk izlenimini dürüstçe anlat.",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "truth_or_dare/bold/dare/1.6/169",
@@ -2614,17 +2031,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "truth_or_dare/extreme/truth/2/28",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Bu gruptan birine hiç romantik ilgi duydun mu? (istemezsen pas)",
-  "reason": "truth_or_dare/bold/truth/1.6/86 ile aynı: gruptan birine duyulan ilgi.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/bold/truth/1.6/86",
-  "related_text": "Bu gruptan birine kısa süreliğine de olsa ilgi duydun mu? (istemezsen pas)",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/extreme/truth/2/55",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2645,17 +2051,6 @@
   "related_id": "truth_or_dare/extreme/truth/2/35",
   "related_text": "Yatakta hiç kahkahaya boğulduğun oldu mu, neden?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/truth/2/67",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "Tek gecelik ilişkin oldu mu, pişman mısın?",
-  "reason": "truth_or_dare/extreme/truth/2/11 ile aynı: tek gecelik ilişki.",
-  "confidence": 0.92,
-  "related_id": "truth_or_dare/extreme/truth/2/11",
-  "related_text": "Tek gecelik bir ilişkin oldu mu, ertesi sabah ne oldu?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "truth_or_dare/extreme/truth/2/82",
@@ -2742,17 +2137,6 @@
   "suggestion": "Kalsın mı, yumuşatılsın mı, çıkarılsın mı karar ver."
  },
  {
-  "id": "truth_or_dare/extreme/dare/2/26",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiye 20 saniyelik omuz masajı yap (o isterse).",
-  "reason": "truth_or_dare/medium/dare/1.2/215 ile aynı: 20 saniyelik omuz masajı. \"Ekstrem\" için de hafif.",
-  "confidence": 0.9,
-  "related_id": "truth_or_dare/medium/dare/1.2/215",
-  "related_text": "@Seçilen kişiye 20 saniyelik gerçek bir omuz masajı yap (o isterse).",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "truth_or_dare/extreme/dare/2/33",
   "game": "Doğruluk mu Cesaret mi",
   "status": "suspect_duplicate",
@@ -2762,17 +2146,6 @@
   "related_id": "truth_or_dare/bold/dare/1.6/95",
   "related_text": "Dudak ısırma, göz süzme ve saç atma üçlüsünü art arda yap.",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "truth_or_dare/extreme/dare/2/37",
-  "game": "Doğruluk mu Cesaret mi",
-  "status": "suspect_duplicate",
-  "text": "@Seçilen kişiyle alın alına 20 saniye dur (ikiniz de istiyorsanız).",
-  "reason": "truth_or_dare/bold/dare/1.6/123 ile aynı: alın alına durma.",
-  "confidence": 0.92,
-  "related_id": "truth_or_dare/bold/dare/1.6/123",
-  "related_text": "@Seçilen kişiyle alın alına durup 15 saniye bekleyin (ikiniz de istiyorsanız).",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "truth_or_dare/extreme/dare/2/44",
@@ -2936,17 +2309,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/soft/371",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Prize takılan şarj aleti|kablo|telefon|pil|doldurmak|fiş",
-  "reason": "taboo/soft/372 ile aynı kart, beş yasaklısı da birebir aynı. \"Prize takılan şarj aleti\" hedef olarak da doğal değil.",
-  "confidence": 0.97,
-  "related_id": "taboo/soft/372",
-  "related_text": "Şarj aleti|kablo|telefon|pil|doldurmak|fiş",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "taboo/medium/114",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -2956,17 +2318,6 @@
   "related_id": "taboo/medium/62",
   "related_text": "Abonelik|aylık|iptal|üyelik|ödeme|platform",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/medium/163",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Ertelemek|sonra|yarın|üşenmek|iş|son dakika",
-  "reason": "taboo/medium/11 ile aynı hedef: Ertelemek / Erteleme.",
-  "confidence": 0.95,
-  "related_id": "taboo/medium/11",
-  "related_text": "Erteleme|yarın|iş|tembel|sonra|son dakika",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "taboo/medium/252",
@@ -3035,17 +2386,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/medium/431",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "AVM|mağaza|yürüyen merdiven|gezmek|alışveriş|yemek katı",
-  "reason": "taboo/medium/37 ile aynı hedef: AVM / Alışveriş merkezi.",
-  "confidence": 0.95,
-  "related_id": "taboo/medium/37",
-  "related_text": "Alışveriş merkezi|mağaza|AVM|gezmek|kat|otopark",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "taboo/medium/443",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -3079,17 +2419,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/bold/51",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Evlilik teklifi|yüzük|diz çökmek|evet|sürpriz|düğün",
-  "reason": "taboo/bold/15 (Evlenme teklifi) ile aynı hedef; yüzük, diz, evet, düğün ortak.",
-  "confidence": 0.95,
-  "related_id": "taboo/bold/15",
-  "related_text": "Evlenme teklifi|yüzük|diz|evet|düğün|sevgili",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "taboo/bold/60",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -3099,17 +2428,6 @@
   "related_id": "taboo/bold/7",
   "related_text": "Aldatmak|sevgili|başkası|yalan|sadakat|ilişki",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/bold/72",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Barışmak|küs|özür|sarılmak|affetmek|kavga",
-  "reason": "taboo/bold/20 (Barışma) ile aynı hedef; kavga, özür, küs, sarılmak, affetmek ortak.",
-  "confidence": 0.95,
-  "related_id": "taboo/bold/20",
-  "related_text": "Barışma|kavga|özür|küs|sarılmak|affetmek",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "taboo/bold/108",
@@ -3209,17 +2527,6 @@
   "related_id": "taboo/bold/311",
   "related_text": "Koltukta uyumak|kavga|yatak|ceza|salon|eş",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "taboo/bold/327",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Nişan atmak|yüzük|ayrılık|geri vermek|vazgeçmek|aile",
-  "reason": "taboo/bold/53 (Nişan bozmak) ile aynı hedef; yüzük, ayrılık, vazgeçmek ortak.",
-  "confidence": 0.95,
-  "related_id": "taboo/bold/53",
-  "related_text": "Nişan bozmak|ayrılık|yüzük|atmak|evlilik|vazgeçmek",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "taboo/bold/366",
@@ -3354,28 +2661,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "taboo/extreme/109",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Fısıltı|kulak|sessiz|söylemek|nefes|sır",
-  "reason": "taboo/extreme/31 (Fısıldamak) ile aynı hedef; kulak, sessiz, söylemek ortak.",
-  "confidence": 0.95,
-  "related_id": "taboo/extreme/31",
-  "related_text": "Fısıldamak|kulak|sessiz|söylemek|ses|yakın",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "taboo/extreme/111",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Boyun öpücüğü|iz|gıdıklanmak|vampir|atkı|dudak",
-  "reason": "taboo/extreme/16 (Boyun öpmek) ile aynı hedef; iz, vampir, dudak ortak.",
-  "confidence": 0.9,
-  "related_id": "taboo/extreme/16",
-  "related_text": "Boyun öpmek|iz|dudak|morarmak|hassas|vampir",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "taboo/extreme/112",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -3429,17 +2714,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "taboo/extreme/145",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Tavan aynası|yatak|yukarı|görmek|otel|yansıma",
-  "reason": "taboo/extreme/40 (Aynalı tavan) ile aynı hedef; yatak, yukarı, görmek, otel, yansıma ortak.",
-  "confidence": 0.98,
-  "related_id": "taboo/extreme/40",
-  "related_text": "Aynalı tavan|otel|yatak|yansıma|yukarı|görmek",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "taboo/extreme/147",
   "game": "Tabu",
   "status": "suspect_duplicate",
@@ -3449,17 +2723,6 @@
   "related_id": "taboo/extreme/20",
   "related_text": "Duşta sevişmek|su|banyo|yatak|kaygan|birlikte",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "taboo/extreme/149",
-  "game": "Tabu",
-  "status": "suspect_duplicate",
-  "text": "Arka koltuk|araba|dar|gece|yakınlaşmak|ıssız",
-  "reason": "taboo/extreme/27 (Arabanın arka koltuğu) ile aynı hedef.",
-  "confidence": 0.9,
-  "related_id": "taboo/extreme/27",
-  "related_text": "Arabanın arka koltuğu|cam|buğu|park|gizli|yer",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "taboo/extreme/163",
@@ -3840,50 +3103,6 @@
   "suggestion": "Film adı doğru; anlatması zorsa başka filmle değiştir."
  },
  {
-  "id": "wave/soft/31",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Kırmızı renkli bir şey",
-  "reason": "wave/soft/28 ile aynı konu: kırmızı bir şey.",
-  "confidence": 0.98,
-  "related_id": "wave/soft/28",
-  "related_text": "Kırmızı bir şey",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "wave/soft/39",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Ormanda yaşayan bir hayvan",
-  "reason": "wave/soft/22 ile aynı konu: ormandaki hayvan.",
-  "confidence": 0.95,
-  "related_id": "wave/soft/22",
-  "related_text": "Ormandaki bir hayvan",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "wave/soft/44",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Mutfakta bir alet",
-  "reason": "wave/soft/15 ile aynı konu: mutfaktaki alet.",
-  "confidence": 0.95,
-  "related_id": "wave/soft/15",
-  "related_text": "Mutfaktaki bir alet",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "wave/soft/45",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Banyoda bulunan bir şey",
-  "reason": "wave/soft/24 ile aynı konu: banyoda bulunan şey.",
-  "confidence": 0.98,
-  "related_id": "wave/soft/24",
-  "related_text": "Banyoda bulunan şey",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "wave/soft/49",
   "game": "Aynı Dalga",
   "status": "suspect_duplicate",
@@ -3895,17 +3114,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "wave/soft/58",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Gökyüzünde görülen bir şey",
-  "reason": "wave/soft/18 ile aynı konu: gökyüzünde görülen şey.",
-  "confidence": 0.98,
-  "related_id": "wave/soft/18",
-  "related_text": "Gökyüzünde görülen şey",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "wave/soft/64",
   "game": "Aynı Dalga",
   "status": "suspect_duplicate",
@@ -3915,28 +3123,6 @@
   "related_id": "wave/soft/7",
   "related_text": "Kahvaltıda olmazsa olmaz",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "wave/medium/31",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Toplantıdan kaçma bahanesi",
-  "reason": "wave/medium/15 ile aynı konu: toplantıdan kaçma.",
-  "confidence": 0.9,
-  "related_id": "wave/medium/15",
-  "related_text": "Toplantıdan kaçma yolu",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "wave/medium/33",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Spora başlamama sebebi",
-  "reason": "wave/medium/28 ile aynı konu: spora başlamama nedeni.",
-  "confidence": 0.93,
-  "related_id": "wave/medium/28",
-  "related_text": "Spora başlamama bahanesi",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "wave/medium/34",
@@ -3961,39 +3147,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "wave/medium/43",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Bayramda sorulan soru",
-  "reason": "wave/medium/24 ile aynı konu: bayramda sorulan soru.",
-  "confidence": 0.95,
-  "related_id": "wave/medium/24",
-  "related_text": "Bayramda duyulan soru",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "wave/medium/52",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "İnternet gidince yapılan",
-  "reason": "wave/medium/27 ile aynı konu: internet gidince yapılan.",
-  "confidence": 0.95,
-  "related_id": "wave/medium/27",
-  "related_text": "İnterneti gidince yapılan şey",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "wave/medium/61",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Sosyal medyada sinir eden paylaşım",
-  "reason": "wave/medium/30 ile aynı konu: sosyal medyada sinir eden paylaşım.",
-  "confidence": 0.9,
-  "related_id": "wave/medium/30",
-  "related_text": "Sosyal medyada can sıkan paylaşım",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "wave/medium/86",
   "game": "Aynı Dalga",
   "status": "suspect_duplicate",
@@ -4003,17 +3156,6 @@
   "related_id": "wave/medium/17",
   "related_text": "Stres atma yöntemi",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "wave/medium/92",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Gece atıştırmalığı",
-  "reason": "wave/medium/13 ile aynı konu: gece atıştırması.",
-  "confidence": 0.95,
-  "related_id": "wave/medium/13",
-  "related_text": "Gece atıştırması",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "wave/bold/31",
@@ -4047,17 +3189,6 @@
   "related_id": "wave/bold/20",
   "related_text": "Barışmak için yapılan şey",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "wave/bold/53",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Flört uygulamasında klişe bio",
-  "reason": "wave/bold/22 ile aynı konu: flört uygulaması profil klişesi.",
-  "confidence": 0.9,
-  "related_id": "wave/bold/22",
-  "related_text": "Bir flört uygulaması profil klişesi",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "wave/bold/55",
@@ -4126,17 +3257,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "wave/extreme/43",
-  "game": "Aynı Dalga",
-  "status": "suspect_duplicate",
-  "text": "Fantezilerde geçen meslek",
-  "reason": "wave/extreme/13 ile aynı konu: fantezi mesleği.",
-  "confidence": 0.95,
-  "related_id": "wave/extreme/13",
-  "related_text": "Fantezi mesleği",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "wave/extreme/63",
   "game": "Aynı Dalga",
   "status": "suspect_duplicate",
@@ -4170,39 +3290,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "who_wrote/soft/53",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Ömür boyu tek bir yemek yiyecek olsan ne olurdu?",
-  "reason": "who_wrote/soft/17 ile aynı soru: ömür boyu tek yemek.",
-  "confidence": 0.97,
-  "related_id": "who_wrote/soft/17",
-  "related_text": "Ömür boyu tek bir yemek yiyecek olsan hangisi?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "who_wrote/soft/55",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Bir hayvan olarak uyansan hangisi olmak isterdin?",
-  "reason": "who_wrote/soft/18 ile aynı soru: hangi hayvan olurdun.",
-  "confidence": 0.9,
-  "related_id": "who_wrote/soft/18",
-  "related_text": "Bir hayvana dönüşsen hangisi olurdun?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "who_wrote/soft/56",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Issız adaya götüreceğin tek eşya ne?",
-  "reason": "who_wrote/soft/16 ile aynı soru: ıssız adaya tek eşya.",
-  "confidence": 0.95,
-  "related_id": "who_wrote/soft/16",
-  "related_text": "Issız adaya yanına alacağın tek eşya ne?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "who_wrote/soft/59",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -4212,28 +3299,6 @@
   "related_id": "who_wrote/soft/26",
   "related_text": "Alarm çaldığında ilk ne düşünürsün?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "who_wrote/soft/60",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "En sevmediğin ev işi hangisi?",
-  "reason": "who_wrote/soft/32 ile aynı soru: sevilmeyen ev işi.",
-  "confidence": 0.9,
-  "related_id": "who_wrote/soft/32",
-  "related_text": "Hangi ev işinden nefret edersin?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "who_wrote/soft/66",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Yağmurlu bir günde planın ne?",
-  "reason": "who_wrote/soft/31 ile aynı soru: yağmurlu gün planı.",
-  "confidence": 0.93,
-  "related_id": "who_wrote/soft/31",
-  "related_text": "Yağmurlu bir pazar günü ne yaparsın?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "who_wrote/soft/69",
@@ -4267,17 +3332,6 @@
   "related_id": "who_wrote/soft/24",
   "related_text": "Kendine yeni bir isim seçsen ne olurdu?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/soft/84",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Bir sporda dünya şampiyonu olsan hangisi?",
-  "reason": "who_wrote/soft/47 ile aynı soru: hangi sporda dünya şampiyonu.",
-  "confidence": 0.97,
-  "related_id": "who_wrote/soft/47",
-  "related_text": "Bir spor dalında dünya şampiyonu olsan hangisi?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "who_wrote/soft/95",
@@ -4322,39 +3376,6 @@
   "related_id": "who_wrote/soft/20",
   "related_text": "Bir ülkeye yarın taşınsan neresi olurdu?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/medium/53",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "En uzun kaç gün aynı şeyi giydin ve neden?",
-  "reason": "who_wrote/medium/41 ile aynı soru: kaç gün aynı şeyi giydin.",
-  "confidence": 0.97,
-  "related_id": "who_wrote/medium/41",
-  "related_text": "En uzun kaç gün aynı şeyi giydin, neydi?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "who_wrote/medium/57",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Hiç bilmediğin halde biliyormuş gibi yaptığın konu ne?",
-  "reason": "who_wrote/medium/45 ile aynı soru: bilmediğin halde biliyormuş gibi yaptığın konu.",
-  "confidence": 0.95,
-  "related_id": "who_wrote/medium/45",
-  "related_text": "Hiç anlamadığın halde anlamış gibi yaptığın konu ne?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "who_wrote/medium/62",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Kendinde değiştirmek istediğin tek huy ne?",
-  "reason": "who_wrote/medium/40 ile aynı soru: değiştirmek istediğin huy.",
-  "confidence": 0.95,
-  "related_id": "who_wrote/medium/40",
-  "related_text": "Kendinle ilgili değiştirmek istediğin küçük bir huy ne?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "who_wrote/medium/64",
@@ -4443,28 +3464,6 @@
   "related_id": "who_wrote/medium/15",
   "related_text": "Yolda görünce saklandığın biri oldu mu, neden kaçtın?",
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
- },
- {
-  "id": "who_wrote/medium/90",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Telefonunun galerisinde en çok neyin fotoğrafı var?",
-  "reason": "who_wrote/medium/23 ile aynı soru: galeride en çok ne var.",
-  "confidence": 0.95,
-  "related_id": "who_wrote/medium/23",
-  "related_text": "Telefon galerinde en çok hangi tür fotoğraf var?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
-  "id": "who_wrote/medium/92",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Yemek yapmayı denerken çıkan en büyük felaket neydi?",
-  "reason": "who_wrote/medium/19 ile aynı soru: yemek yaparken felaket.",
-  "confidence": 0.95,
-  "related_id": "who_wrote/medium/19",
-  "related_text": "Yemek yaparken yaşadığın en büyük felaket neydi?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "who_wrote/medium/94",
@@ -4566,17 +3565,6 @@
   "suggestion": "Birini sil ya da farklılaştır."
  },
  {
-  "id": "who_wrote/bold/60",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Birini reddetmek için söylediğin en kötü bahane ne?",
-  "reason": "who_wrote/bold/16 ile aynı soru: reddederken söylediğin bahane.",
-  "confidence": 0.9,
-  "related_id": "who_wrote/bold/16",
-  "related_text": "Birini reddederken uydurduğun bahane neydi?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "who_wrote/bold/61",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -4617,17 +3605,6 @@
   "related_id": "who_wrote/bold/6",
   "related_text": "İlk buluşmada seni anında soğutan şey ne?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/bold/89",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Flörtleşirken kullandığın en utandırıcı cümle ne?",
-  "reason": "who_wrote/bold/13 ile aynı soru: flörtte kullandığın cümle.",
-  "confidence": 0.93,
-  "related_id": "who_wrote/bold/13",
-  "related_text": "Flörtte kullandığın en klişe cümle ne?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "who_wrote/extreme/60",
@@ -4674,17 +3651,6 @@
   "suggestion": "Yakın ama farklı olabilir; kalabilir."
  },
  {
-  "id": "who_wrote/extreme/72",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Yakınlaşırken çalmasını istemeyeceğin şarkı hangisi?",
-  "reason": "who_wrote/extreme/19 ile aynı soru: yakınlaşırken çalmasını istemediğin şarkı.",
-  "confidence": 0.97,
-  "related_id": "who_wrote/extreme/19",
-  "related_text": "Yakınlaşırken çalmasını asla istemeyeceğin şarkı ne?",
-  "suggestion": "Sil: aynı anlamda."
- },
- {
   "id": "who_wrote/extreme/73",
   "game": "Kim Yazdı?",
   "status": "suspect_duplicate",
@@ -4705,17 +3671,6 @@
   "related_id": "who_wrote/extreme/25",
   "related_text": "Karanlıkta mı aydınlıkta mı, neden?",
   "suggestion": "Birini sil ya da farklılaştır."
- },
- {
-  "id": "who_wrote/extreme/80",
-  "game": "Kim Yazdı?",
-  "status": "suspect_duplicate",
-  "text": "Bir ünlüyle bir gece, kim ve ilk hareketin ne?",
-  "reason": "who_wrote/extreme/33 ile aynı soru: bir ünlüyle bir gece.",
-  "confidence": 0.95,
-  "related_id": "who_wrote/extreme/33",
-  "related_text": "Bir ünlüyle bir gece geçirebilsen kim ve neden?",
-  "suggestion": "Sil: aynı anlamda."
  },
  {
   "id": "who_wrote/extreme/88",
