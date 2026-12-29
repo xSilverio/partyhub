@@ -3,7 +3,6 @@ import { shuffle } from '../../questions/rng';
 import { levelMultiplier } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 const MAX_LINE = 90;
@@ -62,7 +61,6 @@ function reveal(ctx: Ctx, data: Data) {
       bump(ctx, owner, 'mystery');
     }
   }
-  penalize(ctx, Object.keys(data.guesses).filter((id) => data.guesses[id] !== data.lie));
   log(ctx, 'twotruths', `${nameOf(ctx.state, owner)} yalanı: “${data.shown[data.lie]}” (${fooled} kişi kandı)`, fooled > 1);
 }
 
@@ -116,6 +114,8 @@ export const twoTruths: GameModule<Data> = {
       else if (allGuessed(ctx, data)) reveal(ctx, data);
     }
   },
+  // Aralık: herkesin anlattığı tur.
+  checkpoint: (_s, data) => data.phase === 'reveal' && data.at === data.order.length - 1,
   pub(state, data) {
     const players = activePlayers(state);
     if (data.phase === 'write') {

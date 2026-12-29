@@ -3,22 +3,26 @@ import { party } from './engine';
 
 const names = ['Ada', 'Bora', 'Cem'];
 
-async function nhie(mode?: string) {
+/** Beş soruluk Ben Hiç aralığı: Ada hep "yaptım", Cem hiç. */
+async function nhie(mode?: string, questions = 5) {
   const p = party(names);
   await p.ready;
   if (mode) await p.send('Ada', 'set_penalty', mode);
   await p.send('Ada', 'start_game', 'nhie');
-  await p.send('Ada', 'act', 'no');
-  await p.send('Bora', 'act', 'yes');
-  await p.send('Cem', 'act', 'no');
+  for (let q = 1; q <= questions; q++) {
+    await p.send('Ada', 'act', 'yes');
+    await p.send('Bora', 'act', q === 1 ? 'yes' : 'no');
+    await p.send('Cem', 'act', 'no');
+    if (q < questions) await p.send('Ada', 'next');
+  }
   return p;
 }
 
 describe('cezalar', () => {
-  it('yaptım diyene ceza verilir, sonraki turda silinir', async () => {
+  it('aralık dolunca en iyiye ve en kötüye verilir, sonraki soruda silinir', async () => {
+    expect((await nhie('shot', 4)).views().pub.penalties).toEqual([]);
     const p = await nhie('shot');
-    expect(p.views().pub.penalties).toMatchObject([{ name: 'Bora' }]);
-    expect(p.views().pub.penalties[0]!.text).toContain('shot');
+    expect(p.views().pub.penalties).toMatchObject([{ name: 'Ada', best: true }, { name: 'Cem', best: false }]);
     await p.send('Ada', 'next');
     expect(p.views().pub.penalties).toEqual([]);
   });
@@ -30,14 +34,27 @@ describe('cezalar', () => {
     expect(p.views().pub.penaltyMode).toBe('mix');
   });
 
-  it('1v1 kaybedeni cezasını düello sonucunda görür', async () => {
+  it('herkes eşitse ceza çıkmaz', async () => {
     const p = party(names);
     await p.ready;
-    await p.send('Ada', 'duel_challenge', 'Bora');
-    await p.send('Bora', 'duel_respond', 'accept');
-    await p.send('Ada', 'duel_pick', 'rock');
-    await p.send('Bora', 'duel_pick', 'scissors');
-    expect(p.views().privates.Bora!.duel!.info).toHaveLength(2);
-    expect(p.views().privates.Ada!.duel!.info).toHaveLength(1);
+    await p.send('Ada', 'start_game', 'nhie');
+    for (let q = 1; q <= 5; q++) {
+      for (const n of names) await p.send(n, 'act', 'yes');
+      if (q < 5) await p.send('Ada', 'next');
+    }
+    expect(p.views().pub.penalties).toEqual([]);
+  });
+
+  it('1v1: üç maçta bir en iyi ve en kötü', async () => {
+    const p = party(names);
+    await p.ready;
+    for (let i = 0; i < 3; i++) {
+      expect(p.views().pub.penalties).toEqual([]);
+      await p.send('Ada', 'duel_challenge', 'Bora');
+      await p.send('Bora', 'duel_respond', 'accept');
+      await p.send('Ada', 'duel_pick', 'rock');
+      await p.send('Bora', 'duel_pick', 'scissors');
+    }
+    expect(p.views().pub.penalties).toMatchObject([{ name: 'Ada', best: true }, { name: 'Bora', best: false }]);
   });
 });

@@ -1,7 +1,6 @@
 import type { Question } from '../../types';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 interface Data {
@@ -26,7 +25,6 @@ function reveal(ctx: Ctx, data: Data) {
   if (top > 1) winners.forEach((w) => w.voters.forEach((v) => give(ctx, v, 'most_likely', data.q.x)));
   rows.forEach((r) => bump(ctx, r.id, 'voted', r.voters.length));
   if (!top) return;
-  penalize(ctx, winners.map((w) => w.id));
   const names = winners.map((w) => nameOf(ctx.state, w.id)).join(', ');
   log(ctx, 'most_likely', `“${data.q.text}” → ${names} (${top} oy)`, top > 1);
 }
@@ -57,6 +55,8 @@ export const mostLikely: GameModule<Data> = {
     for (const [voter, target] of Object.entries(data.votes)) if (target === id) delete data.votes[voter];
     if (data.phase === 'vote' && allVoted(ctx, data)) reveal(ctx, data);
   },
+  // Aralık: 5 soru.
+  checkpoint: (_s, data, round) => data.phase === 'reveal' && round % 5 === 0,
   pub(state, data) {
     const players = activePlayers(state);
     const rows = data.phase === 'reveal' ? tally(state, data) : [];

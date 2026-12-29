@@ -1,5 +1,6 @@
-// Oyunlarda kaybedene ya da pas geçene verilen eğlencelik cezalar. Puana dokunmaz; GM kapatabilir.
-import { nameOf } from './helpers';
+// Aralık cezaları: her oyunun doğal bir aralığı sonunda o aralığın en iyisi ve en kötüsü ceza alır.
+// Puana dokunmaz; GM kapatabilir.
+import { activePlayers, nameOf } from './helpers';
 import type { Ctx } from './state';
 
 export const PENALTY_MODES = { off: 'Kapalı', shot: 'Shot', confess: 'İtiraf', mix: 'Karışık' } as const;
@@ -10,7 +11,12 @@ export interface Penalty {
   id: string;
   name: string;
   text: string;
+  /** Aralığın en iyisi mi. */
+  best: boolean;
 }
+
+/** 1v1'de aralık: bu kadar maç. */
+export const DUEL_INTERVAL = 3;
 
 const SHOT = ['🥃 Bir shot! (içmiyorsan bir bardak su)'];
 const CONFESS = [
@@ -34,20 +40,30 @@ const POOLS: Record<Exclude<PenaltyMode, 'off'>, string[][]> = { shot: [SHOT], c
 
 const pick = <T>(ctx: Ctx, list: T[]) => list[Math.floor(ctx.rng() * list.length)]!;
 
-export function penaltyText(ctx: Ctx): string | null {
+/**
+ * Puanı en yüksek ve en düşük birer kişiye ceza yazar (eşitlikte rastgele biri).
+ * Herkes eşitse ayrım yoktur, ceza çıkmaz.
+ */
+export function penalizeExtremes(ctx: Ctx, scores: Record<string, number>): void {
   const mode = ctx.state.penaltyMode ?? 'mix';
-  return mode === 'off' ? null : pick(ctx, pick(ctx, POOLS[mode]));
+  const ids = Object.keys(scores).filter((id) => ctx.state.players[id]?.status === 'active');
+  if (mode === 'off' || !ids.length) return;
+  const values = ids.map((id) => scores[id]!);
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  if (max === min) return;
+  ctx.state.penalties = [max, min].map((value, i) => {
+    const id = pick(ctx, ids.filter((x) => scores[x] === value));
+    return { id, name: nameOf(ctx.state, id), text: pick(ctx, pick(ctx, POOLS[mode])), best: i === 0 };
+  });
 }
 
-/** Aynı hamlede verilen cezalar birlikte gösterilir; yeni hamle öncekilerin yerini alır. */
-const current = new WeakMap<Ctx, Penalty[]>();
-
-export function penalize(ctx: Ctx, ids: string[]): void {
-  for (const id of ids) {
-    const text = penaltyText(ctx);
-    if (!text || ctx.state.players[id]?.status !== 'active') continue;
-    let list = current.get(ctx);
-    if (!list) current.set(ctx, (list = ctx.state.penalties = []));
-    list.push({ id, name: nameOf(ctx.state, id), text });
-  }
+/** Grup oyunu aralığı: son aralıktan beri kazanılan puanlara bakılır. */
+export function settleInterval(ctx: Ctx, key: string): void {
+  const game = ctx.state.game!;
+  if (game.checked === key) return;
+  game.checked = key;
+  const mark = game.mark ?? {};
+  penalizeExtremes(ctx, Object.fromEntries(activePlayers(ctx.state).map((p) => [p.id, (game.gained[p.id] ?? 0) - (mark[p.id] ?? 0)])));
+  game.mark = { ...game.gained };
 }

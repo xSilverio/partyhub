@@ -10,6 +10,9 @@ export interface GameState {
   gained: Record<string, number>;
   /** Sonuç ekranından kendiliğinden geçileceği an. */
   autoAt?: number;
+  /** Son ceza aralığında bakılan an ve o andaki puanlar. */
+  checked?: string;
+  mark?: Record<string, number>;
 }
 
 export interface Summary {
@@ -24,8 +27,6 @@ export interface Duel {
   b: string;
   status: 'pending' | 'picking' | 'done';
   picks: Record<string, string>;
-  /** Kaybedenin cezası. */
-  penalty?: string;
   winnerId: string | null;
   at: number;
 }
@@ -137,8 +138,10 @@ export interface HostState {
   /** Son puan hamleleri (geri almak için). */
   awards?: Award[];
   penaltyMode?: PenaltyMode;
-  /** Ekrandaki turun cezaları. */
+  /** Son aralığın cezaları. */
   penalties?: Penalty[];
+  /** 1v1 ceza aralığı: kazanınca +1, kaybedince -1. */
+  duelRun?: { played: number; net: Record<string, number> };
   /** GM'in değiştirdiği süreler, saniye. */
   times?: Partial<Record<TimerId, number>>;
 }

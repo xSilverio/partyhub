@@ -2,7 +2,6 @@
 import { MULTIPLIERS } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import { timeOf } from '../times';
 import type { Ctx } from '../state';
 import { pickLine, type Pick } from './party';
@@ -34,7 +33,7 @@ function finish(ctx: Ctx, data: Data, winner: string | null) {
     give(ctx, winner, 'charades', x);
     give(ctx, data.actor, 'charades', x * ACTOR_SHARE);
     bump(ctx, winner, 'guessed');
-  } else penalize(ctx, [data.actor]);
+  }
   log(ctx, 'charades', `Sessiz Sinema “${data.card?.text}”: ${winner ? `ilk bilen ${nameOf(ctx.state, winner)}` : 'kimse bilemedi'}.`, !winner);
 }
 
@@ -74,6 +73,8 @@ export const charades: GameModule<Data> = {
   gone(ctx, data, id) {
     if (id === data.actor && data.phase !== 'result') setTurn(ctx, data);
   },
+  // Aralık: herkesin bir kez anlattığı tur.
+  checkpoint: (state, data, round) => data.phase === 'result' && round % activePlayers(state).length === 0,
   pub(state, data) {
     const who = nameOf(state, data.actor);
     return {

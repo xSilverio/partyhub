@@ -1,12 +1,16 @@
 import type { PublicView } from '../engine/views';
 
-/** O turun cezaları; `mine` verilirse o oyuncunun cezası vurgulanır. */
+/** Aralığın en iyisi ve en kötüsünün cezaları; `mine` verilirse o oyuncununki vurgulanır. */
 export function Penalties({ list, mine }: { list: PublicView['penalties']; mine?: string }) {
   if (!list.length) return null;
   return (
     <div class={`card ${list.some((p) => p.id === mine) ? 'penalty' : ''}`}>
       <b>Ceza zamanı</b>
-      {list.map((p, i) => <div key={i}>{p.id === mine ? <b>Sen: </b> : `${p.name}: `}{p.text}</div>)}
+      {list.map((p) => (
+        <div key={p.id}>
+          {p.best ? '🏆 En iyi' : '🐌 En kötü'} · <b>{p.id === mine ? 'Sen' : p.name}</b>: {p.text}
+        </div>
+      ))}
     </div>
   );
 }

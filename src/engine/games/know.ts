@@ -3,7 +3,6 @@ import type { KnowQuestion } from '../../questions/know';
 import { BASE_LIBRARY } from '../../questions/library';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 export const PER_PLAYER = 3;
@@ -96,10 +95,6 @@ function goTo(ctx: Ctx, data: Data, index: number) {
     return;
   }
   data.phase = 'result';
-  // Herkesi en az tanıyana ceza.
-  const knowers = average(pairs(ctx.state, data), 'by');
-  const worst = knowers.at(-1);
-  if (worst && worst.percent < knowers[0]!.percent) penalize(ctx, knowers.filter((k) => k.percent === worst.percent).map((k) => k.id));
   const [best] = resultLines(ctx.state, data);
   if (best) log(ctx, 'know', `${best.label}: ${best.names.join(', ')}`, true);
 }
@@ -135,6 +130,8 @@ export const know: GameModule<Data> = {
     if (data.turns[data.at]!.subject === id) goTo(ctx, data, data.at + 1);
     else if (allAnswered(ctx, data)) reveal(ctx, data);
   },
+  // Aralık: herkes hakkında birer soru.
+  checkpoint: (state, data, round) => data.phase === 'reveal' && round % activePlayers(state).length === 0,
   pub(state, data) {
     if (data.phase === 'result') {
       return { phase: 'result', reveal: { title: 'Kim kimi ne kadar tanıyor?', lines: resultLines(state, data) } };

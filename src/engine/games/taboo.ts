@@ -2,7 +2,6 @@
 import { MULTIPLIERS } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import { timeOf } from '../times';
 import type { Ctx, HostState } from '../state';
 import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, type Pick, type Teams } from './party';
@@ -69,7 +68,7 @@ export const taboo: GameModule<Data> = {
       data.score[data.turn]++;
       for (const member of data.teams[data.turn]) give(ctx, member, 'taboo', MULTIPLIERS[data.card!.level]);
     } else if (verb === 'pass' && describing) data.missed++;
-    else if (verb === 'taboo' && rival) (data.missed++, penalize(ctx, [data.describer]));
+    else if (verb === 'taboo' && rival) data.missed++;
     else return;
     draw(ctx, data);
   },
@@ -94,6 +93,8 @@ export const taboo: GameModule<Data> = {
     syncTeams(ctx.state, data.teams);
     if (id === data.describer && data.phase !== 'result' && activePlayers(ctx.state).length) setTurn(ctx, data, data.turn);
   },
+  // Aralık: iki takımın da anlattığı iki tur.
+  checkpoint: (_s, data, round) => data.phase === 'result' && round % 2 === 0,
   pub(state, data) {
     const team = TEAM_NAMES[data.turn];
     const score = `${TEAM_NAMES[0]} ${data.score[0]} – ${data.score[1]} ${TEAM_NAMES[1]}`;

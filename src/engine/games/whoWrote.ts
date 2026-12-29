@@ -5,7 +5,6 @@ import { MULTIPLIERS } from '../../score';
 import type { Difficulty } from '../../types';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 const MAX_ANSWER = 100;
@@ -54,7 +53,6 @@ function reveal(ctx: Ctx, data: Data) {
       bump(ctx, id, 'guessed');
     } else bump(ctx, owner, 'mystery');
   }
-  penalize(ctx, Object.keys(data.guesses).filter((id) => data.guesses[id] !== owner));
   // Kimse bilemediyse saklanmayı başaran yazar kazanır.
   if (!hits && Object.keys(data.guesses).length) give(ctx, owner, 'whowrote', MULTIPLIERS[data.level]);
   log(ctx, 'whowrote', `“${data.prompt}” → ${nameOf(ctx.state, owner)}: “${data.answers[owner]}” (${hits} kişi bildi)`, !hits);
@@ -120,6 +118,8 @@ export const whoWrote: GameModule<Data> = {
       if (index === data.order.length - 1 && data.order[index] === id) data.phase = 'reveal';
     } else if (allGuessed(ctx, data)) reveal(ctx, data);
   },
+  // Aralık: bir sorunun bütün cevapları.
+  checkpoint: (_s, data) => data.phase === 'reveal' && data.at === data.order.length - 1,
   pub(state, data) {
     const players = activePlayers(state);
     if (data.phase === 'write') {

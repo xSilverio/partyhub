@@ -39,6 +39,7 @@ export function Stage({ view }: { view: PublicView }) {
           </>
         )}
         {view.notice && <p class="card">{view.notice}</p>}
+        <Penalties list={view.penalties} />
         {ices.length > 0 && (
           <div class="ice-pairs">
             <p class="muted">Ice Breaker oynayanlar</p>

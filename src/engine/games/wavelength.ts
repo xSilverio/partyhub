@@ -2,7 +2,6 @@
 import { MULTIPLIERS } from '../../score';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 import { groupAnswers } from './match';
 import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, type Pick, type Teams } from './party';
@@ -39,7 +38,6 @@ function reveal(ctx: Ctx, data: Data) {
       for (const id of group) give(ctx, id, 'wavelength', MULTIPLIERS[data.q.level]);
     }
   }
-  penalize(ctx, data.groups.flat().filter((g) => g.length === 1).map((g) => g[0]!));
   const matched = data.groups.flat().filter((g) => g.length > 1);
   if (matched.length) log(ctx, 'wavelength', `“${data.q.text}” → ${matched.map((g) => `${data.answers[g[0]!]} (${g.map((id) => nameOf(ctx.state, id)).join(', ')})`).join('; ')}`);
 }
@@ -118,6 +116,8 @@ export const wavelength: GameModule<Data> = {
       data.picked = null;
     }
   },
+  // Aralık: 3 kategori.
+  checkpoint: (_s, data, round) => data.phase === 'reveal' && round % 3 === 0,
   pub(state, data) {
     const players = activePlayers(state);
     const score = `${TEAM_NAMES[0]} ${data.score[0]} – ${data.score[1]} ${TEAM_NAMES[1]}`;

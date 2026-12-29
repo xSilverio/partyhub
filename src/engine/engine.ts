@@ -5,7 +5,7 @@ import type { Ctx, HostState } from './state';
 import { isAvatar } from '../avatar';
 import { isPerk, perkLocked } from '../perks';
 import { REACTIONS, REACT_COOLDOWN_MS, REACT_KEEP, type Reaction } from '../reactions';
-import { isPenaltyMode } from './penalty';
+import { isPenaltyMode, settleInterval } from './penalty';
 import { setTime } from './times';
 import { describeLast, undoLast } from './undo';
 import { basePublic, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
@@ -18,6 +18,8 @@ export interface GameModule<D = any> {
   tick?(ctx: Ctx, data: D): void | Promise<void>;
   /** Bu aşama süre dolunca 'next' ile kendiliğinden geçilsin mi. */
   auto?(data: D): boolean;
+  /** Ceza aralığının sonu olan ekran mı. */
+  checkpoint?(state: HostState, data: D, round: number): boolean;
   /** Süre durdurulduğunda modülün kendi sayaçlarını öteler. */
   delay?(data: D, ms: number): void;
   gone?(ctx: Ctx, data: D, playerId: string): void;
@@ -57,7 +59,6 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (!game) return;
     state.game = null;
     state.pausedAt = null;
-    state.penalties = [];
     log(ctx, 'game_end', `${GAME_NAMES[game.id]} bitti.`);
     state.summary = {
       seq: ++state.seq,
@@ -72,15 +73,22 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
   function arm(ctx: Ctx) {
     const game = ctx.state.game;
     if (!game) return;
-    if (modules[game.id]?.auto?.(game.data)) game.autoAt ??= ctx.now + AUTO_NEXT_MS;
+    const mod = modules[game.id];
+    if (mod?.auto?.(game.data)) game.autoAt ??= ctx.now + AUTO_NEXT_MS;
     else delete game.autoAt;
+    const data = game.data as { phase?: string; at?: number } | null;
+    if (data && mod?.checkpoint?.(ctx.state, data, game.round)) settleInterval(ctx, `${game.round}:${data.phase}:${data.at ?? 0}`);
   }
 
   async function advance(ctx: Ctx, playerId: string) {
     const game = ctx.state.game!;
     delete game.autoAt;
+    const shown = ctx.state.penalties;
     ctx.state.penalties = [];
-    if (!(await modules[game.id]!.next(ctx, game.data, playerId))) endGame(ctx);
+    if (await modules[game.id]!.next(ctx, game.data, playerId)) return;
+    // Oyun son aralığın cezalarıyla bittiyse özet ekranında da görünsün.
+    ctx.state.penalties = shown;
+    endGame(ctx);
   }
 
   async function apply(ctx: Ctx, cmd: Command): Promise<void> {

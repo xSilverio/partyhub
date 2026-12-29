@@ -57,7 +57,7 @@ export const finalExtension: Extension = {
     } else if (cmd.type === 'final_next' && state.final) {
       state.final.step = Math.min(FINAL_STEPS - 1, state.final.step + 1);
     } else if (cmd.type === 'new_party' && state.final) {
-      Object.assign(state, { final: null, game: null, summary: null, duels: [], timeline: [], awards: [] });
+      Object.assign(state, { final: null, game: null, summary: null, duels: [], timeline: [], awards: [], penalties: [] });
       for (const p of Object.values(state.players)) Object.assign(p, { score: 0, breakdown: {}, stats: {} });
     }
     return true;

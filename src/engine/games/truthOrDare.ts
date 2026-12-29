@@ -2,7 +2,6 @@ import type { Question, TodKind } from '../../types';
 import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
-import { penalize } from '../penalty';
 import type { Ctx, HostState } from '../state';
 
 interface Data {
@@ -40,7 +39,6 @@ const PARTNER_SHARE = 0.5;
 function finish(ctx: Ctx, data: Data, done: boolean) {
   data.phase = 'result';
   data.done = done;
-  if (!done) penalize(ctx, [data.activeId]);
   if (done) {
     give(ctx, data.activeId, 'truth_or_dare', data.q?.x);
     if (data.kind === 'dare') bump(ctx, data.activeId, 'dared');
@@ -102,6 +100,8 @@ export const truthOrDare: GameModule<Data> = {
     else if (data.phase === 'perform' && id === data.partnerId) askPartner(ctx, data);
     else if (data.phase === 'partner' && !candidates(ctx.state, data).some((p) => p.id !== id)) data.phase = 'perform';
   },
+  // Aralık: herkesin bir kez oynadığı tur.
+  checkpoint: (state, data, round) => data.phase === 'choose' && round > 1 && (round - 1) % activePlayers(state).length === 0,
   pub(state, data) {
     const name = nameOf(state, data.activeId);
     const who = data.partnerId ? `${name} & ${nameOf(state, data.partnerId)}` : name;

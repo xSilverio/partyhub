@@ -51,6 +51,8 @@ export const lookalike: GameModule<Data> = {
     for (const [voter, target] of Object.entries(data.votes)) if (target === id) delete data.votes[voter];
     if (data.phase === 'vote' && allVoted(ctx, data)) reveal(ctx, data);
   },
+  // Aralık: tek oylama.
+  checkpoint: (_s, data) => data.phase === 'reveal',
   pub(state, data) {
     const rows = data.phase === 'reveal' ? tally(state, data) : [];
     const top = rows[0]?.voters.length ?? 0;
