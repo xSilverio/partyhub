@@ -4,8 +4,8 @@ import { DIFFICULTIES } from '../src/types';
 import { party } from './engine';
 
 describe('Kim Yazdı zorlukları', () => {
-  it('her seviyede 50 farklı soru var ve dışa aktarımda korunur', () => {
-    for (const d of DIFFICULTIES) expect(new Set(BASE_LIBRARY.whoWrote[d]).size).toBe(50);
+  it('her seviyede 125 farklı soru var ve dışa aktarımda korunur', () => {
+    for (const d of DIFFICULTIES) expect(new Set(BASE_LIBRARY.whoWrote[d]).size).toBe(125);
     expect(parseLibrary(serializeLibrary(BASE_LIBRARY)).whoWrote).toEqual(BASE_LIBRARY.whoWrote);
   });
 
