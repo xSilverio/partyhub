@@ -58,21 +58,7 @@ export interface Command {
   at: number;
 }
 
-export const GAME_NAMES: Record<ScoreKey, string> = {
-  ice_breaker: 'Ice Breaker',
-  nhie: 'Ben Hiç...',
-  truth_or_dare: 'Doğruluk mu Cesaret mi',
-  most_likely: 'En Çok Kim...?',
-  vampire: 'Vampir Köylü',
-  duel: 'Düello',
-  know: 'Beni Tanıyor musun?',
-  lookalike: 'Tıpkısının Aynısı',
-  whowrote: 'Kim Yazdı?',
-  taboo: 'Tabu',
-  wavelength: 'Aynı Dalga',
-  charades: 'Sessiz Sinema',
-  twotruths: 'İki Doğru Bir Yalan',
-};
+export { GAME_NAMES } from './games';
 
 export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   soft: 'Hafif',
