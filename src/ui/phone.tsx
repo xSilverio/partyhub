@@ -53,6 +53,12 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
     if (pub) applyTheme(pub.theme);
   }, [pub?.theme]);
 
+  // Partiden çıkınca açık pencere kapanır; yoksa geri katılınca "Partiden ayrıl" yeniden karşılar.
+  const inParty = !!session;
+  useEffect(() => {
+    if (!inParty) setPopup(null);
+  }, [inParty]);
+
   // Skor penceresi bir süre sonra kendiliğinden kapanır.
   useEffect(() => {
     if (popup !== 'summary') return;
