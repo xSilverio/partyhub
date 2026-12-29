@@ -33,7 +33,7 @@ function resolve(ctx: Ctx, d: Duel) {
     delete ctx.state.duelRun;
   }
   const names = `${nameOf(ctx.state, d.a)} vs ${nameOf(ctx.state, d.b)}`;
-  log(ctx, 'duel', `1v1 ${names}: ${d.winnerId ? `${nameOf(ctx.state, d.winnerId)} kazandı` : 'berabere'}.`, !!d.winnerId);
+  log(ctx, 'duel', `Düello ${names}: ${d.winnerId ? `${nameOf(ctx.state, d.winnerId)} kazandı` : 'berabere'}.`, !!d.winnerId);
 }
 
 export const duelExtension: Extension = {
@@ -96,11 +96,11 @@ export const duelExtension: Extension = {
     } else if (d.status === 'picking') {
       view.duel = d.picks[id]
         ? { info: [`${other} bekleniyor…`] }
-        : { action: { command: 'duel_pick', title: `${other} ile 1v1: seçimini yap`, options: PICKS } };
+        : { action: { command: 'duel_pick', title: `${other} ile düello: seçimini yap`, options: PICKS } };
     } else if (Date.now() - d.at < RESULT_MS) {
       const result = !d.winnerId ? 'Berabere!' : d.winnerId === id ? 'Kazandın! 🏆' : 'Kaybettin.';
       const mine = state.penalties?.find((p) => p.id === id);
-      view.duel = { info: [`${other} ile 1v1: ${result}`, ...(mine ? [`Cezan: ${mine.text}`] : [])] };
+      view.duel = { info: [`${other} ile düello: ${result}`, ...(mine ? [`Cezan: ${mine.text}`] : [])] };
     }
   },
 };

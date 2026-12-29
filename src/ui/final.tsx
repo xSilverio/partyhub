@@ -16,7 +16,7 @@ export function FinalStage({ final }: { final: PublicFinal }) {
   if (final.step === 0) {
     return (
       <div class="stage-inner">
-        <h1>Oyun kırılımları</h1>
+        <h1>Özet</h1>
         <div class="grid">
           {final.breakdowns.map((b) => (
             <div class="card" key={b.game}><b>{GAME_NAMES[b.game]}</b><Table rows={b.rows} /></div>
@@ -29,7 +29,7 @@ export function FinalStage({ final }: { final: PublicFinal }) {
   if (final.step === 1) {
     return (
       <div class="stage-inner">
-        <h1>⚔️ 1v1</h1>
+        <h1>⚔️ Düello</h1>
         {final.duels.length ? <Table rows={final.duels} /> : <p class="muted">Düello puanı yok.</p>}
       </div>
     );

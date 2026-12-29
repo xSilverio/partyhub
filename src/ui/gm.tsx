@@ -93,12 +93,12 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           </div>
           {!pub.final && pub.started && (
             <>
-              <div class="muted">İkili oyun isteği: 🧊 Ice Breaker · ⚔️ 1v1</div>
+              <div class="muted">İkili oyun isteği: 🧊 Ice Breaker · ⚔️ Düello</div>
               {others.map((p) => (
                 <div class="row between nowrap" key={p.id}>
                   <span class="grow">{p.name}</span>
                   <button aria-label={`${p.name} kişisine Ice Breaker isteği`} disabled={inIce.has(me.id) || inIce.has(p.id)} onClick={() => invite('ice_start', p.id)}>🧊</button>
-                  <button aria-label={`${p.name} kişisine 1v1 isteği`} disabled={inDuel.has(me.id) || inDuel.has(p.id)} onClick={() => invite('duel_challenge', p.id)}>⚔️</button>
+                  <button aria-label={`${p.name} kişisine düello isteği`} disabled={inDuel.has(me.id) || inDuel.has(p.id)} onClick={() => invite('duel_challenge', p.id)}>⚔️</button>
                 </div>
               ))}
               {!others.length && <div class="muted">Başka oyuncu yok.</div>}

@@ -29,13 +29,13 @@ const EXTRAS: [Look['extra'], string][] = [
 export const OPTIONS: { label: string; values: { name: string; swatch?: string }[] }[] = [
   { label: 'Vücut', values: BODIES.map((b) => ({ name: b.name })) },
   { label: 'Ten', values: SKINS.map((c, i) => ({ name: `${i + 1}`, swatch: c })) },
-  { label: 'Saç', values: HAIRS.map(([, name]) => ({ name })) },
+  { label: 'Kafa', values: HAIRS.map(([, name]) => ({ name })) },
   { label: 'Saç rengi', values: HAIR_COLORS.map((c, i) => ({ name: `${i + 1}`, swatch: c })) },
   { label: 'Göz', values: EYES.map((c, i) => ({ name: `${i + 1}`, swatch: c })) },
   { label: 'Kıyafet', values: OUTFITS.map(([, name]) => ({ name })) },
   { label: 'Kıyafet rengi', values: CLOTHES.map((c, i) => ({ name: `${i + 1}`, swatch: c })) },
   { label: 'Pantolon', values: PANTS.map((c, i) => ({ name: `${i + 1}`, swatch: c })) },
-  { label: 'Aksesuar', values: EXTRAS.map(([, name]) => ({ name })) },
+  { label: 'Detay', values: EXTRAS.map(([, name]) => ({ name })) },
 ];
 
 export const randomAvatar = (rng: () => number = Math.random) => OPTIONS.map((o) => Math.floor(rng() * o.values.length));

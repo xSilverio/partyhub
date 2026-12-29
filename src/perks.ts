@@ -17,10 +17,10 @@ export const PERKS = {
   lucky: { icon: '🍀', name: 'Şanslı', desc: 'Puan aldığında %20 ihtimalle +4.', bonus: (ctx) => (ctx.rng() < 0.2 ? 4 : 0) },
   brave: { icon: '🔥', name: 'Cesur Yürek', desc: 'Doğruluk mu Cesaret mi puanların %20 fazla.', bonus: only('truth_or_dare', 0.2) },
   open: { icon: '🙋', name: 'Açık Sözlü', desc: 'Ben Hiç puanların %20 fazla.', bonus: only('nhie', 0.2) },
-  crowd: { icon: '🗳️', name: 'Kalabalık Sezgisi', desc: 'En Çok Kim puanların %20 fazla.', bonus: only('most_likely', 0.2) },
+  crowd: { icon: '🗳️', name: 'Halkın Nabzı', desc: 'En Çok Kim puanların %20 fazla.', bonus: only('most_likely', 0.2) },
   night: { icon: '🌙', name: 'Gece Kuşu', desc: 'Vampir Köylü puanın %20 fazla.', bonus: only('vampire', 0.2) },
   reader: { icon: '🎯', name: 'İnsan Sarrafı', desc: 'Beni Tanıyor musun puanların %20 fazla.', bonus: only('know', 0.2) },
-  duelist: { icon: '⚔️', name: 'Düellocu', desc: '1v1 galibiyetlerin %30 fazla puan.', bonus: only('duel', 0.3) },
+  duelist: { icon: '⚔️', name: 'Düellocu', desc: 'Düello galibiyetlerin %30 fazla puan.', bonus: only('duel', 0.3) },
   buddy: { icon: '🤝', name: 'Yoldaş', desc: 'Başkasının görevine katılınca %50 fazla puan.', bonus: (_c, _p, _k, base, asPartner) => (asPartner ? share(base, 0.5) : 0) },
   underdog: {
     icon: '🌱',

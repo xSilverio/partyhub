@@ -64,9 +64,9 @@ export const GAME_NAMES: Record<ScoreKey, string> = {
   truth_or_dare: 'Doğruluk mu Cesaret mi',
   most_likely: 'En Çok Kim...?',
   vampire: 'Vampir Köylü',
-  duel: '1v1',
+  duel: 'Düello',
   know: 'Beni Tanıyor musun?',
-  lookalike: 'Kim Kendine Benziyor?',
+  lookalike: 'Tıpkısının Aynısı',
   whowrote: 'Kim Yazdı?',
   taboo: 'Tabu',
   wavelength: 'Aynı Dalga',
@@ -75,8 +75,8 @@ export const GAME_NAMES: Record<ScoreKey, string> = {
 };
 
 export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
-  soft: 'Yumuşak',
+  soft: 'Hafif',
   medium: 'Orta',
-  bold: 'Cesur',
+  bold: 'Zor',
   extreme: 'Ekstrem',
 };

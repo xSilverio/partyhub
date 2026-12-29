@@ -81,7 +81,7 @@ export const charades: GameModule<Data> = {
       phase: data.phase,
       activeId: data.actor,
       title:
-        data.phase === 'ready' ? `🎬 Sıra ${who} adlı oyuncuda`
+        data.phase === 'ready' ? `🎬 Sırada: ${who}`
         : data.phase === 'play' ? `🎬 ${who} anlatıyor`
         : data.winner ? `🏆 İlk bilen: ${nameOf(state, data.winner)}` : 'Kimse bilemedi ⏳',
       prompt: data.phase === 'result' ? data.card?.text : 'Konuşmak yok! İlk bilen kazanır.',

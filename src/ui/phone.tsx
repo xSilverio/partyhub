@@ -118,7 +118,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
       <header class="topbar">
         <button onClick={() => setPopup('leave')}>Ayrıl</button>
         <b>{me.name}</b>
-        {pub.started ? <button onClick={() => setPopup('duel')}>⚔️ 1v1</button> : <span />}
+        {pub.started ? <button onClick={() => setPopup('duel')}>⚔️ Düello</button> : <span />}
       </header>
       <nav class="band" hidden={!pub.started}>
         {DIFFICULTIES.map((d) => (

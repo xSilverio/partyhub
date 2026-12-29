@@ -10,9 +10,9 @@ export type Phase = 'roles' | 'night' | 'dawn' | 'day' | 'vote' | 'verdict' | 'e
 
 export const ROLE_INFO: Record<Role, { name: string; desc: string }> = {
   vampire: { name: '🧛 Vampir', desc: 'Geceleri bir kurban seç. Sayınız köylülere eşitlenince kazanırsınız.' },
-  seer: { name: '🔭 Gözlemci', desc: 'Geceleri seçtiğin kişinin vampir olup olmadığını öğrenirsin.' },
+  seer: { name: '🔭 Kâhin', desc: 'Geceleri seçtiğin kişinin vampir olup olmadığını öğrenirsin.' },
   judge: { name: '⚖️ Yargıç', desc: 'Oyunda bir kez, infaz kararını gizlice bozabilirsin.' },
-  mayor: { name: '🎩 Başkan', desc: 'Gündüz oylamasında oyun iki sayılır.' },
+  mayor: { name: '🎩 Muhtar', desc: 'Gündüz oylamasında oyun iki sayılır.' },
   villager: { name: '🧑‍🌾 Köylü', desc: 'Özel gücün yok. Vampirleri konuşarak bul.' },
 };
 
@@ -40,7 +40,7 @@ export interface VampireData {
 
 /**
  * Oyuncu sayısına göre roller: her 4 kişiye 1 vampir (en az 1), Gözlemci 2, Yargıç 4,
- * Başkan 5 kişiden itibaren; kalanlar Köylü.
+ * Muhtar 5 kişiden itibaren; kalanlar Köylü.
  */
 export function roleDeck(n: number): Role[] {
   const deck: Role[] = Array<Role>(Math.max(1, Math.floor(n / 4))).fill('vampire');
@@ -51,7 +51,7 @@ export function roleDeck(n: number): Role[] {
   return deck.slice(0, n);
 }
 
-/** "2 🧛 Vampir · 1 🔭 Gözlemci": yalnızca sayılar, kimin ne olduğu değil. */
+/** "2 🧛 Vampir · 1 🔭 Kâhin": yalnızca sayılar, kimin ne olduğu değil. */
 function composition(roles: Record<string, Role>): string {
   const all = Object.values(roles);
   return (Object.keys(ROLE_INFO) as Role[])
@@ -154,7 +154,7 @@ function advance(ctx: Ctx, d: VampireData) {
       const who = nameOf(ctx.state, d.candidate!);
       if (vetoed) d.judgeUsed = true;
       else kill(d, d.candidate!);
-      d.news = vetoed ? `Yargıç ${who} hakkındaki kararı bozdu!` : `Köy ${who} adlı oyuncuyu infaz etti.`;
+      d.news = vetoed ? `Yargıç ${who} hakkındaki kararı bozdu!` : `Köy infaz etti: ${who}.`;
       log(ctx, 'vampire', d.news, true);
       d.candidate = null;
       if (!checkWin(ctx, d)) {
