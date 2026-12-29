@@ -136,6 +136,7 @@ export const whoWrote: GameModule<Data> = {
     return {
       phase: data.phase,
       title: `✍️ ${data.at + 1}/${data.order.length}: “${data.answers[owner]}”`,
+      focus: data.answers[owner],
       prompt: data.prompt,
       progress: { done: others.filter((p) => data.guesses[p.id]).length, total: others.length },
       reveal:

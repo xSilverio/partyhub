@@ -1,6 +1,6 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
 import type { ReactionEvent } from '../reactions';
-import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent } from '../types';
+import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent, TodKind } from '../types';
 import type { PerkId } from '../perks';
 import { timeOf, type TimerId } from './times';
 import type { Penalty, PenaltyMode } from './penalty';
@@ -18,6 +18,14 @@ export interface PublicGame {
   phase: string;
   title?: string;
   prompt?: string;
+  /** Kartın ana odağı, soru metninden farklıysa (gösterilen cevap, ortak kategori). */
+  focus?: string;
+  /** Seçilen tür; seçim yapılana kadar boş. */
+  kind?: TodKind;
+  /** Sorunun hakkında olduğu oyuncu. */
+  subjectId?: string;
+  /** Takımlı oyunlarda skor; `turn` sıradaki takım. */
+  teams?: { name: string; score: number; turn?: boolean }[];
   /** Herkese açık şıklar (kimin neyi seçtiği değil). */
   choices?: string[];
   source?: string;
@@ -53,6 +61,10 @@ export interface PrivateGame {
   action?: Action;
   role?: { name: string; desc: string; info?: string[] };
   info?: string[];
+  /** Yalnızca görmesi gereken telefona giden kelime kartı. `telling` false ise rakip takımın kopyası. */
+  card?: { word: string; banned?: string[]; level?: Difficulty; telling: boolean };
+  /** Oyuncunun takımı. */
+  team?: string;
 }
 
 export interface PublicDuel {

@@ -4,7 +4,7 @@ import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import { timeOf } from '../times';
 import type { Ctx, HostState } from '../state';
-import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, type Pick, type Teams } from './party';
+import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, teamScores, type Pick, type Teams } from './party';
 
 interface Data {
   teams: Teams;
@@ -105,6 +105,7 @@ export const taboo: GameModule<Data> = {
       activeId: data.describer,
       title: data.phase === 'result' ? `${team} takım ${data.hits.length} kelime bildi` : `🤐 ${who} anlatıyor (${team})`,
       prompt: data.phase === 'ready' ? `${who} hazır olunca başlatacak. ${score}` : score,
+      teams: teamScores(data.score, data.turn),
       deadline: data.deadline || undefined,
       reveal:
         data.phase === 'ready'
@@ -115,23 +116,27 @@ export const taboo: GameModule<Data> = {
     };
   },
   priv(state, data, id) {
-    const rival = teamOf(data.teams, id) === (data.turn === 0 ? 1 : 0);
+    const side = teamOf(data.teams, id);
+    const rival = side === (data.turn === 0 ? 1 : 0);
+    const team = side < 0 ? undefined : TEAM_NAMES[side as 0 | 1];
     if (data.phase === 'ready') {
       return id === data.describer
-        ? { action: { command: 'act', title: 'Sıra sende: kelimeyi anlat, yasaklıları söyleme', options: [{ value: 'start', label: 'Başla', icon: '▶️' }] } }
-        : { info: [rival ? 'Rakip anlatırken yasaklı kelimeleri sen de göreceksin.' : 'Takım arkadaşın anlatacak: yüksek sesle tahmin et.'] };
+        ? { team, action: { command: 'act', title: 'Sıra sende: kelimeyi anlat, yasaklıları söyleme', options: [{ value: 'start', label: 'Başla', icon: '▶️' }] } }
+        : { team, info: [rival ? 'Rakip anlatırken yasaklı kelimeleri sen de göreceksin.' : 'Takım arkadaşın anlatacak: yüksek sesle tahmin et.'] };
     }
-    if (data.phase !== 'play' || !data.card) return {};
-    if (id !== data.describer && !rival) return { info: ['Yüksek sesle tahmin et! 📣'] };
+    if (data.phase !== 'play' || !data.card) return { team };
+    if (id !== data.describer && !rival) return { team, info: ['Yüksek sesle tahmin et! 📣'] };
     const [word, ...banned] = data.card.text.split('|');
     return {
+      team,
+      card: { word: word!, banned, level: data.card.level, telling: id === data.describer },
       info: [`🎯 ${word}`, `🚫 ${banned.join(' · ')}`],
       action: {
         command: 'act',
         title: id === data.describer ? 'Takımın bildi mi?' : 'Yasaklı kelime söylenirse bas',
         options:
           id === data.describer
-            ? [{ value: `ok:${data.n}`, label: 'Bildi', icon: '✅' }, { value: `pass:${data.n}`, label: 'Pas', icon: '⏭️' }]
+            ? [{ value: `pass:${data.n}`, label: 'Pas', icon: '⏭️' }, { value: `ok:${data.n}`, label: 'Bildi', icon: '✅' }]
             : [{ value: `taboo:${data.n}`, label: 'Yasak!', icon: '✖️' }],
       },
     };

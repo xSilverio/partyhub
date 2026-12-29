@@ -38,7 +38,7 @@ describe('Tabu', () => {
     const seeing = NAMES.filter((n) => priv(p, n).info?.[0]?.startsWith('🎯'));
     expect(seeing).toHaveLength(3);
     const mate = NAMES.find((n) => !seeing.includes(n))!;
-    const ok = priv(p, describer).action!.options[0]!.value;
+    const ok = priv(p, describer).action!.options.find((o) => o.value.startsWith('ok'))!.value;
     await p.send(mate, 'act', ok);
     await p.send(describer, 'act', ok);
     await p.send(describer, 'act', ok); // eski karta ikinci basış sayılmaz

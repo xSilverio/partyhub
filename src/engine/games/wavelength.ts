@@ -4,7 +4,7 @@ import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 import { groupAnswers } from './match';
-import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, type Pick, type Teams } from './party';
+import { makeTeams, pickLine, syncTeams, TEAM_NAMES, teamOf, teamScores, type Pick, type Teams } from './party';
 
 const MAX_ANSWER = 40;
 
@@ -124,6 +124,8 @@ export const wavelength: GameModule<Data> = {
     return {
       phase: data.phase,
       title: `〰️ ${data.q.text}`,
+      focus: data.q.text,
+      teams: teamScores(data.score),
       prompt: score,
       x: MULTIPLIERS[data.q.level],
       progress: data.phase === 'write' ? { done: players.filter((p) => data.answers[p.id]).length, total: players.length } : undefined,
@@ -139,6 +141,7 @@ export const wavelength: GameModule<Data> = {
     if (data.phase === 'write') {
       if (team < 0) return {};
       return {
+        team: TEAM_NAMES[team as 0 | 1],
         info: [`${TEAM_NAMES[team as 0 | 1]} takımdasın.`, ...(data.answers[id] ? [`Cevabın: “${data.answers[id]}”`] : [])],
         action: { command: 'act', title: 'Takımın ne yazar? Aynısını yaz', options: [], input: { placeholder: 'Cevabın', max: MAX_ANSWER } },
       };

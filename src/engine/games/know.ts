@@ -146,6 +146,7 @@ export const know: GameModule<Data> = {
       players.filter((p) => p.id !== turn.subject && data.answers[p.id] !== undefined && (data.answers[p.id] === truth) === hit).map((p) => p.name);
     return {
       phase: data.phase,
+      subjectId: turn.subject,
       title: `🎯 Soru ${nameOf(state, turn.subject)} hakkında`,
       prompt: turn.q,
       choices: data.phase === 'ask' ? turn.options : undefined,

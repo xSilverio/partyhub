@@ -28,6 +28,10 @@ export function pickLine(ctx: Ctx, name: ListName, used: string[]): Pick {
 export const TEAM_NAMES = ['🔴 Kırmızı', '🔵 Mavi'] as const;
 export type Teams = [string[], string[]];
 
+/** Ekrandaki takım skoru. */
+export const teamScores = (score: [number, number], turn?: 0 | 1) =>
+  TEAM_NAMES.map((name, i) => ({ name, score: score[i]!, ...(turn === undefined ? {} : { turn: turn === i }) }));
+
 export function makeTeams(ctx: Ctx): Teams {
   const ids = shuffle(activePlayers(ctx.state).map((p) => p.id), ctx.rng);
   return [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)];

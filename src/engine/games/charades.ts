@@ -90,14 +90,17 @@ export const charades: GameModule<Data> = {
     if (data.phase === 'result') return {};
     if (id !== data.actor) return { info: ['İzle ve yüksek sesle tahmin et! 📣'] };
     const card = [`🎬 ${data.card?.text}`];
+    const film = data.card ? { word: data.card.text, telling: true } : undefined;
     if (data.phase === 'ready') {
       return {
         info: card,
+        card: film,
         action: { command: 'act', title: 'Sessizce anlatacaksın', options: [{ value: 'start', label: 'Başla', icon: '▶️' }, { value: 'change', label: 'Değiştir', icon: '⏭️' }] },
       };
     }
     return {
       info: card,
+      card: film,
       action: {
         command: 'act',
         title: 'İlk kim bildi?',

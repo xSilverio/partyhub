@@ -114,6 +114,7 @@ export const truthOrDare: GameModule<Data> = {
         : data.phase === 'partner' ? `${name} · 🔥 Cesaret · GM eşini seçiyor…`
         : data.phase === 'perform' ? `${who} · ${data.kind === 'truth' ? '🗣️ Doğruluk' : '🔥 Cesaret'}`
         : `${who} ${data.done ? 'tamamladı ✅' : 'pas geçti ⏭️'}`,
+      kind: data.phase === 'choose' ? undefined : data.kind ?? undefined,
       prompt: data.q?.text,
       source: data.q?.source,
       x: data.q?.x || undefined,
