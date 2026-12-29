@@ -1,6 +1,7 @@
 // Pixel art sahnesini tam ekran oynatır; sahne sonunda saydamlaşan tuvalin altında oyun ekranı görünür.
 import { useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../../types';
+import { reduceMotion } from '../motion';
 import type { SceneKey } from './pixel';
 import { SCENES } from './pixel';
 import { H, W, into } from './pixel/kit';
@@ -26,7 +27,7 @@ export function PixelStage({ game, theme, onDone }: Props) {
     if (!ctx) return;
     const scene = SCENES[game];
     const silence = playSound(game);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reduceMotion()) {
       ctx.clearRect(0, 0, W, H);
       into(ctx, () => scene.draw(scene.duration * .5, theme));
       const timer = setTimeout(() => done.current(), STILL_MS);

@@ -21,6 +21,7 @@ import { useTvPrefs } from './tv-prefs';
 import { TvExtras } from './tv-extras';
 import { Board } from './board';
 import { Flow } from './flow';
+import { deviceReduces, playsAnyway, setPlaysAnyway } from './motion';
 
 export function Tv({ transport, slot, code }: { transport: Transport<PublicView, PrivateView>; slot: string; code: string }) {
   const host = useRef<Host | null>(null);
@@ -133,6 +134,12 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
               <input type="checkbox" checked={prefs.intro} onChange={(e) => prefs.set('intro', e.currentTarget.checked)} />
               Giriş animasyonları
             </label>
+            {prefs.intro && deviceReduces() && (
+              <label class="row">
+                <input type="checkbox" checked={playsAnyway()} onChange={(e) => setPlaysAnyway(e.currentTarget.checked)} />
+                Bu cihazda animasyonlar kapalı; yine de oynat
+              </label>
+            )}
             <input
               type="password"
               autocomplete="off"

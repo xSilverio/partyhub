@@ -202,7 +202,7 @@ function Body({ g, players, me }: Props) {
 function Lineup({ g, players }: Pick<Props, 'g' | 'players'>) {
   const size = players.length > 8 ? 1.1 : players.length > 4 ? 1.5 : 2.2;
   return (
-    <div class="roster">
+    <div class={`roster ${players.length > 8 ? 'crowd' : ''}`}>
       {players.filter((p) => p.avatar).map((p) => {
         const win = g.reveal?.lines.some((l) => l.win && l.label.startsWith(`${p.name} ·`));
         return (

@@ -120,6 +120,9 @@
 .phone button.choice { padding: .7em .5em; }
 .phone button.choice .icon .pixel-icon { width: 2.4rem; height: 2.4rem; }
 .phone button.choice .icon { font-size: 2rem; line-height: 1.1; }
+.phone .gc-head { gap: .35em; padding-inline: .5em; }
+.phone .gc-tags { gap: .3em; }
+@media (max-width: 400px) { .phone .gc-head { font-size: .9em; } }
 @media (max-width: 350px) { .phone .gc-head { font-size: .88em; } }
 
 /* Anlatan telefon tek elle tutulur: düğmeler hep ekranın altında, başparmak hizasında kalır. */

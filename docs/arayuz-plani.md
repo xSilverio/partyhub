@@ -12,7 +12,8 @@ Mevcut dosyalara dokunulmadan önce çıkarıldı. Motor kuralları, komutlar, p
 | Oyun gövdeleri | `src/ui/cards/body.tsx` | Her oyunun odak alanı (telefon ve TV ortak) |
 | TV oyun akışı | `src/ui/flow.tsx`, `src/ui/flow-moves.ts` | Son hamle büyük, öncekiler küçük |
 | Açılış sahneleri | `src/ui/scenes/pixel/*.ts` | Ortak sahneyi kullanan 6 oyuna kendi sahnesi |
-| Önizleme | `#/kartlar` | Gerçek motorla bütün kartları telefon ve TV boyutunda gösterir |
+| Oyun akışı | `src/ui/flow-moves.ts`, `src/ui/flow.tsx` | TV'de son hamle büyük, öncekiler tek satır |
+| Önizleme | `#/sahne` | Açılış sahnelerini ve arka planları oyun kurmadan gösterir |
 
 Telefona giden görünüme yalnızca isteğe bağlı alanlar eklenir; eski alanlar durur. Yeni alanlar ya zaten herkese açık olan bilgiyi ayrı taşır (Doğruluk/Cesaret türü, sorunun kimin hakkında olduğu) ya da kartı zaten gören oyuncunun özel görünümüne gider.
 

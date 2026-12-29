@@ -33,7 +33,7 @@ export function Flow({ view, hidden, compact }: { view: PublicView; hidden?: boo
       {!compact && rest.length > 0 && (
         <ul class="flow-old">
           {rest.slice(0, 2).map((m) => (
-            <li key={m.id}><EmojiIcon emoji={m.icon} /> {m.text}{m.note ? ` · ${m.note}` : ''}</li>
+            <li key={m.id}><EmojiIcon emoji={m.icon} /><span>{m.text}</span>{/* Dar satırda yalnızca kısa not (3/8, +10) kalır. */}{m.note && m.note.length <= 6 && <b>{m.note}</b>}</li>
           ))}
         </ul>
       )}

@@ -11,7 +11,9 @@
 .flow-note { flex: none; max-width: 45%; margin-left: auto; padding: .1em .45em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   background: var(--card); color: var(--text); box-shadow: var(--frame); }
 .flow-old { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1em; font-size: 1.2em; }
-.flow-old li { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+.flow-old li { display: flex; align-items: center; gap: .4em; min-width: 0; white-space: nowrap; opacity: .85; }
+.flow-old span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.flow-old b { flex: none; padding-inline: .35em; background: var(--card); }
 .flow-old li:only-child { grid-column: 1 / -1; }
 .flow.compact { padding-block: .45em; }
 .flow.compact .flow-now { font-size: 1.45em; }
@@ -27,6 +29,10 @@
 .tv .gc-focus.l, .tv .gc-quote.l { font-size: 1.85em; }
 .tv .gc-focus.m, .tv .gc-quote.m { font-size: 1.5em; }
 .tv .gc-focus.s, .tv .gc-quote.s { font-size: 1.25em; }
+/* Kalabalık partide karakterler iki sıraya sığar, uzun adlar kısalır. */
+.tv .roster.crowd { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .4em; }
+.tv .roster.crowd figure { display: block; min-width: 0; margin: 0; padding-inline: 0; text-align: center; }
+.tv .roster.crowd figcaption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85em; }
 .tv .gc-choices.lines { grid-template-columns: 1fr; }
 .tv .gc-foot { font-size: .95em; }
 .tv .gc-person b { font-size: 1.9em; }
@@ -34,6 +40,8 @@
 .tv .reveal { font-size: 1.2em; margin-top: .6em; display: flex; flex-flow: row wrap; align-items: stretch; justify-content: center; }
 .tv .reveal h2 { font-size: 1.35em; flex: 1 0 100%; }
 .tv .reveal .card { flex: 1 1 11em; min-width: 0; overflow-wrap: anywhere; }
+.tv .room-line { font-size: 1.25em; }
+.tv .room-line b { color: var(--text); }
 .tv .active-games { font-size: 1.2em; }
 .tv .stage-scroll { padding: 1.2em; }
 .tv .ice-pairs { font-size: 1.2em; }
