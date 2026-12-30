@@ -1,6 +1,7 @@
 // Karakter penceresindeki seçim düzeninin ortak parçaları: sekmeler, tek dokunuşluk şıklar ve kişi kareleri.
 // Ok, +/− ya da açılır liste yerine bunlar kullanılır: art arda dokunmak gerekmez.
 import type { ComponentChildren } from 'preact';
+import { DUEL_KINDS, DUEL_ROUNDS, type DuelKind } from '../duels';
 import type { PublicView } from '../engine/views';
 import { DIFFICULTIES, DIFFICULTY_NAMES, type Difficulty } from '../types';
 import { Bust } from './avatar';
@@ -34,6 +35,23 @@ export function Levels({ value, onPick, disabled }: { value: Difficulty[]; onPic
         const on = value.includes(d);
         return <button key={d} disabled={disabled} class={on ? 'on' : ''} aria-pressed={on} onClick={() => onPick(d)}>{DIFFICULTY_NAMES[d]}</button>;
       })}
+    </>
+  );
+}
+
+export interface DuelChoice {
+  kind: DuelKind;
+  rounds: number;
+}
+export const DUEL_DEFAULT: DuelChoice = { kind: 'rps', rounds: 1 };
+export const challenge = (rival: string, { kind, rounds }: DuelChoice) => `${rival}|${kind}|${rounds}`;
+
+/** İstek gönderilmeden önce: hangi oyun, art arda kaç tur. */
+export function DuelSetup({ value, onChange }: { value: DuelChoice; onChange: (v: DuelChoice) => void }) {
+  return (
+    <>
+      <Chips label="Hangi oyun?" list={(Object.keys(DUEL_KINDS) as DuelKind[]).map((k): [DuelKind, string] => [k, `${DUEL_KINDS[k].icon} ${DUEL_KINDS[k].name}`])} value={value.kind} onPick={(kind) => onChange({ ...value, kind })} />
+      <Chips label="Art arda kaç tur?" list={DUEL_ROUNDS.map((n): [number, string] => [n, `${n} tur`])} value={value.rounds} onPick={(rounds) => onChange({ ...value, rounds })} />
     </>
   );
 }

@@ -1,10 +1,10 @@
 // TV'de Düello: süren eşleşmeler ve yeni biten düellonun sonucu (grup oyunu olsun olmasın).
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { DUEL_KINDS, scoreText, showPick } from '../duels';
 import type { PublicView } from '../engine/views';
 import { Mini } from './cards/cast';
 
 const SHOW_MS = 10000;
-const HAND: Record<string, string> = { rock: '🪨', paper: '📄', scissors: '✂️' };
 
 /** `live`: yalnızca sürenler; biten düelloyu oyun akışı duyurur. */
 export function DuelLines({ view, live }: { view: PublicView; live?: boolean }) {
@@ -26,10 +26,10 @@ export function DuelLines({ view, live }: { view: PublicView; live?: boolean }) 
 
   return (
     <>
-      {view.duels.filter((d) => d.status === 'picking').map((d) => <p class="duel-line" key={d.id}>⚔️ <Mini id={d.a} players={view.players} /> VS <Mini id={d.b} players={view.players} /></p>)}
+      {view.duels.filter((d) => d.status === 'picking').map((d) => <p class="duel-line" key={d.id}>{DUEL_KINDS[d.kind].icon} <Mini id={d.a} players={view.players} /> {d.rounds > 1 ? <b>{scoreText(d, d.a, d.b)}</b> : 'VS'} <Mini id={d.b} players={view.players} /></p>)}
       {!live && done.filter((d) => fresh.includes(d.id)).map((d) => (
         <div class="card" key={d.id}>
-          ⚔️ <Mini id={d.a} players={view.players} pose={d.winnerId === d.a ? 'happy' : 'idle'} /> {HAND[d.picks?.[d.a] ?? '']} · <Mini id={d.b} players={view.players} pose={d.winnerId === d.b ? 'happy' : 'idle'} /> {HAND[d.picks?.[d.b] ?? '']}
+          ⚔️ <Mini id={d.a} players={view.players} pose={d.winnerId === d.a ? 'happy' : 'idle'} /> {d.rounds > 1 ? <b>{scoreText(d, d.a, d.b)}</b> : <>{showPick(d.picks?.[d.a])} · </>}<Mini id={d.b} players={view.players} pose={d.winnerId === d.b ? 'happy' : 'idle'} /> {d.rounds > 1 ? '' : showPick(d.picks?.[d.b])}
           <b> — {d.winnerId ? `${name(d.winnerId)} kazandı!` : 'Berabere!'}</b>
         </div>
       ))}

@@ -4,6 +4,7 @@ import type { PublicView } from '../../engine/views';
 import type { GameMode } from '../../games';
 import type { ThemeId } from '../../types';
 import type { SceneKey } from './pixel';
+import { useNewcomers } from '../newcomers';
 import { PixelStage } from './PixelStage';
 import { preloadSounds } from './sfx';
 
@@ -27,21 +28,10 @@ export function GameIntro({ view }: { view: PublicView }) {
     else setPlaying(null);
   }, [game]);
 
-  // Yeni bir Ice Breaker ikilisi ya da düello: yalnızca grup oyunu yokken duyurulur.
+  // Yeni bir Ice Breaker ikilisi: yalnızca grup oyunu yokken duyurulur. Düellonun sahnesi iki oyuncunun telefonundadır.
   // Yalnızca kabul edilmiş davetler sayılır.
   useNewcomers(view.ices.filter((s) => !s.pending).map((s) => s.id), () => !game && play('ice_breaker'));
-  useNewcomers(view.duels.filter((d) => d.status === 'picking').map((d) => d.id), () => !game && play('duel'));
 
   if (!playing) return null;
   return <PixelStage key={playing.run} game={playing.game} mode={playing.mode} theme={playing.theme} onDone={() => setPlaying(null)} />;
-}
-
-/** Listede ilk kez görülen bir kimlik olduğunda `onNew` çağrılır. */
-function useNewcomers(ids: string[], onNew: () => void) {
-  const seen = useRef(ids);
-  useEffect(() => {
-    const fresh = ids.some((id) => !seen.current.includes(id));
-    seen.current = ids;
-    if (fresh) onNew();
-  }, [ids.join()]);
 }

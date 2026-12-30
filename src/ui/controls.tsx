@@ -8,7 +8,8 @@ import { GameCard } from './cards/body';
 import { DuelCard, IceBreakerCard } from './cards/versus';
 import { Avatar, Bust } from './avatar';
 import { Penalties } from './penalties';
-import { Levels, People } from './pick';
+import { challenge, DUEL_DEFAULT, DuelSetup, Levels, People } from './pick';
+import { Reflex } from './reflex';
 
 export interface ControlProps {
   pub: PublicView;
@@ -204,13 +205,17 @@ export function DuelMenu({ pub, me, send, close }: ControlProps & { close: () =>
   // Cevap bekleyen istekler de meşgul sayılır.
   const busy = new Set(pub.duels.filter((d) => d.status !== 'done').flatMap((d) => [d.a, d.b]));
   const rivals = pub.players.filter((p) => p.id !== me.id);
+  const [setup, setSetup] = useState(DUEL_DEFAULT);
   return (
     <>
-      <DuelCard pub={pub} me={me}>{me.duel && <ActionPanel data={me.duel} send={send} />}</DuelCard>
+      <DuelCard pub={pub} me={me}>
+        {me.duel?.reflex ? <Reflex key={me.duel.reflex.key} data={me.duel.reflex} send={send} /> : me.duel && <ActionPanel data={me.duel} send={send} />}
+      </DuelCard>
       {!busy.has(me.id) && (
         <div class="col">
-          <div class="muted">Rakip seç</div>
-          <People list={rivals} disabled={(id) => busy.has(id)} onPick={(id) => (send('duel_challenge', id), close())} />
+          <DuelSetup value={setup} onChange={setSetup} />
+          <div class="muted">Rakip seç, istek hemen gider</div>
+          <People list={rivals} disabled={(id) => busy.has(id)} onPick={(id) => (send('duel_challenge', challenge(id, setup)), close())} />
           {!rivals.length && <div class="muted">Başka oyuncu yok.</div>}
         </div>
       )}

@@ -8,6 +8,7 @@ import { GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
 import { Bust, Creator } from './avatar';
 import { usePhoneClient } from './client';
 import { ActionPanel, Central, DuelMenu } from './controls';
+import { DuelScene } from './duel-scene';
 import { SideMenu } from './gm';
 import { Levels } from './pick';
 import { JukeboxDrawer } from './jukebox';
@@ -30,8 +31,8 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   useWakeLock();
   // Sıra gelince telefon titrer. Bilgi görenler de titrer: sessiz kalan telefon rol ya da cevap ele vermesin.
   const turn =
-    me?.game?.action || me?.game?.info || me?.duel?.action || me?.iceInvite?.action || me?.ice
-      ? [pub?.game?.id, pub?.game?.round, pub?.game?.phase, pub?.game?.title, me?.duel?.action?.title, me?.iceInvite?.action?.title, me?.ice?.partner, me?.ice?.round].join('|')
+    me?.game?.action || me?.game?.info || me?.duel?.action || me?.duel?.reflex || me?.iceInvite?.action || me?.ice
+      ? [pub?.game?.id, pub?.game?.round, pub?.game?.phase, pub?.game?.title, me?.duel?.action?.title, me?.duel?.reflex?.key, me?.iceInvite?.action?.title, me?.ice?.partner, me?.ice?.round].join('|')
       : '';
   useEffect(() => {
     if (!turn) return;
@@ -79,7 +80,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   }, [seq, me?.id]);
 
   // Gelen/süren isteklerde düello penceresi öne gelir.
-  const duelAction = me?.duel?.action?.title;
+  const duelAction = me?.duel?.reflex?.key ?? me?.duel?.action?.title;
   useEffect(() => {
     if (duelAction) setPopup('duel');
   }, [duelAction]);
@@ -135,6 +136,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
   return (
     <div class={`phone ${pub.jukebox.now ? 'playing' : ''}`}>
       <PixelBg theme={pub.theme} game={bg} fixed />
+      <DuelScene pub={pub} me={me} />
       <header class="topbar">
         <button onClick={() => setPopup('leave')}>Ayrıl</button>
         <b>{me.name}</b>

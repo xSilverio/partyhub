@@ -1,6 +1,7 @@
 // TV oyun akışı: art arda gelen iki herkese açık görünümün farkından hamle çıkarır.
 // Yalnızca PublicView okur; TV'ye gitmeyen bir bilgi (rol, yazar, oy, kart) buraya da gelemez.
 import type { PublicGame, PublicView } from '../engine/views';
+import { scoreText, showPick } from '../duels';
 import { GAMES, infoOf } from '../games';
 
 export interface Move {
@@ -18,7 +19,6 @@ export const FLOW_MAX = 5;
 /** Önemli hamle, yeni küçük hamleler gelse de bu kadar büyük satırda kalır. */
 export const FOCUS_MS = 6000;
 
-const HAND: Record<string, string> = { rock: '🪨', paper: '📄', scissors: '✂️' };
 const MAX_NAMES = 3;
 
 /** "Ali, Ece, Can ve 4 kişi". */
@@ -60,7 +60,7 @@ export function movesBetween(prev: PublicView, next: PublicView, at: number): Mo
     const id = `duel:${d.id}`;
     if (d.status === 'picking') out.push({ id, icon: '⚔️', text: `${name(d.a)} ve ${name(d.b)} kapışıyor`, note: GAMES.duel.short });
     if (d.status === 'done') {
-      const hands = `${name(d.a)} ${HAND[d.picks?.[d.a] ?? ''] ?? ''} – ${HAND[d.picks?.[d.b] ?? ''] ?? ''} ${name(d.b)}`;
+      const hands = d.rounds > 1 ? `${name(d.a)} ${scoreText(d, d.a, d.b)} ${name(d.b)}` : d.kind === 'reflex' ? `${name(d.a)} ${showPick(d.picks?.[d.a])} – ${name(d.b)} ${showPick(d.picks?.[d.b])}` : `${name(d.a)} ${showPick(d.picks?.[d.a])} – ${showPick(d.picks?.[d.b])} ${name(d.b)}`;
       out.push({ id, icon: '⚔️', text: d.winnerId ? `${name(d.winnerId)} düelloyu kazandı` : `${GAMES.duel.short} berabere`, note: hands, big: true });
     }
   }

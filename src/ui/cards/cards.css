@@ -218,3 +218,15 @@ button.choice.dare { background: #b5360f; color: #fff; }
 .ice-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3em; margin-block: .2em .7em; }
 .ice-levels button { padding: 0; min-height: 44px; min-width: 0; font-size: .8em; }
 .ice-levels button.on { background-color: var(--accent); color: var(--on-accent); }
+
+/* Düello: son turun elleri ve refleks alanı. */
+.gc-hand { display: inline-grid; place-items: center; min-height: 1.6em; margin-top: .2em; padding: 0 .4em; font-size: 1.25em; font-weight: 700; opacity: .75; animation: gc-hand .35s steps(4) both; }
+.gc-hand .pixel-icon { width: 1.5em; height: 1.5em; }
+.gc-hand.win { opacity: 1; color: var(--tone); }
+@keyframes gc-hand { from { transform: translateY(.6em) scale(.4); } to { transform: none; } }
+button.reflex { display: grid; place-content: center; gap: .3em; width: 100%; min-height: 34vh; padding: 1em; color: #fff; background: #2a3a8a; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button.reflex b { font-size: 2em; line-height: 1.1; }
+button.reflex.wait { background: #a81e34; }
+button.reflex.go { background: #1c8a3a; }
+button.reflex.go b { font-size: 3.2em; }
+button.reflex.sent { background: #35304a; }

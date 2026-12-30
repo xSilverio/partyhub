@@ -1,4 +1,5 @@
 // Host'un (TV) tuttuğu gizli tam durum. Telefonlara asla bu hâliyle gitmez.
+import type { DuelKind } from '../duels';
 import type { GameMode } from '../games';
 import type { Difficulty, GameId, Player, Question, ThemeId, TimelineEvent, TodKind, QuestionGame } from '../types';
 import type { Rng } from '../questions/rng';
@@ -32,9 +33,26 @@ export interface Duel {
   a: string;
   b: string;
   status: 'pending' | 'picking' | 'done';
+  /** Süren turun seçimleri. */
   picks: Record<string, string>;
   winnerId: string | null;
   at: number;
+  /** Aşağıdakiler eski kayıtlarda yoktur: tek tur taş-kağıt-makas sayılır. */
+  kind?: DuelKind;
+  rounds?: number;
+  round?: number;
+  /** Kazanılan tur sayıları. */
+  wins?: Record<string, number>;
+  /** Son biten tur. */
+  last?: DuelRound;
+  /** Refleks: yeşilin yanma gecikmesi (ms). */
+  wait?: number;
+}
+
+export interface DuelRound {
+  round: number;
+  picks: Record<string, string>;
+  winnerId: string | null;
 }
 
 export interface Bond {

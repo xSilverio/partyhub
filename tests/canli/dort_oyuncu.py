@@ -279,10 +279,23 @@ class Four(Wall):
         self.press(1, "Taş", ".popup .choice"); self.wait(700); self.scan("düello bekliyor")
         self.press(2, "Kağıt", ".popup .choice"); self.wait(1500); self.scan("düello sonucu")
         self.popups()
-        self.menu(3); self.pick(3, "Çağla"); self.press(3, "Düello", ".gm-panel button.primary")
-        self.wait(1200); self.press(4, "Kabul", ".popup .choice"); self.wait(1500)
+        self.menu(3); self.pick(3, "Çağla"); self.press(3, "Düello", ".gm-panel button.primary"); self.scan("düello ayarı")
+        self.press(3, "Geri", ".gm-panel button"); self.press(3, "Düello", ".gm-panel button.primary"); self.press(3, "İsteği gönder", ".gm-panel button.primary")
+        self.wait(1200); self.press(4, "Kabul", ".popup .choice"); self.wait(6000)
         self.shut(3)
         self.press(4, "Makas", ".popup .choice"); self.press(3, "Makas", ".popup .choice"); self.wait(1200); self.scan("düello berabere"); self.popups()
+        # Refleks, 3 tur; istek üst menüden, seçenekler tek tek denenir
+        self.press(1, "Düello", ".topbar button")
+        for name in ("1 tur", "5 tur", "7 tur", "3 tur", "Refleks"): self.press(1, name, ".popup .pick-chips button", effect=False)
+        self.scan("düello ayarı"); self.press(1, "Çağla", ".popup .pick-people button"); self.wait(1200)
+        self.press(4, "Kabul", ".popup .choice"); self.wait(6200); self.scan("refleks hazır")
+        for turn in range(3):
+            for i in (1, 4):
+                pad = self.frame(f"p{i}").locator("button.reflex"); pad.click(); self.wait(200)
+                if turn == 1 and i == 4: pad.click(); continue  # erken dokunuş
+                until(lambda: "go" in pad.get_attribute("class").split(), 6000); pad.click()
+            self.wait(1000); self.scan(f"refleks {turn + 1}. tur")
+        self.popups()
         # Ice Breaker
         self.menu(2); self.pick(2, "İbrahim"); self.press(2, "Ice Breaker", ".gm-panel button.primary"); self.shut(2) if self.frame("p2").locator(".gm-panel").count() else None
         self.wait(1300); self.scan("ice isteği")

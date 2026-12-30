@@ -21,7 +21,7 @@ export const GAMES: Record<ScoreKey, GameInfo> = {
   truth_or_dare: { name: 'Doğruluk mu Cesaret mi', short: 'Doğruluk mu Cesaret mi', icon: '🔥', rule: 'Yalnızca tamamlayan puan alır.', splash: 2 },
   most_likely: { name: 'En Çok Kim...?', short: 'En Çok Kim', icon: '🗳️', rule: 'Çoğunluğun seçtiği kişiye oy veren puan alır.' },
   vampire: { name: 'Vampir Köylü', short: 'Vampir Köylü', icon: '🧛', rule: 'Rolünü gizli tut.' },
-  duel: { name: 'Düello', short: 'Düello', icon: '⚔️', rule: 'Kazanan puanı alır.' },
+  duel: { name: 'Düello', short: 'Düello', icon: '⚔️', rule: 'Her turu kazanan puan alır.' },
   know: { name: 'Beni Tanıyor musun?', short: 'Beni Tanıyor musun', icon: '🎯', rule: 'Doğru tahmin puan getirir.', splash: 2 },
   lookalike: { name: 'Tıpkısının Aynısı', short: 'Tıpkısının Aynısı', icon: '🪞', rule: 'Her turu geçen puan alır, şampiyon en çoğunu.', splash: 1 },
   whowrote: { name: 'Kim Yazdı?', short: 'Kim Yazdı', icon: '✉️', rule: 'Yazanı bilen puan alır; kimse bilemezse yazan alır.' },

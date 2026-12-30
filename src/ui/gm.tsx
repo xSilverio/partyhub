@@ -9,7 +9,7 @@ import { THEME_NAMES } from '../theme';
 import { THEMES, type GameId } from '../types';
 import { stepKey } from '../engine/views';
 import type { ControlProps } from './controls';
-import { Chips, People, Tabs } from './pick';
+import { challenge, Chips, DUEL_DEFAULT, DuelSetup, People, Tabs } from './pick';
 import { EmojiIcon } from './scenes/PixelIcon';
 
 const POS = 'ph.gmpos';
@@ -50,11 +50,14 @@ export function SideMenu({ pub, me, send }: ControlProps) {
   );
   const [picked, setTab] = useState<Tab>('game');
   const [target, setTarget] = useState('');
+  const [duel, setDuel] = useState(DUEL_DEFAULT);
+  /** Düello ayarları yalnızca o istek hazırlanırken görünür. */
+  const [dueling, setDueling] = useState(false);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const others = pub.players.filter((p) => p.id !== me.id);
   const inIce = new Set(pub.ices.flatMap((s) => [s.a, s.b]));
   const inDuel = new Set(pub.duels.filter((d) => d.status !== 'done').flatMap((d) => [d.a, d.b]));
-  const invite = (type: string, id: string) => (send(type, id), setOpen(false));
+  const invite = (type: string, id: string) => (send(type, id), setOpen(false), setDueling(false));
 
   const pairing = pub.started && !pub.final;
   // Yetkisi olmayan yalnızca ikili oyunları görür.
@@ -118,10 +121,16 @@ export function SideMenu({ pub, me, send }: ControlProps) {
               <div class="muted">Birini seç, sonra oyunu seç.</div>
               <People list={others} value={rival} onPick={setTarget} />
               {!others.length && <div class="muted">Başka oyuncu yok.</div>}
-              {!!others.length && (
+              {dueling && rival && !inDuel.has(me.id) && !inDuel.has(rival) ? (
+                <div class="col">
+                  <DuelSetup value={duel} onChange={setDuel} />
+                  <button class="primary" onClick={() => invite('duel_challenge', challenge(rival, duel))}>{GAMES.duel.icon} İsteği gönder</button>
+                  <button onClick={() => setDueling(false)}>Geri</button>
+                </div>
+              ) : !!others.length && (
                 <div class="grid">
                   <button class="primary" disabled={!rival || inIce.has(me.id) || inIce.has(rival)} onClick={() => invite('ice_start', rival)}>{GAMES.ice_breaker.icon} {GAMES.ice_breaker.short}</button>
-                  <button class="primary" disabled={!rival || inDuel.has(me.id) || inDuel.has(rival)} onClick={() => invite('duel_challenge', rival)}>{GAMES.duel.icon} {GAMES.duel.short}</button>
+                  <button class="primary" disabled={!rival || inDuel.has(me.id) || inDuel.has(rival)} onClick={() => setDueling(true)}>{GAMES.duel.icon} {GAMES.duel.short}</button>
                 </div>
               )}
               {inIce.has(me.id) && <button onClick={() => send('ice_end')}>{GAMES.ice_breaker.short} sohbetini bitir</button>}

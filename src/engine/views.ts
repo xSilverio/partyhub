@@ -1,11 +1,12 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
+import type { DuelKind } from '../duels';
 import type { GameMode } from '../games';
 import type { ReactionEvent } from '../reactions';
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent, TodKind } from '../types';
 import type { PerkId } from '../perks';
 import { timeOf, type TimerId } from './times';
 import type { Penalty, PenaltyMode } from './penalty';
-import type { HostState, NowPlaying, Playlist, SongSearch, Summary, Track, TvPrefs } from './state';
+import type { DuelRound, HostState, NowPlaying, Playlist, SongSearch, Summary, Track, TvPrefs } from './state';
 import { isStarted, levelsOf } from './helpers';
 
 export interface Reveal {
@@ -78,6 +79,8 @@ export interface PrivateGame {
   card?: { word: string; banned?: string[]; level?: Difficulty; telling: boolean };
   /** Oyuncunun bu oyun için gönderdiği kendi karakteri. */
   look?: string;
+  /** Refleks düellosu: telefon kendi ekranında ölçer. */
+  reflex?: { key: string; round: number; wait: number };
   /** Oyuncunun takımı. */
   team?: string;
 }
@@ -89,6 +92,12 @@ export interface PublicDuel {
   status: 'pending' | 'picking' | 'done';
   winnerId: string | null;
   picks?: Record<string, string>;
+  kind: DuelKind;
+  rounds: number;
+  round: number;
+  wins: Record<string, number>;
+  /** Son biten tur; süren turun seçimleri burada yoktur. */
+  last?: DuelRound;
 }
 
 export interface PublicFinal {
