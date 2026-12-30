@@ -11,6 +11,8 @@ import type { Inbox, Transport } from './transport';
 const WAIT_MS = 8000;
 /** Oyuncu başına bekleyebilecek komut sayısı (kurallardaki s0..s29). */
 const SLOTS = 30;
+/** Firebase bir ağdan saatte sınırlı sayıda yeni cihaz kabul eder; dolunca bu aralıkla denenir. */
+const LIMIT_MS = 30000;
 /** Odanın yan kayıtları: tam görünüm ve TV'nin durumu. Oda kodları 4 harfli olduğundan başka odayla çakışmaz. */
 const baseOf = (code: string) => `${code}B`;
 const tvOf = (code: string) => `${code}T`;
@@ -93,7 +95,10 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
   let sdk: ReturnType<typeof load> | undefined;
   const ready = () =>
     (sdk ??= load().catch((e) => {
-      sdk = undefined; // bağlantı gelince yeniden denenir
+      // Bağlantı gelince yeniden denenir; giriş sınırında ise sınırı uzatmamak için beklenir.
+      const again = () => void (sdk = undefined);
+      if (/too-many-requests/.test(String(e))) setTimeout(again, LIMIT_MS);
+      else again();
       throw e;
     }));
   /** Kopukken yazma kuyruğa girip sonradan uygulanmasın diye bağlantı beklenir. */

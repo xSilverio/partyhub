@@ -95,7 +95,7 @@ class Meter:
 class Live(Four):
     def __init__(self, p):
         head = os.environ.get("PH_HEADLESS") == "1"
-        self.browser = p.chromium.launch(channel="chrome", headless=head, args=["--mute-audio", "--autoplay-policy=no-user-gesture-required", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion"])
+        self.browser = p.chromium.launch(channel=os.environ.get("PH_CHANNEL", "chrome") or None, headless=head, args=["--mute-audio", "--autoplay-policy=no-user-gesture-required", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion"])
         self.pages, self.errors, self.dialogs, self.found, self.n = {}, [], [], {}, PHONES
         self.seen, self.done, self.texts = {}, set(), set()
         self.bytes, self.frames, self.sockets = collections.Counter(), collections.Counter(), collections.Counter()
