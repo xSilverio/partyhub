@@ -66,13 +66,25 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
 
   /** Bu cihazın TV'si olduğu odalar. */
   const hosted = new Set<string>();
-  /** TV kapanır ya da koparsa sunucu bunu telefonlara kendisi bildirir. */
+  /** Odanın veritabanındaki içeriği (yol -> metin). Asıl kayıt TV'nin tarayıcısındadır. */
+  const content = new Map<string, Record<string, string>>();
+  const without = (code: string, tv: string): Record<string, string | null> => ({
+    ...Object.fromEntries([`public/${code}`, `public/${baseOf(code)}`, ...Object.keys(content.get(code) ?? {})].map((path) => [path, null])),
+    [`public/${tvOf(code)}`]: tv,
+  });
+  /** TV kapanır ya da koparsa sunucu telefonlara bildirir ve içeriği siler; dönünce içerik geri yazılır. */
   async function attend(code: string) {
     try {
       const { d, db } = await within(ready());
-      const at = d.ref(db, `public/${tvOf(code)}`);
-      void d.onDisconnect(at).set(TV.off).catch(() => {});
-      await d.set(at, TV.on);
+      void d.onDisconnect(d.ref(db)).update(without(code, TV.off)).catch(() => {});
+      await d.update(d.ref(db), { ...content.get(code), [`public/${tvOf(code)}`]: TV.on });
+      const key = `tv:${code}`;
+      if (!hosted.has(code) || watches.has(key)) return;
+      // Eski bağlantının gecikmiş "kapandı" kaydı açık TV'yi kapalı göstermesin.
+      const stop = d.onValue(d.ref(db, `public/${tvOf(code)}`), (s) => {
+        if (s.val() !== TV.on && connected && hosted.has(code)) queueMicrotask(() => void attend(code));
+      });
+      watches.set(key, { code, value: null, first: Promise.resolve(), stop });
     } catch (e) {
       console.warn('[firebase]', e);
     }
@@ -158,10 +170,14 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
 
   /** Son yazılanlar: değişmeyen veri yeniden gönderilmez. */
   const sent = new Map<string, { split: ReturnType<typeof splitter>; privates: Map<string, string> }>();
-  /** Odada özel kaydı olan oyuncular (parti silinirken temizlenir). */
-  const rosters = new Map<string, Set<string>>();
   /** Son kurulan görünüm; metin olarak, çünkü alan taraf nesneyi değiştirir. */
   const seen = new Map<string, string>();
+  /** İçerik yokken (TV kapalı) son görünüm ekranda kalır; parti silindiyse kalmaz. */
+  const remembered = <T>(code: string, key: string, now: T | null | undefined): T | null => {
+    if (now) return seen.set(key, JSON.stringify(now)), now;
+    const old = watches.get(`public/${tvOf(code)}`)?.value === TV.gone ? undefined : seen.get(key);
+    return old ? (JSON.parse(old) as T) : null;
+  };
 
   let count = Math.floor(Math.random() * SLOTS);
 
@@ -181,10 +197,10 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
         close() {
           set.delete(on);
           if (set.size) return;
-          seen.delete(code);
+          for (const key of seen.keys()) if (key.startsWith(`${code}:`)) seen.delete(key);
           if (hosted.delete(code)) {
             void ready()
-              .then(({ d, db }) => d.set(d.ref(db, `public/${tvOf(code)}`), TV.off))
+              .then(({ d, db }) => d.update(d.ref(db), without(code, TV.off)))
               .catch(() => {});
           }
           for (const [path, w] of watches) if (w.code === code) w.stop(), watches.delete(path);
@@ -209,7 +225,6 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
       let last = sent.get(code);
       if (!last) sent.set(code, (last = { split: splitter(() => randomToken(4)), privates: new Map() }));
       const changes: Record<string, string> = {};
-      rosters.set(code, new Set([...(rosters.get(code) ?? []), ...Object.keys(privates)]));
       const view = last.split.next(pub as object);
       if (view) changes[`public/${code}`] = view.text;
       if (view?.base) changes[`public/${baseOf(code)}`] = view.base;
@@ -220,6 +235,12 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
         changes[`private/${code}/${id}`] = text;
       }
       if (!Object.keys(changes).length) return;
+      const known = content.get(code);
+      content.set(code, { ...known, ...changes });
+      // Yeni oyuncunun özel kaydı da TV kapanınca silinecekler arasına girer.
+      if (Object.keys(changes).some((path) => !known || !(path in known))) {
+        void d.onDisconnect(d.ref(db)).update(without(code, TV.off)).catch(() => {});
+      }
       try {
         await within(d.update(d.ref(db), changes));
       } catch (e) {
@@ -233,10 +254,9 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
       const { d, db } = await linked();
       hosted.delete(code);
       sent.delete(code);
-      const gone = { [`public/${code}`]: null, [`public/${baseOf(code)}`]: null, [`public/${tvOf(code)}`]: TV.gone };
-      const players = [...(rosters.get(code) ?? [])].map((id) => [`private/${code}/${id}`, null]);
-      await within(d.update(d.ref(db), { ...gone, ...Object.fromEntries(players) }));
       await d.onDisconnect(d.ref(db, `public/${tvOf(code)}`)).cancel();
+      await within(d.update(d.ref(db), without(code, TV.gone)));
+      content.delete(code);
     },
     async pull(code, hostToken): Promise<Inbox> {
       await asHost(code, hostToken);
@@ -290,15 +310,14 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
       await within(d.set(d.ref(db, `presence/${code}/${id}`), d.serverTimestamp()));
     },
     async getPublic(code) {
-      void watch(code, `public/${tvOf(code)}`, 'state').catch(() => {});
-      const text = (await watch(code, `public/${code}`, 'state')) as string | null;
-      if (!text) return null;
+      const [text] = (await Promise.all([
+        watch(code, `public/${code}`, 'state'),
+        watch(code, `public/${tvOf(code)}`, 'state').catch(() => null),
+      ])) as [string | null, unknown];
+      if (!text) return remembered<Pub>(code, `${code}:`, null);
       const base = isPatch(text) ? ((await watch(code, `public/${baseOf(code)}`, 'state')) as string | null) : null;
       // Yeni taban bir an geç gelirse son görünüm kalır; gelince yeniden okunur.
-      const view = join<Pub>((watches.get(`public/${code}`)?.value as string | null) ?? text, base);
-      if (view) seen.set(code, JSON.stringify(view));
-      const old = seen.get(code);
-      return view ?? (old ? (JSON.parse(old) as Pub) : null);
+      return remembered<Pub>(code, `${code}:`, join<Pub>((watches.get(`public/${code}`)?.value as string | null) ?? text, base));
     },
     async getPrivate(code, token) {
       let id: string;
@@ -309,7 +328,7 @@ export function firebaseTransport<Pub, Priv>(config: FirebaseConfig, appName = '
         throw e;
       }
       const text = (await watch(code, `private/${code}/${id}`, 'state')) as string | null;
-      return text ? (JSON.parse(text) as Priv) : null;
+      return remembered<Priv>(code, `${code}:${id}`, text ? (JSON.parse(text) as Priv) : null);
     },
   };
 }

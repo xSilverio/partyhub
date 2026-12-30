@@ -84,14 +84,16 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
         return;
       }
       // İlk katılış ve rejoin; host oyuncuyu görene dek seyrek tekrar.
-      if (!mine && live?.trouble?.() !== 'gone' && Date.now() - lastJoin > 4000) {
+      if (!mine && !['gone', 'tv'].includes(live?.trouble?.() ?? '') && Date.now() - lastJoin > 4000) {
         lastJoin = Date.now();
         try {
           await transport.send(code, sessionToken, 'join', { name });
           live?.ping('cmd');
           setMessage('');
         } catch (e) {
-          setMessage(String(e).includes('no_room') ? 'Oda bulunamadı. Kodu kontrol et.' : 'Bağlantı hatası.');
+          // Olmayan oda için deneme sürmez; oyuncu kodu düzeltir. Oturum kaydı silinmez.
+          if (String(e).includes('no_room')) return dead ? undefined : drop('Oda bulunamadı. Kodu kontrol et.');
+          setMessage('Bağlantı hatası.');
         }
       }
       // Değişmeyen veriyle yeniden çizme yok.

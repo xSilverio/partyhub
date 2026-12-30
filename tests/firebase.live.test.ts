@@ -53,6 +53,21 @@ describe.runIf(import.meta.env.MODE === 'live')('canlı Firebase', () => {
     const screen = tv.live!(code, () => {});
     screen.close();
     await wait(() => link.trouble!() === 'tv');
+    // İçerik veritabanından silinir; açık telefon son ekranı gösterir, TV dönünce sürer.
+    expect(await spy.getPublic(code)).toBeNull();
+    expect(await phone.getPublic(code)).toEqual({ v: 4, at: 4 });
+    expect(await phone.getPrivate(code, ali)).toEqual({ role: 'seer' });
+    await tv.createRoom(code, host);
+    await tv.publish(code, host, { v: 5 }, { [id]: { role: 'seer' } });
+    await wait(async () => link.trouble!() === '' && ((await phone.getPublic(code)) as { v: number }).v === 5);
+
+    // TV'nin bağlantısı koparsa sunucu aynısını kendisi yapar; dönünce içerik eksiksiz geri gelir.
+    const sdk = await import('firebase/database');
+    const tvDb = sdk.getDatabase((await import('firebase/app')).getApp('tv2'));
+    sdk.goOffline(tvDb);
+    await wait(async () => link.trouble!() === 'tv' && (await spy.getPublic(code)) === null);
+    sdk.goOnline(tvDb);
+    await wait(async () => link.trouble!() === '' && ((await spy.getPublic(code)) as { v: number } | null)?.v === 5);
     await tv.closeRoom!(code, host);
     await wait(() => link.trouble!() === 'gone');
     await wait(async () => (await phone.getPublic(code)) === null && (await phone.getPrivate(code, ali)) === null);

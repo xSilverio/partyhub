@@ -197,11 +197,13 @@ class Live(Four):
 
         self.say("TV kapandı"); url = self.pages["tv"].url; ctx = self.pages["tv"].context; self.pages["tv"].close(); until.page = self.pages["p1"]; self.pages["tv"] = self.pages["p1"]
         until.page.wait_for_timeout(4000); print("  telefonda:", body("p1")); self.choice(1, None, 0, effect=False); until.page.wait_for_timeout(6000); print("  dokunduktan sonra:", body("p1"))
+        self.pages["p2"].reload(); self.pages["p2"].wait_for_timeout(4500); print("  TV kapalıyken yenilenen telefon:", body("p2"))
         t = time.time(); page = ctx.new_page(); self.pages["tv"] = page; until.page = page; Meter(self, "tv", page); page.on("dialog", self._dialog); page.goto(url)
         print("  TV yeniden açıldı, bekleyen oy işlendi:", bool(until(lambda: self.g()["game"]["phase"] == "reveal", 15000)), took(t))
+        print("  yenilenen telefon oyuna döndü:", bool(until(lambda: "TV bağlı değil" not in body("p2") and "bağlanılıyor" not in body("p2"), 10000)))
 
         self.say("Yanlış kod ve aynı ad")
-        self.add("p5", "/#/phone?room=QQQQ&p=x", 0, 0, 1, (360, 740)); f = self.frame("p5"); f.get_by_placeholder("Adın").fill("Çağla"); f.get_by_role("button", name="Katıl").click(); self.wait(5000); print("  yanlış kod:", body("p5"))
+        self.add("p5", "/#/phone?room=QQQQ&p=x", 0, 0, 1, (360, 740)); f = self.frame("p5"); f.get_by_placeholder("Adın").fill("Çağla"); f.get_by_role("button", name="Katıl").click(); self.wait(3000); print("  yanlış kod:", body("p5")); m = len(self.errors); self.wait(4000); print("  sonraki 4 sn yeni hata:", len(self.errors) - m)
         if f.get_by_role("button", name="Vazgeç").count(): f.get_by_role("button", name="Vazgeç").click()
         f.get_by_placeholder("Oda kodu").fill(self.code); f.get_by_placeholder("Adın").fill("çağla"); f.get_by_role("button", name="Katıl").click(); self.wait(3000)
         print("  aynı ad:", [p["name"] for p in self.g()["players"]])
