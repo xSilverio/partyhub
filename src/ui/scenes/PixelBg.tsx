@@ -4,6 +4,8 @@ import type { ScoreKey, ThemeId } from '../../types';
 import { PALETTES, backdrop, foreground, garland } from './pixel/backdrop';
 import { COLORS, ICONS, type IconName } from './pixel/icons';
 import { H, W, clamp, hash, into, layer } from './pixel/kit';
+import { SANTA_H, SANTA_W, santa } from './pixel/santa';
+import { reduceMotion } from '../motion';
 import './scenes.css';
 
 export type BgGame = ScoreKey | 'final';
@@ -77,11 +79,50 @@ function paint(out: CanvasRenderingContext2D, scene: CanvasRenderingContext2D, t
   out.globalAlpha = 1;
 }
 
-export function PixelBg({ theme, game, fixed, class: cls = 'scene-bg' }: { theme: ThemeId; game?: BgGame; fixed?: boolean; class?: string }) {
+/** Kızak kaç saniyede bir geçer, ilki ne zaman; saniyede kaç manzara pikseli ilerler. */
+const EVERY = 45, FIRST = 4, SPEED = 46;
+
+/**
+ * Manzara saniyede 8 kez çizilir; kızak ayrı küçük tuvalde piksel piksel kayar, böylece akıcıdır ve manzarayı yormaz.
+ * Her geçişte yönü ve yüksekliği değişir.
+ */
+function Santa() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current!, c = canvas.getContext('2d')!;
+    const scenery = canvas.parentElement!.querySelector('canvas')!;
+    let frame = 0, timer = 0, drawn = -1;
+    const fly = () => {
+      const t = performance.now() / 1000 - FIRST, pass = Math.floor(t / EVERY), now = t - pass * EVERY;
+      const { width, height } = scenery, x = Math.round(now * SPEED) - SANTA_W;
+      if (t < 0 || x > width) {
+        canvas.style.visibility = 'hidden';
+        timer = window.setTimeout(() => (frame = requestAnimationFrame(fly)), (t < 0 ? -t : EVERY - now) * 1000);
+        return;
+      }
+      const step = Math.floor(t * 10);
+      if (step !== drawn) santa(c, (drawn = step) / 10);
+      // dikey ekranda üstteki geniş gökyüzünü de kullanır
+      const lane = 26 + hash(pass, 11) * (height - H + 14), k = (x + SANTA_W) / (width + SANTA_W);
+      const y = Math.round(lane - Math.sin(k * Math.PI) * 10), px = scenery.clientWidth / width, back = pass % 2 !== 0;
+      canvas.style.width = `${SANTA_W * px}px`;
+      canvas.style.height = `${SANTA_H * px}px`;
+      canvas.style.transform = `translate(${(back ? width - SANTA_W - x : x) * px}px, ${y * px}px)${back ? ' scaleX(-1)' : ''}`;
+      canvas.style.visibility = 'visible';
+      frame = requestAnimationFrame(fly);
+    };
+    fly();
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, []);
+  return <canvas ref={ref} class="santa" width={SANTA_W} height={SANTA_H} />;
+}
+
+/** `calm`: üstünde ikinci bir manzara varken kızak iki kez görünmesin. */
+export function PixelBg({ theme, game, fixed, calm, class: cls = 'scene-bg' }: { theme: ThemeId; game?: BgGame; fixed?: boolean; calm?: boolean; class?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!, c = canvas.getContext('2d')!, scene = layer();
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = reduceMotion();
     const draw = () => {
       const aspect = canvas.clientWidth / canvas.clientHeight;
       if (!Number.isFinite(aspect) || !aspect) return;
@@ -102,6 +143,7 @@ export function PixelBg({ theme, game, fixed, class: cls = 'scene-bg' }: { theme
   return (
     <div class={`${cls} ${fixed ? 'fixed' : ''}`} data-game={game} aria-hidden="true">
       <canvas ref={ref} />
+      {theme === 'christmas' && !calm && !reduceMotion() && <Santa />}
     </div>
   );
 }

@@ -83,7 +83,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
 
   return (
     <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`} style={{ '--ts': prefs.text / 100, ...scale }}>
-      <PixelBg theme={view.theme} class="lobby-art" />
+      <PixelBg theme={view.theme} class="lobby-art" calm={!!(view.game || view.final)} />
       <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
         <ReactionRain events={view.reactions} />
         {(view.game || view.final) && <PixelBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}

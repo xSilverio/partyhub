@@ -7,6 +7,8 @@
 .scene-bg { z-index: -1; }
 .scene-bg.fixed { position: fixed; }
 .lobby-art canvas, .scene-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+/* Yılbaşı kızağı: yeri ve boyu PixelBg'de verilir. */
+.lobby-art canvas.santa, .scene-bg canvas.santa { inset: 0 auto auto 0; visibility: hidden; will-change: transform; }
 /* Yazı okunurluğu için hafif perde. */
 .scene-bg::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 46%, transparent); }
 .preview-lobby { aspect-ratio: 16 / 9; padding: .5em; }
