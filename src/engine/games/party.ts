@@ -2,7 +2,7 @@
 import { BASE_LIBRARY, type ListName } from '../../questions/library';
 import { shuffle } from '../../questions/rng';
 import type { Difficulty } from '../../types';
-import { activePlayers } from '../helpers';
+import { activePlayers, levelsOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 export interface Pick {
@@ -13,7 +13,7 @@ export interface Pick {
 /** Seçili zorluklardan henüz çıkmamış bir satır; hepsi çıktıysa baştan başlar. */
 export function pickLine(ctx: Ctx, name: ListName, used: string[]): Pick {
   const lists = ctx.lists?.(name) ?? BASE_LIBRARY[name];
-  const all = ctx.state.difficulties.map((level) => ({ level, lines: lists[level] }));
+  const all = levelsOf(ctx.state).map((level) => ({ level, lines: lists[level] }));
   let open = all.map((o) => ({ ...o, lines: o.lines.filter((l) => !used.includes(l)) })).filter((o) => o.lines.length);
   if (!open.length) {
     used.length = 0;

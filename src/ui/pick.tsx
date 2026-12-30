@@ -2,6 +2,7 @@
 // Ok, +/− ya da açılır liste yerine bunlar kullanılır: art arda dokunmak gerekmez.
 import type { ComponentChildren } from 'preact';
 import type { PublicView } from '../engine/views';
+import { DIFFICULTIES, DIFFICULTY_NAMES, type Difficulty } from '../types';
 import { Bust } from './avatar';
 
 export function Tabs<T extends string>({ list, value, onPick }: { list: { id: T; icon: string; label: string }[]; value: T; onPick: (id: T) => void }) {
@@ -22,6 +23,18 @@ export function Chips<T extends string | number>({ label, list, value, onPick }:
         {list.map(([v, name]) => <button key={v} class={v === value ? 'on' : ''} aria-pressed={v === value} onClick={() => v !== value && onPick(v)}>{name}</button>)}
       </div>
     </div>
+  );
+}
+
+/** Zorluk tuşları: birden fazlası seçilebilir, en az biri seçili kalır. */
+export function Levels({ value, onPick, disabled }: { value: Difficulty[]; onPick: (d: Difficulty) => void; disabled?: boolean }) {
+  return (
+    <>
+      {DIFFICULTIES.map((d) => {
+        const on = value.includes(d);
+        return <button key={d} disabled={disabled} class={on ? 'on' : ''} aria-pressed={on} onClick={() => onPick(d)}>{DIFFICULTY_NAMES[d]}</button>;
+      })}
+    </>
   );
 }
 

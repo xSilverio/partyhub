@@ -1,7 +1,7 @@
 import { hasMode, infoOf, type GameMode } from '../games';
-import { DIFFICULTIES, THEMES, MAX_PLAYERS, type Command, type Difficulty, type GameId, type ThemeId } from '../types';
+import { THEMES, MAX_PLAYERS, type Command, type GameId, type ThemeId } from '../types';
 import { OFFLINE_AFTER_MS } from '../net/transport';
-import { activePlayers, HOST_ID, isGm, isStarted, log, nameOf } from './helpers';
+import { activePlayers, HOST_ID, isGm, isStarted, levelsOf, log, nameOf, toggleLevel } from './helpers';
 import { setTvPref } from './tv-prefs';
 import type { Ctx, GameState, HostState } from './state';
 import { isAvatar } from '../avatar';
@@ -181,10 +181,9 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         if (isGm(state, id) && THEMES.includes(value as ThemeId)) state.theme = value as ThemeId;
         return;
       case 'toggle_difficulty': {
-        if (!isGm(state, id) || !DIFFICULTIES.includes(value as Difficulty)) return;
-        const next = DIFFICULTIES.filter((d) => state.difficulties.includes(d) !== (d === value));
-        // En az bir seviye seçili kalır.
-        if (next.length) state.difficulties = next;
+        if (!isGm(state, id)) return;
+        // Oyun sürerken yalnızca o oyun değişir; sonraki oyun yine partinin ayarıyla başlar.
+        (state.game ?? state).difficulties = toggleLevel(levelsOf(state), value);
         return;
       }
       case 'start_game': {
@@ -196,7 +195,7 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         state.summary = null;
         state.pausedAt = null;
         state.penalties = [];
-        const game: GameState = { id: gameId as GameId, ...(mode && { mode: mode as GameMode }), round: 1, data: null, gained: {} };
+        const game: GameState = { id: gameId as GameId, ...(mode && { mode: mode as GameMode }), round: 1, difficulties: state.difficulties, data: null, gained: {} };
         state.game = game;
         game.data = await mod.start(ctx);
         log(ctx, 'game_start', `${infoOf(game.id, game.mode).name} başladı${id === HOST_ID ? '' : ` (${nameOf(state, id)})`}.`);

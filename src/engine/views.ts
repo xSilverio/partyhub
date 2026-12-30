@@ -6,7 +6,7 @@ import type { PerkId } from '../perks';
 import { timeOf, type TimerId } from './times';
 import type { Penalty, PenaltyMode } from './penalty';
 import type { HostState, NowPlaying, Playlist, SongSearch, Summary, Track, TvPrefs } from './state';
-import { isStarted } from './helpers';
+import { isStarted, levelsOf } from './helpers';
 
 export interface Reveal {
   title: string;
@@ -104,6 +104,7 @@ export interface PublicFinal {
 export interface PublicView {
   code: string;
   theme: ThemeId;
+  /** Süren oyunun zorluğu; oyun yoksa sıradaki oyununki. */
   difficulties: Difficulty[];
   gmId: string | null;
   players: { id: string; name: string; online: boolean; avatar?: string }[];
@@ -145,7 +146,7 @@ export interface PrivateView {
   undo?: string;
   game?: PrivateGame;
   duel?: PrivateGame;
-  ice?: { partner: string; question: string; round: number };
+  ice?: { partner: string; question: string; round: number; difficulties: Difficulty[] };
   /** Gelen ya da gönderilip cevap bekleyen Ice Breaker isteği. */
   iceInvite?: PrivateGame;
   /** Oyuncunun son Spotify araması. */
@@ -156,7 +157,7 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
   return {
     code: s.code,
     theme: s.theme,
-    difficulties: s.difficulties,
+    difficulties: levelsOf(s),
     gmId: s.gmId,
     players: Object.values(s.players)
       .filter((p) => p.status === 'active')

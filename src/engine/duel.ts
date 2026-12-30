@@ -4,6 +4,7 @@ import { randomToken } from '../net/ids';
 import type { Extension } from './engine';
 import { bump, give, log, nameOf } from './helpers';
 import { DUEL_INTERVAL, penalizeExtremes } from './penalty';
+import { levelMultiplier } from '../score';
 import type { Ctx, Duel } from './state';
 
 const TIMEOUT_MS = 60000;
@@ -24,7 +25,7 @@ function resolve(ctx: Ctx, d: Duel) {
   d.at = ctx.now;
   d.winnerId = a === b ? null : BEATS[a] === b ? d.a : d.b;
   if (d.winnerId) {
-    give(ctx, d.winnerId, 'duel');
+    give(ctx, d.winnerId, 'duel', levelMultiplier(ctx.state.difficulties));
     bump(ctx, d.winnerId, 'dueled');
   }
   const run = (ctx.state.duelRun ??= { played: 0, net: {} });

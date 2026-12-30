@@ -1,6 +1,6 @@
 import { perkBonus } from '../perks';
 import { award, levelMultiplier, points } from '../score';
-import type { Player, ScoreKey, Stat } from '../types';
+import { DIFFICULTIES, type Difficulty, type Player, type ScoreKey, type Stat } from '../types';
 import type { Ctx, HostState } from './state';
 import { record } from './undo';
 
@@ -18,6 +18,15 @@ export const bondKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${
 /** İkilinin tanışıklık kaydı; yoksa oluşturulur. */
 export const bondOf = (s: HostState, a: string, b: string) => ((s.bonds ??= {})[bondKey(a, b)] ??= { met: 0, hit: 0, total: 0 });
 
+/** Süren oyunun zorluğu; oyun yoksa partinin ayarı. */
+export const levelsOf = (s: HostState): Difficulty[] => s.game?.difficulties ?? s.difficulties;
+
+/** Seviyeyi açar ya da kapatır; en az bir seviye seçili kalır, tanınmayan değer bir şey değiştirmez. */
+export function toggleLevel(levels: Difficulty[], value: string): Difficulty[] {
+  const next = DIFFICULTIES.filter((d) => levels.includes(d) !== (d === value));
+  return next.length ? next : levels;
+}
+
 export const nameOf = (s: HostState, id: string) => s.players[id]?.name ?? '?';
 
 export function log(ctx: Ctx, type: string, text: string, highlight = false): void {
@@ -30,7 +39,7 @@ export function bump(ctx: Ctx, id: string, stat: Stat, by = 1): void {
 }
 
 /** Çarpanlı puan verir ve oyun oturumu toplamına işler. `multiplier` sorunun kendi çarpanıdır. */
-export function give(ctx: Ctx, id: string, key: ScoreKey, multiplier = levelMultiplier(ctx.state.difficulties), asPartner = false): void {
+export function give(ctx: Ctx, id: string, key: ScoreKey, multiplier = levelMultiplier(levelsOf(ctx.state)), asPartner = false): void {
   const player = ctx.state.players[id];
   if (!player || player.status !== 'active') return;
   // avantaj puanı, verilmeden önceki duruma bakar (son sırada mı, bu oyunda ilk puan mı)

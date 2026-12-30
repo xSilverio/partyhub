@@ -11,6 +11,7 @@ import type { Command, TodKind, QuestionGame } from '../types';
 import { createEngine } from './engine';
 import { EXTENSIONS, MODULES } from './games';
 import { levelMultiplier } from '../score';
+import { levelsOf } from './helpers';
 import { HOST_ID } from './helpers';
 import { partyStore } from './parties';
 import { newState, type Ctx, type HostState } from './state';
@@ -42,7 +43,7 @@ export function startHost(
     library,
     ai: () => {
       const key = aiKey.get();
-      return key ? async (prompt) => parseQuestions(await geminiJson(key, prompt), levelMultiplier(saved.state.difficulties)) : null;
+      return key ? async (prompt) => parseQuestions(await geminiJson(key, prompt), levelMultiplier(levelsOf(saved.state))) : null;
     },
   });
   const engine = createEngine(MODULES, EXTENSIONS);
@@ -73,8 +74,7 @@ export function startHost(
     state: saved!.state,
     now: Date.now(),
     rng: Math.random,
-    draw: (game: QuestionGame, kind?: TodKind) => {
-      const levels = saved!.state.difficulties;
+    draw: (game: QuestionGame, kind?: TodKind, levels = levelsOf(saved!.state)) => {
       return provider.next(game, levels[Math.floor(Math.random() * levels.length)]!, kind);
     },
     knowQuestions: () => library.get().know,

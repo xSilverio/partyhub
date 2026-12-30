@@ -4,11 +4,12 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../net/transport';
 import { stepKey, type PrivateView, type PublicView } from '../engine/views';
 import { applyTheme, currentTheme } from '../theme';
-import { DIFFICULTIES, DIFFICULTY_NAMES, GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
+import { GAME_NAMES, MAX_PLAYERS, type ScoreKey } from '../types';
 import { Bust, Creator } from './avatar';
 import { usePhoneClient } from './client';
 import { ActionPanel, Central, DuelMenu } from './controls';
 import { SideMenu } from './gm';
+import { Levels } from './pick';
 import { JukeboxDrawer } from './jukebox';
 import { NowBar } from './now-bar';
 import { FINAL_STEPS } from '../engine/final';
@@ -139,12 +140,9 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
         <b>{me.name}</b>
         {pub.started ? <button onClick={() => setPopup('duel')}>{GAMES.duel.icon} {GAMES.duel.short}</button> : <span />}
       </header>
-      <nav class="band" hidden={!pub.started}>
-        {DIFFICULTIES.map((d) => (
-          <button key={d} disabled={!me.isGm} class={pub.difficulties.includes(d) ? 'active' : ''} aria-pressed={pub.difficulties.includes(d)} onClick={() => send('toggle_difficulty', d)}>
-            {DIFFICULTY_NAMES[d]}
-          </button>
-        ))}
+      {/* Grup oyunu yokken sohbet edenin zorluğu sohbet kartındadır; iki ayrı zorluk sırası karışmasın. */}
+      <nav class="band" aria-label={pub.game ? 'Bu oyunun zorluğu' : 'Zorluk'} hidden={!pub.started || (!pub.game && !!me.ice)}>
+        <Levels value={pub.difficulties} disabled={!me.isGm} onPick={(d) => send('toggle_difficulty', d)} />
       </nav>
       <main class={`central ${me.game?.card && (me.game.action?.options.length ?? 0) <= 2 ? 'thumb' : ''}`}>
         {client.message && <div class="card">{client.message}</div>}

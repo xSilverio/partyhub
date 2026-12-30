@@ -8,7 +8,7 @@ import { GameCard } from './cards/body';
 import { DuelCard, IceBreakerCard } from './cards/versus';
 import { Avatar, Bust } from './avatar';
 import { Penalties } from './penalties';
-import { People } from './pick';
+import { Levels, People } from './pick';
 
 export interface ControlProps {
   pub: PublicView;
@@ -93,6 +93,10 @@ function IceCard({ me, send }: Pick<ControlProps, 'me' | 'send'>) {
   if (!ice) return null;
   return (
     <IceBreakerCard ice={ice}>
+      <div class="muted">Bu sohbetin zorluğu</div>
+      <div class="ice-levels" role="group" aria-label="Bu sohbetin zorluğu">
+        <Levels value={ice.difficulties} onPick={(d) => send('ice_difficulty', d)} />
+      </div>
       <div class="popup-actions">
         <button onClick={() => send('ice_end')}>Bitir</button>
         <button class="primary" onClick={() => send('ice_next', String(ice.round))}>Sonraki soru ▶</button>

@@ -7,7 +7,8 @@ import type { Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
 import { logout as spotifyLogout } from '../jukebox/spotify';
 import { applyTheme, currentTheme, THEME_NAMES } from '../theme';
-import { DIFFICULTIES, DIFFICULTY_NAMES, THEMES } from '../types';
+import { THEMES } from '../types';
+import { Levels } from './pick';
 import { useAutoScroll } from './auto-scroll';
 import { useWakeLock } from './wake';
 import { useTvScale } from './tv-scale';
@@ -122,13 +123,9 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
                 </button>
               ))}
             </div>
-            <div class="muted">Zorluk (birden fazla seçilebilir)</div>
+            <div class="muted">{view.game ? 'Bu oyunun zorluğu' : 'Zorluk'} (birden fazla seçilebilir)</div>
             <div class="row">
-              {DIFFICULTIES.map((d) => (
-                <button key={d} class={view.difficulties.includes(d) ? 'on' : ''} aria-pressed={view.difficulties.includes(d)} onClick={() => h.command('toggle_difficulty', d)}>
-                  {DIFFICULTY_NAMES[d]}
-                </button>
-              ))}
+              <Levels value={view.difficulties} onPick={(d) => h.command('toggle_difficulty', d)} />
             </div>
             <label class="row">
               <input type="checkbox" checked={prefs.intro} onChange={(e) => prefs.set('intro', e.currentTarget.checked)} />

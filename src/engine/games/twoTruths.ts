@@ -2,7 +2,7 @@
 import { shuffle } from '../../questions/rng';
 import { levelMultiplier } from '../../score';
 import type { GameModule } from '../engine';
-import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { activePlayers, bump, give, isGm, levelsOf, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 const MAX_LINE = 90;
@@ -49,7 +49,7 @@ function start(ctx: Ctx, data: Data) {
 function reveal(ctx: Ctx, data: Data) {
   data.phase = 'reveal';
   const owner = author(data);
-  const x = levelMultiplier(ctx.state.difficulties);
+  const x = levelMultiplier(levelsOf(ctx.state));
   let fooled = 0;
   for (const [id, guess] of Object.entries(data.guesses)) {
     if (guess === data.lie) {

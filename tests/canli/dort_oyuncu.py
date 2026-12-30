@@ -312,6 +312,34 @@ class Four(Wall):
             until(lambda: not self.g()["ices"], 6000); self.wait(1000)
         self.shut(1)
 
+    def levels(self):
+        """Zorluk: iki sohbet ve grup oyunu birbirinden bağımsız; sohbetin iki kişisi de değiştirebilir."""
+        self.say("Zorluk")
+        LV = ("Hafif", "Orta", "Zor", "Ekstrem")
+        on = lambda i, css: self.frame(f"p{i}").locator(f"{css} button[aria-pressed=true]").all_inner_texts()
+        def expect(what, **want):
+            read = lambda: {k: on(int(k[1]), ".ice-levels" if k[0] == "s" else ".band") for k in want}
+            if not until(lambda: read() == {k: list(v) for k, v in want.items()}, 5000):
+                self.problem("zorluk yanlış", what, f"beklenen {want}, görülen {read()}")
+        for i, name in ((1, "Ayşegül"), (3, "Çağla")):
+            self.menu(i, "İkili" if i == 1 else None); self.pick(i, name); self.press(i, "Ice Breaker", ".gm-panel button.primary"); self.shut(i)
+            f = self.frame(f"p{i + 1}")
+            until(lambda: f.locator(".popup .choice", has_text="Kabul").count()); self.press(i + 1, "Kabul", ".popup .choice")
+        until(lambda: all(self.frame(f"p{i}").locator(".ice-levels").count() for i in range(1, 5)))
+        self.scan("iki sohbet"); self.shot("4_zorluk_sohbet")
+        for i in range(1, 5):
+            if self.frame(f"p{i}").locator(".band").is_visible(): self.problem("zorluk yanlış", f"p{i}", "sohbette ikinci zorluk sırası görünüyor")
+        self.press(1, "Zor", ".ice-levels button"); self.press(2, "Hafif", ".ice-levels button"); self.press(4, "Ekstrem", ".ice-levels button")
+        expect("sohbetler ayrı", s1=["Zor"], s2=["Zor"], s3=["Hafif", "Ekstrem"], s4=["Hafif", "Ekstrem"])
+        self.press(2, "Sonraki soru", ".dock button"); self.press(3, "Sonraki soru", ".dock button"); self.wait(1200)
+        self.start("Ben Hiç"); self.phase("answer", "score")
+        self.press(1, "Orta", ".band button")
+        expect("oyun ayrı", b1=["Hafif", "Orta"], b2=["Hafif", "Orta"], s1=["Zor"], s4=["Hafif", "Ekstrem"])
+        self.scan("oyun ve sohbet"); self.shot("4_zorluk_oyun")
+        self.end(); self.press(1, "Bitir", ".ice-levels ~ .popup-actions button"); self.press(4, "Bitir", ".ice-levels ~ .popup-actions button"); self.wait(1200)
+        expect("oyun bitince", b1=["Hafif"])
+        if self.g()["ices"]: self.problem("akış takıldı", "zorluk", "sohbetler bitmedi")
+
     def jukebox(self):
         self.say("Jukebox")
         self.press(2, "Jukebox", ".drawer-handle"); self.wait(300); self.scan("jukebox")
@@ -488,18 +516,19 @@ class Four(Wall):
 
 
 def main():
-    # dort_oyuncu.py [ayar|oyun|gorev]: parçalar aynı anda çalıştırılabilir
+    # dort_oyuncu.py [ayar|oyun|gorev|zorluk]: parçalar aynı anda çalıştırılabilir
     part = sys.argv[1] if len(sys.argv) > 1 else "hepsi"
     with sync_playwright() as p:
         w = Four(p)
         w.part = part
         until.page = w.page
         steps = [w.open]
-        if part not in ("oyun", "gorev"): steps += [w.tv_settings, w.creator, w.gm_menu, w.pairs, w.jukebox]
+        if part not in ("oyun", "gorev", "zorluk"): steps += [w.tv_settings, w.creator, w.gm_menu, w.pairs, w.jukebox]
         else: steps += [w.quick]
-        if part == "gorev": steps += [w.tasks]
+        if part == "zorluk": steps += [w.levels]
+        elif part == "gorev": steps += [w.tasks]
         elif part != "ayar": steps += [w.games]
-        if part not in ("oyun", "gorev"): steps += [w.finish]
+        if part not in ("oyun", "gorev", "zorluk"): steps += [w.finish]
         for s in steps:
             try:
                 s()

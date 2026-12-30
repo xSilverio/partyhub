@@ -4,7 +4,7 @@
 import { GAMES } from '../games';
 import { randomToken } from '../net/ids';
 import type { Extension } from './engine';
-import { activePlayers, bondKey, bondOf, isGm, log, nameOf } from './helpers';
+import { activePlayers, bondKey, bondOf, isGm, log, nameOf, toggleLevel } from './helpers';
 import { isMatchMode, matchPairs, pickPartner } from './iceMatch';
 import type { Ctx, HostState, IceSession } from './state';
 
@@ -18,9 +18,13 @@ const invite = (ctx: Ctx, a: string, b: string) => {
   ctx.state.ices = [...sessions(ctx.state), { id: randomToken(4), a, b, q: '', round: 1, pending: true, at: ctx.now }];
 };
 
+const levels = (ctx: Ctx, s: IceSession) => s.difficulties ?? ctx.state.difficulties;
+const ask = async (ctx: Ctx, s: IceSession) => (await ctx.draw('ice_breaker', undefined, levels(ctx, s))).text;
+
 /** İlk soruyu çekip oturumu açar. */
 async function begin(ctx: Ctx, s: IceSession) {
-  s.q = (await ctx.draw('ice_breaker')).text;
+  s.difficulties = ctx.state.difficulties;
+  s.q = await ask(ctx, s);
   delete s.pending;
   bondOf(ctx.state, s.a, s.b).met++;
   log(ctx, 'ice_breaker', `${nameOf(ctx.state, s.a)} ve ${nameOf(ctx.state, s.b)} ${GAMES.ice_breaker.short} başlattı.`);
@@ -71,9 +75,15 @@ export const iceBreakerExtension: Extension = {
       const s = find(state, id);
       // Tur numarası eşleşmeli: iki kişi aynı anda basınca iki soru atlanmasın.
       if (s && !s.pending && String(s.round) === value) {
-        s.q = (await ctx.draw('ice_breaker')).text;
+        s.q = await ask(ctx, s);
         s.round++;
       }
+      return true;
+    }
+    if (cmd.type === 'ice_difficulty') {
+      // Sohbetteki iki kişi de değiştirebilir; öteki sohbetler ve süren oyun etkilenmez. Sıradaki sorudan itibaren geçerlidir.
+      const s = find(state, id);
+      if (s && !s.pending) s.difficulties = toggleLevel(levels(ctx, s), value);
       return true;
     }
     if (cmd.type === 'ice_end') {
@@ -95,7 +105,7 @@ export const iceBreakerExtension: Extension = {
     const s = find(state, id);
     if (!s) return;
     const partner = nameOf(state, s.a === id ? s.b : s.a);
-    if (!s.pending) view.ice = { partner, question: s.q, round: s.round };
+    if (!s.pending) view.ice = { partner, question: s.q, round: s.round, difficulties: s.difficulties ?? state.difficulties };
     else {
       view.iceInvite =
         s.b === id

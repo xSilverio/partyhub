@@ -4,7 +4,7 @@ import { shuffle } from '../../questions/rng';
 import { MULTIPLIERS } from '../../score';
 import type { Difficulty } from '../../types';
 import type { GameModule } from '../engine';
-import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
+import { activePlayers, bump, give, isGm, levelsOf, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 const MAX_ANSWER = 100;
@@ -25,7 +25,7 @@ interface Data {
 /** Seçili zorluklardan, bu oyunda sorulmamış bir soru; kalmadıysa null. */
 function pick(ctx: Ctx, used: string[]): { prompt: string; level: Difficulty } | null {
   const lists = ctx.lists?.('whoWrote') ?? BASE_LIBRARY.whoWrote;
-  const open = ctx.state.difficulties
+  const open = levelsOf(ctx.state)
     .map((level) => ({ level, fresh: lists[level].filter((p) => !used.includes(p)) }))
     .filter((o) => o.fresh.length);
   const chosen = open[Math.floor(ctx.rng() * open.length)];

@@ -8,6 +8,8 @@ export interface GameState {
   /** Oyunun farklı oynanışı; yoksa asıl hâli. */
   mode?: GameMode;
   round: number;
+  /** Yalnızca bu oyunun zorluğu; başlarken partinin ayarından alınır. Eski kayıtta bulunmaz. */
+  difficulties?: Difficulty[];
   data: any;
   /** Bu oyun oturumunda kazanılan puanlar. */
   gained: Record<string, number>;
@@ -49,6 +51,8 @@ export interface IceSession {
   b: string;
   q: string;
   round: number;
+  /** Yalnızca bu sohbetin zorluğu; ikisi de değiştirebilir. */
+  difficulties?: Difficulty[];
   /** İstek henüz kabul edilmedi; `b` cevaplayacak. */
   pending?: boolean;
   /** İsteğin gönderildiği an. */
@@ -135,7 +139,7 @@ export interface TvPrefs {
 export interface HostState {
   code: string;
   theme: ThemeId;
-  /** Seçili seviyeler (en az biri); her soru bunlardan birinden gelir. */
+  /** Partinin seçili seviyeleri (en az biri): yeni oyun ve sohbetler bununla başlar, sonra kendi ayarları olur. */
   difficulties: Difficulty[];
   players: Record<string, Player>;
   gmId: string | null;
@@ -197,7 +201,8 @@ export interface Ctx {
   state: HostState;
   now: number;
   rng: Rng;
-  draw(game: QuestionGame, kind?: TodKind): Promise<Question>;
+  /** `levels` verilmezse süren oyunun zorluğundan çeker. */
+  draw(game: QuestionGame, kind?: TodKind, levels?: Difficulty[]): Promise<Question>;
   knowQuestions?(): { q: string; options: string[] }[];
   lists?(name: ListName): Record<Difficulty, string[]>;
   /** Timeline'daki öne çıkan satır indeksleri; AI yoksa null. */

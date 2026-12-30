@@ -1,8 +1,10 @@
 // Testler için motor sürücüsü.
 import { createEngine } from '../src/engine/engine';
 import { EXTENSIONS, MODULES } from '../src/engine/games';
+import { levelsOf } from '../src/engine/helpers';
 import { newState, type Ctx } from '../src/engine/state';
 import { levelMultiplier } from '../src/score';
+import type { Difficulty } from '../src/types';
 
 /** `lobby` verilmezse parti GM tarafından başlatılmış olur. */
 export function party(names: string[], { lobby = false } = {}) {
@@ -11,12 +13,11 @@ export function party(names: string[], { lobby = false } = {}) {
   let now = Date.now();
   let n = 0;
   // Testlerde soru çarpanı seçili seviyeden gelir.
-  const ctxX = () => levelMultiplier(state.difficulties);
   const ctx = (): Ctx => ({
     state,
     now,
     rng: () => self.roll,
-    draw: async (game, kind) => ({ text: `${game}:${kind ?? ''}:${n++}`, source: 'json', x: ctxX(), partner: kind === 'dare' && self.partnerDares }),
+    draw: async (game, kind, levels = levelsOf(state)) => (self.drawn.push(levels), { text: `${game}:${kind ?? ''}:${n++}`, source: 'json', x: levelMultiplier(levels), partner: kind === 'dare' && self.partnerDares }),
   });
   const send = (playerId: string, type: string, value?: string) =>
     engine.apply(ctx(), { id: `${n++}`, playerId, type, payload: { value, name: value }, at: now });
@@ -28,6 +29,8 @@ export function party(names: string[], { lobby = false } = {}) {
     if (!lobby) await send(names[0]!, 'start_party');
   })();
   const self = {
+    /** Her soru çekilişinde istenen seviyeler. */
+    drawn: [] as Difficulty[][],
     /** Cesaret görevleri ikinci oyuncu istesin. */
     partnerDares: false,
     /** ctx.rng'nin döndürdüğü değer. */

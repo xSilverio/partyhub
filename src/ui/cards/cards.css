@@ -214,3 +214,7 @@ button.choice.dare { background: #b5360f; color: #fff; }
 .cast-crowd .cast-bubble { font-size: .7em; padding: 0 .2em; }
 .tv .final-tables { grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: .4em; }
 .tv .final-tables .card { padding: .4em .6em; }
+/* Sohbetin zorluğunu iki kişi de değiştirir; seçim sıradaki soruda geçerli olur. */
+.ice-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3em; margin-block: .2em .7em; }
+.ice-levels button { padding: 0; min-height: 44px; min-width: 0; font-size: .8em; }
+.ice-levels button.on { background-color: var(--accent); color: var(--on-accent); }
