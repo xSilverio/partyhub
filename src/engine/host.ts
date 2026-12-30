@@ -132,9 +132,11 @@ export function startHost(
 
     const { pub, privates } = engine.views(saved!.state, presence);
     onView(pub);
-    const next = JSON.stringify([pub, privates]);
+    // Tepkiler yalnızca TV'de uçar; telefonlara gönderilmez.
+    const shared = { ...pub, reactions: [] };
+    const next = JSON.stringify([shared, privates]);
     if (next !== lastSent) {
-      await transport.publish(saved!.state.code, saved!.hostToken, { ...pub, at: Date.now() }, privates);
+      await transport.publish(saved!.state.code, saved!.hostToken, { ...shared, at: Date.now() }, privates);
       lastSent = next;
       live?.ping('state');
     }
@@ -203,6 +205,7 @@ export function startHost(
      */
     reset(): boolean {
       stop();
+      void transport.closeRoom?.(saved!.state.code, saved!.hostToken).catch((e) => console.warn('[host]', e));
       parties.remove(saved!.state.code);
       if (parties.list().length) return false;
       aiKey.clear();

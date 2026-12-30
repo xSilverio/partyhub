@@ -4,8 +4,13 @@
 
 export type Ping = 'cmd' | 'state';
 
+/** Telefonun oyuncuya söylemesi gereken bağlantı sorunu. */
+export type Trouble = '' | 'offline' | 'tv' | 'gone';
+
 export interface Live {
   up(): boolean;
+  /** Bilinmiyorsa tanımsızdır. */
+  trouble?(): Trouble;
   ping(kind: Ping): void;
   close(): void;
 }

@@ -64,7 +64,7 @@ class Four(Wall):
     # --- dokunma ---
     def state(self):
         return self.page.evaluate("""c=>{const v=JSON.parse(localStorage.getItem('ph:pub:'+c)||'{}');delete v.at;
-          return JSON.stringify(v)+[...document.querySelectorAll('iframe')].map(f=>{try{const d=f.contentDocument;return d.location.hash+[...d.querySelectorAll('button,input,select,details')].map(b=>b.className+b.disabled+(b.value||'')+(b.checked||'')+(b.open||'')+b.innerText).join()+(d.querySelector('.phone,.join,.status')||d.body).innerText.replace(/\\d+ sn|\\d+/g,'')}catch{return ''}}).join()+Object.keys(localStorage).filter(k=>k.startsWith('ph:priv')).map(k=>localStorage[k]).join()}""", getattr(self, "code", ""))
+          return JSON.stringify(v)+[...document.querySelectorAll('iframe')].map(f=>{try{const d=f.contentDocument;return d.location.hash+[...d.querySelectorAll('button,input,select,details')].map(b=>b.className+b.disabled+(b.value||'')+(b.checked||'')+(b.open||'')+b.innerText).join()+(d.querySelector('.phone,.join,.status')||d.body).innerText.replace(/\\d+ sn|\\d+/g,'')+(d.querySelector('.react-rain')?.innerHTML||'')}catch{return ''}}).join()+Object.keys(localStorage).filter(k=>k.startsWith('ph:priv')).map(k=>localStorage[k]).join()}""", getattr(self, "code", ""))
 
     def press(self, who, label=None, css="button", nth=0, effect=True, exact=False, why=""):
         """Gerçek fare tıklaması; basılamazsa ya da ekranda hiçbir şey değişmezse bulgu."""
@@ -162,7 +162,7 @@ class Four(Wall):
         self.scan("ana sayfa")
         self.press("tv", "Telefonla katıl")
         self.wait(400); self.scan("katılma")
-        self.page.evaluate("document.getElementById('tv').contentWindow.location.hash='#/'")
+        self.frame("tv").evaluate("location.hash='#/'")
         self.press("tv", "Bu ekran TV")
         self.wait(400); self.scan("partiler")
         self.press("tv", "Geri")
@@ -547,4 +547,5 @@ def quick(self):
 
 
 Four.quick = quick
-main()
+if __name__ == "__main__":
+    main()

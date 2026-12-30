@@ -22,7 +22,7 @@ describe.runIf(import.meta.env.MODE === 'live')('canlı Firebase', () => {
     const phone = firebaseTransport(config(), 'phone');
     const spy = firebaseTransport(config(), 'spy');
     const [host, ali, mine] = [randomToken(), randomToken(), randomToken()];
-    const code = roomCode(8);
+    const code = roomCode(7);
     const id = await playerIdFor(ali);
 
     await tv.createRoom(code, host);
@@ -35,6 +35,29 @@ describe.runIf(import.meta.env.MODE === 'live')('canlı Firebase', () => {
     expect(await spy.getPrivate(code, mine)).toBeNull();
     expect(await phone.getPrivate(code, ali)).toEqual({ role: 'seer' });
     expect((await tv.pull(code, host)).commands.map((c) => c.type)).toEqual(['join']);
+
+    // Yalnızca değişen gider; telefon yine tam görünümü kurar.
+    const wait = async (ok: () => Promise<boolean> | boolean) => {
+      for (let i = 0; i < 40 && !(await ok()); i++) await new Promise((r) => setTimeout(r, 250));
+      expect(await ok()).toBe(true);
+    };
+    const link = phone.live!(code, () => {});
+    expect(await phone.getPublic(code)).toEqual({ v: 1 });
+    for (const v of [2, 3, 4]) {
+      await tv.publish(code, host, { v, at: v }, { [id]: { role: 'seer' } });
+      await wait(async () => ((await phone.getPublic(code)) as { v: number }).v === v);
+    }
+    await wait(() => link.trouble!() === '');
+
+    // TV kapanınca ve parti silinince telefon bunu öğrenir; silinen partinin içeriği kalmaz.
+    const screen = tv.live!(code, () => {});
+    screen.close();
+    await wait(() => link.trouble!() === 'tv');
+    await tv.closeRoom!(code, host);
+    await wait(() => link.trouble!() === 'gone');
+    await wait(async () => (await phone.getPublic(code)) === null && (await phone.getPrivate(code, ali)) === null);
+    await expect(spy.closeRoom!(code, mine)).rejects.toThrow('forbidden');
+    await tv.publish(code, host, { v: 1 }, { [id]: { role: 'seer' } });
 
     // Ham SDK ile kurallar doğrudan sınanır.
     const [{ getApp }, d] = await Promise.all([import('firebase/app'), import('firebase/database')]);

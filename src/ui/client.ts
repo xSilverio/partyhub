@@ -1,7 +1,7 @@
 // Telefon tarafı: oturum, heartbeat, yoklama ve komut gönderme.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { describeSyncError } from '../net/errors';
-import type { Live } from '../net/live';
+import type { Live, Trouble } from '../net/live';
 import { sessionStore, startHeartbeat, type Session } from '../net/session';
 import { poll, type Transport } from '../net/transport';
 import type { PrivateView, PublicView } from '../engine/views';
@@ -9,6 +9,14 @@ import type { PrivateView, PublicView } from '../engine/views';
 const SEND_FAILED = 'Gönderilemedi, tekrar dokun.';
 const FAST_MS = 900;
 const SAFETY_MS = 6000;
+/** Kısa kopmalar ve TV yenilemesi oyuncuya gösterilmez. */
+const TROUBLE_MS = 3000;
+const TROUBLE: Record<Trouble, string> = {
+  '': '',
+  offline: '📡 İnternet bağlantın koptu. Yeniden bağlanılıyor…',
+  tv: '📺 TV bağlı değil. TV açılınca parti kaldığı yerden devam eder.',
+  gone: '🧹 Bu parti TV\'den silindi. “Vazgeç”e basıp yeni bir partiye katılabilirsin.',
+};
 
 export function usePhoneClient(transport: Transport<PublicView, PrivateView>, slot: string) {
   const store = useRef(sessionStore(localStorage, slot)).current;
@@ -16,6 +24,8 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
   const [pub, setPub] = useState<PublicView | null>(null);
   const [me, setMe] = useState<PrivateView | null>(null);
   const [message, setMessage] = useState('');
+
+  const [trouble, setTrouble] = useState<Trouble>('');
 
   const link = useRef<{ live?: Live; refresh?: () => void }>({}).current;
 
@@ -30,6 +40,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     // Önceki odanın verisi yeni oturuma taşınmaz.
     setPub(null);
     setMe(null);
+    setTrouble('');
     if (!session) return;
     let dead = false;
     let syncError = '';
@@ -41,6 +52,14 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     let skew: number | undefined;
     const live = transport.live?.(code, (kind) => kind === 'state' && stopPoll.now());
     link.live = live;
+    let bad: Trouble = '';
+    let since = 0;
+    const watch = setInterval(() => {
+      const now = live?.trouble?.() ?? '';
+      // Uyuyan telefonun bağlantısı uyanınca kurulur; süre o zaman başlar.
+      if (now !== bad || document.visibilityState === 'hidden') (bad = now), (since = Date.now());
+      if (!bad || bad === 'gone' || Date.now() - since >= TROUBLE_MS) setTrouble(bad);
+    }, 500);
     const stopBeat = startHeartbeat(transport as Transport, code, sessionToken);
     const stopPoll = poll(async () => {
       // Arka plandaki telefon sunucuyu yormasın; heartbeat sürer.
@@ -65,7 +84,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
         return;
       }
       // İlk katılış ve rejoin; host oyuncuyu görene dek seyrek tekrar.
-      if (!mine && Date.now() - lastJoin > 4000) {
+      if (!mine && live?.trouble?.() !== 'gone' && Date.now() - lastJoin > 4000) {
         lastJoin = Date.now();
         try {
           await transport.send(code, sessionToken, 'join', { name });
@@ -93,6 +112,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     document.addEventListener('visibilitychange', woke);
     return () => {
       dead = true;
+      clearInterval(watch);
       stopBeat();
       stopPoll();
       live?.close();
@@ -127,6 +147,7 @@ export function usePhoneClient(transport: Transport<PublicView, PrivateView>, sl
     pub,
     me,
     message,
+    trouble: TROUBLE[trouble],
     send,
     join: (code: string, name: string) => setSession(store.join(code, name)),
     /** Ayrılma: komutu gönderir ve oturumu sıfırlar. */

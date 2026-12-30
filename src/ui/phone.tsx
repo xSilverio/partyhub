@@ -96,7 +96,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
       <main class="join col">
         <PixelBg theme={pub?.theme ?? currentTheme()} fixed />
         <h1>Party Hub</h1>
-        {client.message && <div class="card">{client.message}</div>}
+        {(client.trouble || client.message) && <div class="card">{client.trouble || client.message}</div>}
         {full && <div class="card">Parti dolu ({MAX_PLAYERS} oyuncu).</div>}
         {session && !moved ? (
           <>
@@ -145,6 +145,7 @@ export function Phone(props: { transport: Transport<PublicView, PrivateView>; ro
         <Levels value={pub.difficulties} disabled={!me.isGm} onPick={(d) => send('toggle_difficulty', d)} />
       </nav>
       <main class={`central ${me.game?.card && (me.game.action?.options.length ?? 0) <= 2 ? 'thumb' : ''}`}>
+        {client.trouble && <div class="card trouble" role="status">{client.trouble}</div>}
         {client.message && <div class="card">{client.message}</div>}
         {pub.notice && <div class="card">{pub.notice}</div>}
         {racing ? (

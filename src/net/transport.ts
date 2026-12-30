@@ -17,6 +17,8 @@ export interface Transport<Pub = unknown, Priv = unknown> {
   /** Oda başkasına aitse 'room_taken' fırlatır; aynı host token ile tekrar çağrılabilir. */
   createRoom(code: string, hostToken: string): Promise<void>;
   publish(code: string, hostToken: string, pub: Pub, privates: Record<string, Priv>): Promise<void>;
+  /** Parti TV'den silindi: içeriği siler, telefonlara haber verir. */
+  closeRoom?(code: string, hostToken: string): Promise<void>;
   /** pull_commands: bekleyen komutları alır ve kuyruktan siler. */
   pull(code: string, hostToken: string): Promise<Inbox>;
   send(code: string, token: string, type: string, payload?: Record<string, unknown>): Promise<void>;

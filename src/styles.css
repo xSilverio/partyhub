@@ -65,6 +65,7 @@ input, select { border-radius: 12px; border: 1px solid var(--muted); background:
 .band button:disabled { opacity: .6; }
 .band button.on { background-color: var(--accent); color: var(--on-accent); opacity: 1; font-weight: 700; }
 /* Yanlarda kenar menüsü tutamacı için pay bırakılır. */
+.trouble { position: sticky; top: .4em; z-index: 5; font-weight: 700; }
 .central { flex: 1; display: flex; flex-direction: column; gap: 1em; padding: 1em 2.4rem; text-align: center; }
 .stack { margin: auto 0; display: flex; flex-direction: column; gap: 1em; }
 .stack > p, .stack > h2 { margin: 0; }

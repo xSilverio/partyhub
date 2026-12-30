@@ -5,7 +5,7 @@ import type { Transport } from '../src/net/transport';
 
 export async function roundtrip(t: Transport<unknown, unknown>): Promise<void> {
   const [host, ali, other] = [randomToken(), randomToken(), randomToken()];
-  const code = roomCode(8);
+  const code = roomCode(7);
   const id = await playerIdFor(ali);
 
   await t.createRoom(code, host);
