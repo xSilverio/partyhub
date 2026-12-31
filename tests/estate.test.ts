@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { JAIL, LUCK_CARDS, MONEY, rentOf, TILES } from '../src/estate';
 import { party } from './engine';
 
+/** Daha uzun deneme: TOHUM=80 npx vitest run tests/estate.test.ts */
+const SEEDS = Number(process.env.TOHUM ?? 6);
 const NAMES = ['Ada', 'Bora', 'Can'];
 /** Her zar bu değeri verir (1-6). */
 const face = (n: number) => (n - 0.5) / 6;
@@ -140,6 +142,7 @@ describe('Monopoly', () => {
     Object.assign(data(), { phase: 'roll', doubles: 2 });
     await p.send('Ada', 'act', 'roll');
     expect(seat('Ada').jail).toBe(3);
+    expect(g().estate!.move).toMatchObject({ steps: 0, dice: [expect.any(Number), expect.any(Number)] });
   });
 
   it('şans kartlarının hiçbiri oyunu kilitlemez, parayı eksiye düşürmez', async () => {
@@ -183,6 +186,38 @@ describe('Monopoly', () => {
     expect(p.state.game).toBeNull();
     expect(p.state.summary!.game).toBe('estate');
   });
+
+  it('rastgele oynanan partide giren, çıkan, durduran olsa da kilitlenmez; para eksiye düşmez', async () => {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].slice(0, 2 + (seed % 6));
+      const { p } = await play(names);
+      let s = seed * 7919;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      let same = 0, last = '';
+      p.partnerDares = seed % 2 === 0;
+      for (let i = 0; i < 8000 && p.state.game && p.state.game.data.phase !== 'end'; i++) {
+        p.roll = rnd();
+        const { pub, privates } = p.views();
+        const who = Object.keys(privates)[Math.floor(rnd() * Object.keys(privates).length)]!;
+        const options = privates[who]?.game?.action?.options ?? [];
+        const k = rnd();
+        if (k < 0.004 && pub.players.length > 2) await p.send(who, 'leave');
+        else if (k < 0.008) await p.send(`yeni${i}`, 'join', `yeni${i}`);
+        else if (k < 0.03) { await p.send('a', 'toggle_pause'); await p.advance(40000); await p.send('a', 'toggle_pause'); }
+        else if (k < 0.05) await p.send('a', 'next');
+        else if (options.length) await p.send(who, 'act', options[Math.floor(rnd() * options.length)]!.value);
+        else await p.advance(1500);
+        const e = p.views().pub.game?.estate;
+        for (const x of e?.seats ?? []) expect(x.cash).toBeGreaterThanOrEqual(0);
+        for (const l of Object.values(e?.lots ?? {})) expect(e!.seats.some((x) => x.id === l.owner)).toBe(true);
+        const key = JSON.stringify([p.state.game?.round, p.state.game?.data.phase, e?.seats.length]);
+        same = key === last ? same + 1 : 0;
+        last = key;
+        expect(same, `tohum ${seed}: ${key}`).toBeLessThan(300);
+      }
+      expect(p.state.game?.data.phase, `tohum ${seed}`).toBe('end');
+    }
+  }, 60000);
 
   it('ayrılanın yerleri boşa çıkar, sıra geçer; sonradan gelen masaya oturur', async () => {
     const { p, data, g } = await play();

@@ -116,6 +116,8 @@ function nextTurn(ctx: Ctx, data: Data) {
   if (data.again && seatOf(data) && !seatOf(data)!.jail) return beginRoll(ctx, data);
   const players = activePlayers(ctx.state);
   const next = players.find((p) => p.joinedAt > data.joined);
+  // Sonradan gelenlerle kalabalıklaşan oyun uzamasın: el sayısı yeni kişi sayısına göre kısalır.
+  if (!next) data.laps = Math.max(data.lap, Math.min(data.laps, lapsFor(players.length)));
   if (!next && ++data.lap > data.laps) {
     data.lap = data.laps;
     return finish(ctx, data);
@@ -139,6 +141,12 @@ function arrest(ctx: Ctx, data: Data, why: string) {
   log(ctx, 'estate', `${nameOf(ctx.state, data.turn)} kodese girdi.`);
 }
 
+/** Taş yürümeden atılan zar; not, zar durduktan sonra okunur. */
+function showDice(data: Data, dice: [number, number]) {
+  data.move = { n: (data.move?.n ?? 0) + 1, id: data.turn, from: seatOf(data)!.at, steps: 0, dice };
+  data.until += DICE_MS;
+}
+
 function roll(ctx: Ctx, data: Data) {
   const die = () => 1 + Math.floor(ctx.rng() * 6);
   const dice: [number, number] = [die(), die()];
@@ -146,16 +154,16 @@ function roll(ctx: Ctx, data: Data) {
   const double = dice[0] === dice[1];
   if (seat.jail) {
     if (!double && --seat.jail > 0) {
-      data.move = { n: (data.move?.n ?? 0) + 1, id: data.turn, from: seat.at, steps: 0, dice };
       say(ctx, data, '🔒', `${nameOf(ctx.state, data.turn)} çift atamadı, kodeste kaldı.`);
-      data.until += DICE_MS;
-      return;
+      return showDice(data, dice);
     }
     // Hakkı bitince kefalet kendiliğinden ödenir.
     if (!double) charge(data, data.turn, MONEY.bail);
     delete seat.jail;
-  } else if (double && ++data.doubles === 3) return arrest(ctx, data, 'Üç kez üst üste çift attı!');
-  else data.again = double;
+  } else if (double && ++data.doubles === 3) {
+    arrest(ctx, data, 'Üç kez üst üste çift attı!');
+    return showDice(data, dice);
+  } else data.again = double;
   walk(ctx, data, dice[0] + dice[1], dice);
 }
 
