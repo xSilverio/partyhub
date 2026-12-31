@@ -12,6 +12,7 @@ export function Penalties({ list, mine, players }: { list: PublicView['penalties
           {p.best ? '🏆 En iyi' : '🐌 En kötü'} · <b>{p.id === mine ? 'Sen' : players?.some((x) => x.id === p.id) ? <Mini id={p.id} players={players} pose={p.best ? 'happy' : 'shock'} /> : p.name}</b>: {p.text}
         </div>
       ))}
+      {list.some((p) => p.level === 'extreme') && <div class="muted">İstemeyen pas geçer; yerine bir shot ya da bir bardak su içer.</div>}
     </div>
   );
 }

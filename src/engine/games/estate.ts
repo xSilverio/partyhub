@@ -7,7 +7,7 @@ import { GAMES } from '../../games';
 import { levelMultiplier } from '../../score';
 import type { Question, TodKind } from '../../types';
 import type { GameModule } from '../engine';
-import { activePlayers, bump, give, isGm, levelsOf, log, nameOf } from '../helpers';
+import { activePlayers, bump, give, isGm, levelsOf, log, nameOf, penaltyLevelsOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 import type { Action } from '../views';
 
@@ -176,7 +176,7 @@ function pickPartner(ctx: Ctx, data: Data) {
 
 async function drawPenalty(ctx: Ctx, data: Data, why: 'tile' | 'debt' | 'jail') {
   const kind: TodKind = ctx.rng() < 0.5 ? 'truth' : 'dare';
-  data.card = { q: await ctx.draw('truth_or_dare', kind), kind, why, partner: null, declined: [] };
+  data.card = { q: await ctx.draw('truth_or_dare', kind, penaltyLevelsOf(ctx.state)), kind, why, partner: null, declined: [] };
   pickPartner(ctx, data);
   data.note = undefined;
   data.luck = undefined;

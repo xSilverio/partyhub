@@ -136,7 +136,8 @@ export type MusicControl = 'toggle' | 'next' | 'prev' | 'shuffle' | 'pause';
 
 import type { ReactionEvent } from '../reactions';
 import type { TimerId } from './times';
-import type { Penalty, PenaltyMode } from './penalty';
+import type { PenaltyMode } from '../penalties';
+import type { Penalty } from './penalty';
 import type { Award } from './undo';
 import type { ListName } from '../questions/library';
 
@@ -182,6 +183,12 @@ export interface HostState {
   /** Son puan hamleleri (geri almak için). */
   awards?: Award[];
   penaltyMode?: PenaltyMode;
+  /** Bütün oyunlardaki cezaların zorluğu; oyunların zorluğundan ayrıdır. */
+  penaltyLevels?: Difficulty[];
+  /** Ekstremde cinsel görevler de çıksın mı; yoksa açık. */
+  penaltySpicy?: boolean;
+  /** Çıkmış görevler (hemen tekrarlanmasın). */
+  penaltySeen?: string[];
   qr?: boolean;
   /** GM partiyi başlattı; öncesinde bekleme odası. */
   partyStarted?: boolean;

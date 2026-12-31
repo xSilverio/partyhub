@@ -75,7 +75,7 @@ describe('Monopoly', () => {
     expect(seat('Ada')).toMatchObject({ at: 1, cash: MONEY.start + MONEY.lap });
   });
 
-  it('ceza karesi Doğruluk/Cesaret havuzundan seçili zorlukla soru çeker; yapan puan alır, pas geçen öder', async () => {
+  it('ceza karesi Doğruluk/Cesaret havuzundan ceza zorluğuyla soru çeker; yapan puan alır, pas geçen öder', async () => {
     const { p, data, g, seat, goTo } = await play();
     await goTo(3);
     // aynı rng 0.5'in altında: Doğruluk
@@ -87,7 +87,11 @@ describe('Monopoly', () => {
     expect(p.state.players.Ada!.score).toBe(10);
     await p.advance(5000);
     p.roll = 0;
+    // Kartın zorluğunu GM'in ceza zorluğu belirler, oyununki değil.
+    await p.send('Ada', 'toggle_difficulty', 'extreme');
+    await p.send('Ada', 'toggle_penalty_level', 'medium');
     await goTo(3);
+    expect(p.drawn.at(-1)).toEqual(['soft', 'medium']);
     await p.send('Bora', 'act', 'pass');
     expect(seat('Bora').cash).toBe(MONEY.start - MONEY.skip);
     expect(data().pot).toBe(MONEY.skip);

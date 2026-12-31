@@ -21,6 +21,9 @@ export const bondOf = (s: HostState, a: string, b: string) => ((s.bonds ??= {})[
 /** Süren oyunun zorluğu; oyun yoksa partinin ayarı. */
 export const levelsOf = (s: HostState): Difficulty[] => s.game?.difficulties ?? s.difficulties;
 
+/** Cezaların zorluğu oyunlarınkinden ayrıdır; GM seçmediyse hafif. */
+export const penaltyLevelsOf = (s: HostState): Difficulty[] => s.penaltyLevels ?? ['soft'];
+
 /** Seviyeyi açar ya da kapatır; en az bir seviye seçili kalır, tanınmayan değer bir şey değiştirmez. */
 export function toggleLevel(levels: Difficulty[], value: string): Difficulty[] {
   const next = DIFFICULTIES.filter((d) => levels.includes(d) !== (d === value));

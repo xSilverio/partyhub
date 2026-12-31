@@ -6,9 +6,10 @@ import type { ReactionEvent } from '../reactions';
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent, TodKind } from '../types';
 import type { PerkId } from '../perks';
 import { timeOf, type TimerId } from './times';
-import type { Penalty, PenaltyMode } from './penalty';
+import type { PenaltyMode } from '../penalties';
+import type { Penalty } from './penalty';
 import type { DuelRound, HostState, NowPlaying, Playlist, SongSearch, Summary, Track, TvPrefs } from './state';
-import { isStarted, levelsOf } from './helpers';
+import { isStarted, levelsOf, penaltyLevelsOf } from './helpers';
 
 export interface Reveal {
   title: string;
@@ -132,6 +133,8 @@ export interface PublicView {
   /** Geçerli süreler, saniye. */
   times: Record<TimerId, number>;
   penaltyMode: PenaltyMode;
+  penaltyLevels: Difficulty[];
+  penaltySpicy: boolean;
   penalties: Penalty[];
   /** GM karekodu sağ sütunda açtı. */
   qr: boolean;
@@ -192,6 +195,8 @@ export function basePublic(s: HostState, presence: Record<string, number>, offli
     notice: s.notice,
     reactions: s.reactions ?? [],
     penaltyMode: s.penaltyMode ?? 'mix',
+    penaltyLevels: penaltyLevelsOf(s),
+    penaltySpicy: s.penaltySpicy !== false,
     penalties: s.penalties ?? [],
     qr: !!s.qr,
     started: isStarted(s),

@@ -1,13 +1,14 @@
 import { hasMode, infoOf, type GameMode } from '../games';
 import { THEMES, MAX_PLAYERS, type Command, type GameId, type ThemeId } from '../types';
 import { OFFLINE_AFTER_MS } from '../net/transport';
-import { activePlayers, HOST_ID, isGm, isStarted, levelsOf, log, nameOf, toggleLevel } from './helpers';
+import { activePlayers, HOST_ID, isGm, isStarted, levelsOf, log, nameOf, penaltyLevelsOf, toggleLevel } from './helpers';
 import { setTvPref } from './tv-prefs';
 import type { Ctx, GameState, HostState } from './state';
 import { isAvatar } from '../avatar';
 import { isPerk, perkLocked } from '../perks';
 import { REACTIONS, REACT_COOLDOWN_MS, REACT_KEEP, type Reaction } from '../reactions';
-import { isPenaltyMode, settleInterval } from './penalty';
+import { isPenaltyMode } from '../penalties';
+import { settleInterval } from './penalty';
 import { setTime } from './times';
 import { describeLast, undoLast } from './undo';
 import { basePublic, stepKey, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
@@ -42,6 +43,8 @@ export interface Extension {
 
 /** Herkes cevapladıktan sonra sonuç ekranının açık kaldığı süre. */
 export const AUTO_NEXT_MS = 10000;
+/** Görev cezası çıktıysa yapılacak kadar beklenir. */
+const TASK_NEXT_MS = 40_000;
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
@@ -82,7 +85,10 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     if (mod?.auto?.(game.data)) game.autoAt ??= ctx.now + AUTO_NEXT_MS;
     else delete game.autoAt;
     const data = game.data as { phase?: string; at?: number } | null;
-    if (data && mod?.checkpoint?.(ctx.state, data, game.round)) settleInterval(ctx, `${game.round}:${data.phase}:${data.at ?? 0}`);
+    if (!data || !mod?.checkpoint?.(ctx.state, data, game.round)) return;
+    const shown = ctx.state.penalties;
+    settleInterval(ctx, `${game.round}:${data.phase}:${data.at ?? 0}`);
+    if (game.autoAt && ctx.state.penalties !== shown && ctx.state.penalties?.some((p) => p.level)) game.autoAt = ctx.now + TASK_NEXT_MS;
   }
 
   async function advance(ctx: Ctx, playerId: string) {
@@ -214,6 +220,12 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
           state.penaltyMode = value;
           if (value === 'off') state.penalties = [];
         }
+        return;
+      case 'toggle_penalty_level':
+        if (isGm(state, id)) state.penaltyLevels = toggleLevel(penaltyLevelsOf(state), value);
+        return;
+      case 'toggle_penalty_spicy':
+        if (isGm(state, id)) state.penaltySpicy = state.penaltySpicy === false;
         return;
       case 'set_time':
         if (isGm(state, id)) setTime(state, value);

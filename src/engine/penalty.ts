@@ -1,11 +1,10 @@
 // Aralık cezaları: her oyunun doğal bir aralığı sonunda o aralığın en iyisi ve en kötüsü ceza alır.
 // Puana dokunmaz; GM kapatabilir.
-import { activePlayers, nameOf } from './helpers';
-import type { Ctx } from './state';
-
-export const PENALTY_MODES = { off: 'Kapalı', shot: 'Shot', confess: 'İtiraf', mix: 'Karışık' } as const;
-export type PenaltyMode = keyof typeof PENALTY_MODES;
-export const isPenaltyMode = (v: string): v is PenaltyMode => Object.hasOwn(PENALTY_MODES, v);
+import { activePlayers, nameOf, penaltyLevelsOf } from './helpers';
+import type { PenaltyMode } from '../penalties';
+import type { Difficulty } from '../types';
+import POOL from '../../data/penalties.json';
+import type { Ctx, HostState } from './state';
 
 export interface Penalty {
   id: string;
@@ -13,30 +12,36 @@ export interface Penalty {
   text: string;
   /** Aralığın en iyisi mi. */
   best: boolean;
+  /** Shot cezasında yoktur. */
+  level?: Difficulty;
 }
 
 /** Düelloda aralık: bu kadar maç. */
 export const DUEL_INTERVAL = 3;
 
-const SHOT = ['🥃 Bir shot! (içmiyorsan bir bardak su)'];
-const CONFESS = [
-  '🤫 İtiraf: en son söylediğin küçük yalanı anlat.',
-  '🤫 İtiraf: telefonundaki en utanç verici aramayı söyle.',
-  '🤫 İtiraf: bu gruptan birine hiç söylemediğin bir şeyi söyle.',
-  '🤫 İtiraf: en son ne zaman ve neye ağladığını anlat.',
-  '🤫 İtiraf: hiç kimseye anlatmadığın bir takıntını söyle.',
-  '🤫 İtiraf: en saçma korkunu anlat.',
-  '🤫 İtiraf: birine ayıp olmasın diye yaptığın en tuhaf şeyi anlat.',
-  '🤫 İtiraf: gizlice severek dinlediğin bir şarkıyı söyle.',
-];
-const TASKS = [
-  '🎭 Görev: bir sonraki tura kadar robot gibi konuş.',
-  '🎭 Görev: sağındaki kişiye içten bir iltifat et.',
-  '🎭 Görev: gruptan birinin taklidini yap.',
-  '🎭 Görev: 10 saniye dans et.',
-  '🎭 Görev: sevdiğin bir şarkının nakaratını söyle.',
-];
-const POOLS: Record<Exclude<PenaltyMode, 'off'>, string[][]> = { shot: [SHOT], confess: [CONFESS], mix: [SHOT, CONFESS, TASKS] };
+const SHOT = '🥃 Bir shot! (içmiyorsan bir bardak su)';
+
+const tasksOf = (s: HostState, level: Difficulty): string[] => (level === 'extreme' && s.penaltySpicy !== false ? [...POOL.extreme, ...POOL.spicy] : POOL[level]);
+
+/** Seçili bir seviyeden, o seviye tükenene kadar aynısı gelmeyen görev. */
+function drawTask(ctx: Ctx): Pick<Penalty, 'text' | 'level'> {
+  const { state } = ctx;
+  const level = pick(ctx, penaltyLevelsOf(state));
+  const all = tasksOf(state, level);
+  const seen = new Set(state.penaltySeen);
+  let fresh = all.filter((t) => !seen.has(t));
+  if (!fresh.length) {
+    const again = new Set(all);
+    state.penaltySeen = state.penaltySeen?.filter((t) => !again.has(t));
+    fresh = all;
+  }
+  const text = pick(ctx, fresh);
+  (state.penaltySeen ??= []).push(text);
+  return { text: `🎭 ${text}`, level };
+}
+
+/** Karışıkta üç cezadan biri shot. */
+const draw = (ctx: Ctx, mode: PenaltyMode) => (mode === 'shot' || (mode === 'mix' && ctx.rng() < 1 / 3) ? { text: SHOT } : drawTask(ctx));
 
 const pick = <T>(ctx: Ctx, list: T[]) => list[Math.floor(ctx.rng() * list.length)]!;
 
@@ -54,7 +59,7 @@ export function penalizeExtremes(ctx: Ctx, scores: Record<string, number>): void
   if (max === min) return;
   ctx.state.penalties = [max, min].map((value, i) => {
     const id = pick(ctx, ids.filter((x) => scores[x] === value));
-    return { id, name: nameOf(ctx.state, id), text: pick(ctx, pick(ctx, POOLS[mode])), best: i === 0 };
+    return { id, name: nameOf(ctx.state, id), best: i === 0, ...draw(ctx, mode) };
   });
 }
 

@@ -3,13 +3,13 @@
 import { GAMES, infoOf, type GameMode } from '../games';
 import { useRef, useState } from 'preact/hooks';
 import { MATCH_MODES } from '../engine/iceMatch';
-import { PENALTY_MODES } from '../engine/penalty';
+import { PENALTY_MODES } from '../penalties';
 import { TIMERS, type TimerId } from '../engine/times';
 import { THEME_NAMES } from '../theme';
 import { THEMES, type GameId } from '../types';
 import { stepKey } from '../engine/views';
 import type { ControlProps } from './controls';
-import { challenge, Chips, DUEL_DEFAULT, DuelSetup, People, Tabs } from './pick';
+import { challenge, Chips, DUEL_DEFAULT, DuelSetup, Levels, People, Tabs } from './pick';
 import { EmojiIcon } from './scenes/PixelIcon';
 
 const POS = 'ph.gmpos';
@@ -38,6 +38,23 @@ function TvSection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
       <Chips label="Ekran" list={[['computer', '🖥️ Bilgisayar'], ['tablet', '📱 Tablet']]} value={device} onPick={(v) => set(`device:${v}`)} />
       <Chips label="Giriş animasyonları" list={[['on', 'Açık'], ['off', 'Kapalı']]} value={intro ? 'on' : 'off'} onPick={(v) => set(`intro:${v}`)} />
       {pub.started && <Chips label="TV kurulum ayarları" list={[['on', 'Görünsün'], ['off', 'Gizli']]} value={pub.tvSettings ? 'on' : 'off'} onPick={() => send('toggle_tv_settings')} />}
+    </>
+  );
+}
+
+/** Cezaların türü ve oyunlardan ayrı zorluğu; bütün oyunlara işler. */
+function PenaltySection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
+  return (
+    <>
+      <h3 class="menu-head">Cezalar</h3>
+      <Chips label="Ceza türü" list={Object.entries(PENALTY_MODES)} value={pub.penaltyMode as string} onPick={(v) => send('set_penalty', v)} />
+      <div class="pick-row" role="group" aria-label="Ceza zorluğu">
+        <div class="muted">Ceza zorluğu (bütün oyunlarda)</div>
+        <div class="pick-chips"><Levels value={pub.penaltyLevels} onPick={(d) => send('toggle_penalty_level', d)} /></div>
+      </div>
+      {pub.penaltyLevels.includes('extreme') && (
+        <Chips label="Ekstremde cinsel görevler" list={[['on', 'Çıksın'], ['off', 'Çıkmasın']]} value={pub.penaltySpicy ? 'on' : 'off'} onPick={() => send('toggle_penalty_spicy')} />
+      )}
     </>
   );
 }
@@ -189,7 +206,7 @@ export function SideMenu({ pub, me, send }: ControlProps) {
           )}
           {tab === 'rules' && (
             <>
-              <Chips label="Cezalar" list={Object.entries(PENALTY_MODES)} value={pub.penaltyMode as string} onPick={(v) => send('set_penalty', v)} />
+              <PenaltySection pub={pub} send={send} />
               <h3 class="menu-head">Süreler</h3>
               <div class="muted">Sıradaki turdan itibaren geçerli.</div>
               {(Object.keys(TIMERS) as TimerId[]).map((t) => (

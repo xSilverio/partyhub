@@ -250,6 +250,7 @@ class Four(Wall):
         for tab in ("Ayar", "TV"):
             self.menu(1, tab)
             for r in range(f.locator(".pick-row").count()):
+                if f.locator(".pick-row").nth(r).get_attribute("aria-label") == "Ceza zorluğu": continue  # birden çok seçilir: ceza.py
                 chips = f".pick-row >> nth={r} >> button"
                 first = f.locator(chips).evaluate_all("bs=>bs.findIndex(b=>b.className==='on')")
                 order = [k for k in range(f.locator(chips).count()) if k != first] + [first]
