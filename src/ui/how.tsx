@@ -14,6 +14,7 @@ export const HOW: Record<GameId, string[]> = {
   wavelength: ['Herkes aynı kategoriye gizlice bir cevap yazar.', 'Takım arkadaşlarınla aynı cevabı yazarsan puan alırsın.', 'Küçük yazım hataları sayılır; GM eşleşmeleri düzeltebilir.'],
   charades: ['Sırası gelen, telefonundaki filmi sözsüz anlatır.', 'Herkes yüksek sesle tahmin eder; takım yok.', 'Anlatan ilk bilenin adına dokunur: o kazanır, anlatan yarım puan alır.'],
   twotruths: ['Herkes telefonuna kendisi hakkında iki doğru, bir yalan yazar.', 'Cümleler karışık gösterilir; hangisinin yalan olduğunu seç.', 'Yalanı bulan puan alır; yazan, kandırdığı her kişi için yarım puan alır.'],
+  estate: ['Zar at, karakterinle mahalleyi gez; boş yeri satın al, kendi yerine gelince kat çık.', 'Başkasının yerine gelen kira öder. Başlangıçtan her geçiş para kazandırır.', 'D/C Ceza karesi Doğruluk ya da Cesaret kartı çektirir: yap ya da 100 altın öde.', 'Parası yetmeyen elenmez, borcu için ceza kartı çeker. Sonunda en zengin kazanır.'],
   whowrote: ['Herkes aynı soruya gizlice cevap yazar.', 'Cevaplar tek tek gösterilir; kimin yazdığını tahmin et.', 'Bilen puan alır; kimse bilemezse yazan alır.'],
 };
 

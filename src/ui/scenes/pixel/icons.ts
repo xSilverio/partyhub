@@ -85,6 +85,39 @@ export const ICONS = {
   note: art(`
     ....kkkkkkkk ....kcccccck ....kkkkkkck ....kk...kck ....kk...kck ....kk...kck
     ....kk...kck .kkkkk.kkkck kccckkkccckk kccckkkccck. .kkk...kkk.. ............`),
+  coin: art(`
+    ...kkkkkk... ..kyyyyyyk.. .kywwyyyyok. kywyykkyyyok kywykyyyyyok kyyykkkyyyok
+    kyyyyyykyyok kyyykkkyyyok kyyyyyyyyook .kyyyyyyook. ..kooooook.. ...kkkkkk...`),
+  dice: art(`
+    .kkkkkkkkkk. kwwwwwwwwwwk kwkkwwwwkkwk kwkkwwwwkkwk kwwwwwwwwwwk kwwwwkkwwwwk
+    kwwwwkkwwwwk kwwwwwwwwwwk kwkkwwwwkkwk klkkllllkklk kllllllllllk .kkkkkkkkkk.`),
+  house: art(`
+    .....kk..... ....krrk.... ...krrrrk... ..krrrrrrk.. .krrrrrrrrk. kkkkkkkkkkkk
+    .kwwwwwwwwk. .kwccwwnnwk. .kwccwwnnwk. .kwwwwwnnwk. .kwwwwwnnwk. .kkkkkkkkkk.`),
+  crane: art(`
+    ....kk...... ...krrk..kkk ..krrrrkkyyk .krrrrrrkyyk kkkkkkkkkyyk .kwccwwkyyyy
+    .kwccwwkkyyk .kkkkkkk.kk. .kwccwwk.... .kwccwwk.... .kwwwwwk.... .kkkkkkk....`),
+  siren: art(`
+    ............ .....kk..... ....krbk.... ...kkkkkk... ..kwcckcck.. ..kwcckcck..
+    kkkkkkkkkkkk kwwwwwwwwwwk kybbbbbbbbyk kwwwwwwwwwwk kkggkkkkggkk ..kk....kk..`),
+  lock: art(`
+    ...kkkkkk... ..kllllllk.. ..klkkkklk.. ..klk..klk.. ..klk..klk.. .kkkkkkkkkk.
+    .kyyyyyyyyk. .kyyykkyyyk. .kyyykkyyok. .kyyyykyyok. .kyooooooyk. .kkkkkkkkkk.`),
+  bill: art(`
+    .kkkkkkkkkk. .kwwwwwwwwk. .kwggggwwwk. .kwwwwwwwwk. .kwgggggrwk. .kwwwwwwwwk.
+    .kwgggwwrwk. .kwwwwwwwwk. .kwkkkkkrwk. .kwwwwwwwwk. .kwkwkkwkwk. ..k.k..k.k..`),
+  tree: art(`
+    ....kkkk.... ..kkeeeekk.. .keeeeeettk. .keweeeeetk. keeeeeeeettk keeeeteeettk
+    .keeteeettk. .kkttetttkk. ...kknnkk... ....knnk.... ....knnk.... ...kkkkkk...`),
+  flag: art(`
+    kk.......... knkkkkkkkkk. knwwkkwwkkwk knwwkkwwkkwk knkkwwkkwwkk knkkwwkkwwkk
+    knwwkkwwkkwk knkkkkkkkkk. knk......... knk......... knk......... kkk.........`),
+  skip: art(`
+    ............ ............ kk....kk.... kckk..kckk.. kccckkkccckk kcccckkcccck
+    kcccckkcccck kccckkkccckk kckk..kckk.. kk....kk.... ............ ............`),
+  luck: art(`
+    kkkkkkkkkkkk kyyyyyyyyyyk kyoyykkyyoyk kyyykwwkyyyk kyyykkwwkyyk kyyyykwwkyyk
+    kyyyykwkyyyk kyyyyykyyyyk kyyyykwkyyyk kyoyyykyyoyk kooooooooook kkkkkkkkkkkk`),
 };
 
 export type IconName = keyof typeof ICONS;
@@ -93,4 +126,5 @@ export type IconName = keyof typeof ICONS;
 export const EMOJI_ICONS: Record<string, IconName> = {
   '🪨': 'rock', '📄': 'paper', '✂️': 'scissors', '🙅': 'cross', '✖️': 'cross', '✅': 'check', '👍': 'check',
   '⚔️': 'swords', '🙋': 'hand', '🗣️': 'speech', '🔥': 'flame', '🧊': 'cube',
+  '💰': 'coin', '💸': 'coin', '🎲': 'dice', '🏠': 'house', '🏗️': 'crane', '🚓': 'siren', '🔒': 'lock', '🧾': 'bill', '🌳': 'tree', '👋': 'hand', '🏁': 'flag', '🤷': 'skip', '⏭️': 'skip', '❔': 'luck',
 };

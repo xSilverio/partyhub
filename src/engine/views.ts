@@ -1,5 +1,6 @@
 // Gizli durumdan herkese açık ve oyuncuya özel görünümler.
 import type { DuelKind } from '../duels';
+import type { EstateView } from '../estate';
 import type { GameMode } from '../games';
 import type { ReactionEvent } from '../reactions';
 import type { Difficulty, GameId, PlayerStatus, ScoreKey, ThemeId, TimelineEvent, TodKind } from '../types';
@@ -60,6 +61,8 @@ export interface PublicGame {
   answered?: string[];
   /** Bu oyunda kazanılan puanlar. */
   gained?: Record<string, number>;
+  /** Mahalle Kimin? tahtası; hepsi herkese açıktır. */
+  estate?: EstateView;
 }
 
 export interface Action {

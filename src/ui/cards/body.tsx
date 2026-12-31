@@ -10,6 +10,7 @@ import { CardFrame } from './frame';
 import { levelOf, noteFor } from './notes';
 import { Mirror } from './mirror';
 import { TabooWords } from './taboo';
+import { EstateCard } from './estate';
 
 type Players = PublicView['players'];
 interface Props {
@@ -19,7 +20,7 @@ interface Props {
 }
 
 /** Uzun cümle küçülür, kısa cümle ekranı doldurur. */
-const sizeOf = (text: string) => (text.length <= 45 ? 'xl' : text.length <= 90 ? 'l' : text.length <= 170 ? 'm' : 's');
+export const sizeOf = (text: string) => (text.length <= 45 ? 'xl' : text.length <= 90 ? 'l' : text.length <= 170 ? 'm' : 's');
 export const Focus = ({ text }: { text?: string }) => (text ? <p class={`gc-focus ${sizeOf(text)}`}>{text}</p> : null);
 
 const Kicker = ({ children }: { children: ComponentChildren }) => <div class="gc-kicker">{children}</div>;
@@ -201,6 +202,8 @@ function Body({ g, players, me }: Props) {
           {me && !me.game?.card && <Focus text={me.game?.info?.[0]} />}
         </>
       );
+    case 'estate':
+      return <EstateCard g={g} players={players} me={me} />;
     default:
       return (
         <>
@@ -213,7 +216,7 @@ function Body({ g, players, me }: Props) {
 }
 
 const toneOf = (g: PublicGame) =>
-  g.id === 'vampire' ? `vampire ${g.phase}` : g.id === 'truth_or_dare' && g.kind ? g.kind : '';
+  g.id === 'vampire' ? `vampire ${g.phase}` : g.kind ? g.kind : '';
 
 export function GameCard({ g, players, me }: Props) {
   // Tabu'nun zorluğu çekilen karta aittir; kartı görmeyenler bilmez.

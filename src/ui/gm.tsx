@@ -14,7 +14,7 @@ import { EmojiIcon } from './scenes/PixelIcon';
 
 const POS = 'ph.gmpos';
 /** Tıpkısının Aynısı iki oynanışıyla listenin başında ayrıca durur. */
-const GROUP_GAMES: GameId[] = ['whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades', 'twotruths'];
+const GROUP_GAMES: GameId[] = ['estate', 'whowrote', 'know', 'nhie', 'truth_or_dare', 'most_likely', 'vampire', 'taboo', 'wavelength', 'charades', 'twotruths'];
 
 type Tab = 'game' | 'pairs' | 'rules' | 'tv' | 'people';
 const TABS: { id: Tab; icon: string; label: string }[] = [

@@ -14,7 +14,7 @@ OUT = Path(os.environ.get("PH_OUT", "test-results/canli"))
 # Oyuncuya hiç görünmemesi gereken yazılar: ham anahtar, boş değer, bozuk karakter.
 RAW = re.compile(
     r"::|\bundefined\b|\bnull\b|\bNaN\b|\[object|\$\{|[{}]|�|Ã.|Å.|&[a-z]+;|\b[a-z]+_[a-z_]+\b"
-    r"|\b(truth|dare|nhie|taboo|charades|whowrote|twotruths|wavelength|lookalike|vampire|soft|medium|bold|extreme|villager|seer|judge|mayor|funny|skip|pending|picking)\b"
+    r"|\b(truth|dare|nhie|taboo|charades|whowrote|twotruths|wavelength|lookalike|vampire|estate|penalty|jail|luck|debt|soft|medium|bold|extreme|villager|seer|judge|mayor|funny|skip|pending|picking)\b"
 )
 
 # Bir an bile görünen her yazıyı toplar: sayfa metni, etiketler ve tuvale çizilen yazı.

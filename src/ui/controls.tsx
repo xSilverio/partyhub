@@ -117,10 +117,12 @@ function GmNext({ pub, me, send }: ControlProps) {
   if (g.id === 'vampire' && (g.phase === 'night' || g.phase === 'verdict')) return null;
   // Sırası biten oyuncunun kendi düğmesi zaten var.
   if (g.id === 'truth_or_dare' && g.phase === 'result' && g.activeId === me.id) return null;
+  // Yürüyüş ve kısa notlar kendiliğinden geçer.
+  if (g.id === 'estate' && (['move', 'note', 'luck'].includes(g.phase) || (g.activeId === me.id && g.phase !== 'end'))) return null;
   const ends =
-    (g.id === 'vampire' && g.phase === 'end') || (g.id === 'know' && g.phase === 'result') || (g.id === 'lookalike' && g.phase === 'reveal' && g.steps?.at === g.steps!.names.length - 1);
+    (g.id === 'estate' && g.phase === 'end') || (g.id === 'vampire' && g.phase === 'end') || (g.id === 'know' && g.phase === 'result') || (g.id === 'lookalike' && g.phase === 'reveal' && g.steps?.at === g.steps!.names.length - 1);
   const timed = g.id === 'taboo' || g.id === 'charades';
-  const label = ends ? 'Oyunu bitir ▶' : g.id === 'lookalike' && g.phase !== 'reveal' ? (g.phase === 'create' ? 'Süreyi bitir ▶' : 'Oylamayı bitir ▶') : timed && g.phase === 'ready' ? 'Sırayı atla ▶' : timed && g.phase === 'play' ? 'Turu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : g.id === 'truth_or_dare' && g.phase === 'choose' ? 'Sırayı atla ▶' : 'GM: sonraki ▶';
+  const label = ends ? 'Oyunu bitir ▶' : g.id === 'estate' ? (g.phase === 'roll' ? 'Sırayı atla ▶' : g.phase === 'buy' ? 'Teklifi geç ▶' : 'Pas say ▶') : g.id === 'lookalike' && g.phase !== 'reveal' ? (g.phase === 'create' ? 'Süreyi bitir ▶' : 'Oylamayı bitir ▶') : timed && g.phase === 'ready' ? 'Sırayı atla ▶' : timed && g.phase === 'play' ? 'Turu bitir ▶' : g.id === 'truth_or_dare' && g.phase === 'perform' ? 'Pas say, sıradaki ▶' : g.id === 'truth_or_dare' && g.phase === 'choose' ? 'Sırayı atla ▶' : 'GM: sonraki ▶';
   return <button key={stepKey(g)} onClick={() => send('next', stepKey(g))}>{label}</button>;
 }
 

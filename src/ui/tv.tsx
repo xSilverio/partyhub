@@ -21,6 +21,7 @@ import { TextSizeControl } from './text-size';
 import { useTvPrefs } from './tv-prefs';
 import { TvExtras } from './tv-extras';
 import { Board } from './board';
+import { EstateStage } from './estate/stage';
 import { Flow } from './flow';
 import { deviceReduces, playsAnyway, setPlaysAnyway } from './motion';
 
@@ -80,11 +81,13 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
   // Bağlı oyuncu kalmadıysa da açılır ki ekran menüsüz kilitlenmesin.
   const setup = !view.started || view.tvSettings || !view.players.some((p) => p.online);
   const device = prefs.device;
+  // Tahta oyunu ekranın tamamını kaplar; sağ sütun yalnızca karekod ya da ayar istenince üstte açılır.
+  const full = !!view.game?.estate && !view.final;
 
   return (
-    <div class={`tv ${device} ${view.jukebox.now ? 'playing' : ''}`} style={{ '--ts': prefs.text / 100, ...scale }}>
-      <PixelBg theme={view.theme} class="lobby-art" calm={!!(view.game || view.final)} />
-      <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
+    <div class={`tv ${device} ${view.jukebox.now && !full ? 'playing' : ''} ${full ? `full ${setup || view.qr ? 'open' : ''}` : ''}`} style={{ '--ts': prefs.text / 100, ...scale }}>
+      {!full && <PixelBg theme={view.theme} class="lobby-art" calm={!!(view.game || view.final)} />}
+      {full ? <EstateStage view={view} /> : <section class={`stage ${view.game || view.final ? '' : 'idle'}`}>
         <ReactionRain events={view.reactions} />
         {(view.game || view.final) && <PixelBg theme={view.theme} game={view.final ? 'final' : view.game!.id} />}
         <div class="stage-scroll" ref={scroller}>
@@ -92,7 +95,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
         </div>
         {/* Sonuç açılınca şerit incelir, yer sonuca kalır. */}
         <Flow view={view} hidden={hero || !!view.final} compact={!!view.game?.reveal} />
-      </section>
+      </section>}
       <aside class="status">
         {error && <div class="card">⚠️ {error}</div>}
         {!hero && view.qr && (
@@ -169,7 +172,7 @@ export function Tv({ transport, slot, code }: { transport: Transport<PublicView,
         )}
       </aside>
       <GameIntro view={view} />
-      {view.jukebox.now && <NowBar now={view.jukebox.now} />}
+      {view.jukebox.now && !full && <NowBar now={view.jukebox.now} />}
     </div>
   );
 }

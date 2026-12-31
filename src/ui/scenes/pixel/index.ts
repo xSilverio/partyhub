@@ -2,6 +2,7 @@ import type { ScoreKey } from '../../../types';
 import { bottleScene } from './bottle';
 import { charadesScene } from './charades';
 import { duelScene } from './duel';
+import { estateScene } from './estate';
 import { iceScene } from './ice';
 import { knowScene } from './know';
 import { lookalikeScene } from './lookalike';
@@ -32,4 +33,5 @@ export const SCENES: Record<SceneKey, PixelScene> = {
   wavelength: wavelengthScene,
   charades: charadesScene,
   twotruths: twotruthsScene,
+  estate: estateScene,
 };

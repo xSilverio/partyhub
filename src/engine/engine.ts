@@ -25,6 +25,8 @@ export interface GameModule<D = any> {
   /** Süre durdurulduğunda modülün kendi sayaçlarını öteler. */
   delay?(data: D, ms: number): void;
   gone?(ctx: Ctx, data: D, playerId: string): void;
+  /** GM oyunu erken bitirdi: son puanlar burada verilir. */
+  end?(ctx: Ctx, data: D): void;
   pub(state: HostState, data: D): Omit<PublicGame, 'id' | 'round'>;
   priv(state: HostState, data: D, playerId: string): PrivateGame;
 }
@@ -217,7 +219,9 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         if (isGm(state, id)) setTime(state, value);
         return;
       case 'end_game':
-        if (isGm(state, id)) endGame(ctx);
+        if (!isGm(state, id)) return;
+        if (state.game) modules[state.game.id]?.end?.(ctx, state.game.data);
+        endGame(ctx);
         return;
       case 'act':
         if (state.game && id !== HOST_ID) await modules[state.game.id]?.act(ctx, state.game.data, id, value);

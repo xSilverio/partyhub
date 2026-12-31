@@ -22,6 +22,8 @@ export const BASE_POINTS: Record<ScoreKey, number> = {
   wavelength: 10,
   charades: 20,
   twotruths: 10,
+  // Ceza kartı bir kat, oyun sonunda ilk üç 3, 2 ve 1 kat.
+  estate: 10,
 };
 
 /** En yakın kademe. */

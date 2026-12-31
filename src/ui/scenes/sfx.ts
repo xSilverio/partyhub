@@ -13,11 +13,25 @@ import taboo from './audio/taboo.mp3';
 import wavelength from './audio/wavelength.mp3';
 import charades from './audio/charades.mp3';
 import twotruths from './audio/twotruths.mp3';
+import estate from './audio/estate.mp3';
+import dice from './audio/tahta/dice.mp3';
+import step from './audio/tahta/step.mp3';
+import gain from './audio/tahta/gain.mp3';
+import pay from './audio/tahta/pay.mp3';
+import card from './audio/tahta/card.mp3';
+import luck from './audio/tahta/luck.mp3';
+import jail from './audio/tahta/jail.mp3';
+import build from './audio/tahta/build.mp3';
+import win from './audio/tahta/win.mp3';
 
 export const SOUNDS: Record<ScoreKey, string> = {
   ice_breaker: iceBreaker, truth_or_dare: truthOrDare, nhie, most_likely: mostLikely, vampire, know, duel,
-  lookalike, whowrote, taboo, wavelength, charades, twotruths,
+  lookalike, whowrote, taboo, wavelength, charades, twotruths, estate,
 };
+
+/** Mahalle Kimin? tahtasının oyun içi sesleri. */
+export const EFFECTS = { dice, step, gain, pay, card, luck, jail, build, win };
+export type Effect = keyof typeof EFFECTS;
 
 const KEY = 'ph.sfx.volume';
 /** Sahne sesi düzeyi, 0 (kapalı) – 100. */
@@ -39,19 +53,19 @@ export function setVolume(next: number): number {
 let audio: AudioContext | undefined;
 /** Bütün sahne seslerinin geçtiği düzey düğmesi. */
 let master: GainNode | undefined;
-const loaded = new Map<ScoreKey, Promise<AudioBuffer | null>>();
+const loaded = new Map<string, Promise<AudioBuffer | null>>();
 // Tarayıcı, sayfaya dokunulmadan ses açtırmaz; ilk dokunuşta uyandır.
 if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => void audio?.resume(), true);
 
-function load(ctx: AudioContext, game: ScoreKey) {
-  let buffer = loaded.get(game);
+function load(ctx: AudioContext, url: string) {
+  let buffer = loaded.get(url);
   if (!buffer) {
-    buffer = fetch(SOUNDS[game])
+    buffer = fetch(url)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((bytes) => ctx.decodeAudioData(bytes))
       // Yüklenemezse sahne sessiz oynar; sonraki sefer yeniden denenir.
-      .catch(() => (loaded.delete(game), null));
-    loaded.set(game, buffer);
+      .catch(() => (loaded.delete(url), null));
+    loaded.set(url, buffer);
   }
   return buffer;
 }
@@ -70,7 +84,25 @@ function context() {
 /** Sesleri önceden indirir ki ilk sahne gecikmesin. */
 export function preloadSounds() {
   const ctx = context();
-  if (ctx) for (const game of Object.keys(SOUNDS) as ScoreKey[]) void load(ctx, game);
+  if (ctx) for (const url of Object.values(SOUNDS)) void load(ctx, url);
+}
+export function loadEffects() {
+  const ctx = context();
+  if (ctx) for (const url of Object.values(EFFECTS)) void load(ctx, url);
+}
+
+/** Kısa oyun sesi; yüklenmemişse ya da ses kilitliyse gecikmeli çalmaz, atlanır. */
+export function playEffect(name: Effect) {
+  const ctx = volume() ? context() : undefined;
+  if (!ctx) return;
+  const at = performance.now();
+  void load(ctx, EFFECTS[name]).then((buffer) => {
+    if (!buffer || ctx.state !== 'running' || performance.now() - at > 150) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(master!);
+    source.start();
+  });
 }
 
 /**
@@ -106,7 +138,7 @@ export function playSound(game: ScoreKey): () => void {
   const gain = ctx.createGain();
   let source: AudioBufferSourceNode | undefined, stopped = false;
   gain.connect(master!);
-  void load(ctx, game).then((buffer) => {
+  void load(ctx, SOUNDS[game]).then((buffer) => {
     const late = (performance.now() - asked) / 1000;
     if (stopped || !buffer || late >= buffer.duration) return;
     source = ctx.createBufferSource();

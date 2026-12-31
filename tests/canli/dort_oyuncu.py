@@ -157,7 +157,8 @@ class Four(Wall):
     # --- bölümler ---
     def open(self):
         self.code = ""
-        self.add("tv", "/#/", 0, 0, 0.6, (1280, 720))
+        w, h = map(int, os.environ.get("PH_TV", "1280x720").split("x"))
+        self.add("tv", "/#/", 0, 0, 768 / w, (w, h))
         self.wait(1500)
         self.scan("ana sayfa")
         self.press("tv", "Telefonla katıl")

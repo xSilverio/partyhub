@@ -29,22 +29,23 @@ function later(job: () => void) {
   return () => void queue.delete(job);
 }
 
-function Drawing({ code, size, mood, draw, w, h, lazy }: { code?: string; size: number; mood: Mood; draw: (who: Look, mood: Mood) => HTMLCanvasElement; w: number; h: number; lazy?: boolean }) {
+function Drawing({ code, fallback, size, mood, draw, w, h, lazy }: { code?: string; fallback?: Look; size: number; mood: Mood; draw: (who: Look, mood: Mood) => HTMLCanvasElement; w: number; h: number; lazy?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const ctx = ref.current?.getContext('2d'), look = lookOf(code);
+    const ctx = ref.current?.getContext('2d'), look = lookOf(code) ?? fallback;
     if (!ctx || !look) return;
     const go = () => { ctx.clearRect(0, 0, w, h); ctx.drawImage(draw(look, mood), 0, 0); };
     return lazy ? later(go) : go();
-  }, [code, mood]);
-  if (!lookOf(code)) return null;
+  }, [code, fallback, mood]);
+  if (!lookOf(code) && !fallback) return null;
   return <canvas ref={ref} class="avatar" width={w} height={h} style={{ width: `${w * size}px`, height: `${h * size}px` }} />;
 }
-interface DrawProps { code?: string; size?: number; mood?: Mood; lazy?: boolean }
+/** `fallback`: karakter seçmemiş oyuncunun görünüşü; verilmezse çizim boş kalır. */
+interface DrawProps { code?: string; fallback?: Look; size?: number; mood?: Mood; lazy?: boolean }
 /** Boydan küçük karakter. */
-export const Avatar = ({ code, size = 1, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} size={size} mood={mood} lazy={lazy} draw={portrait} w={64} h={88} />;
+export const Avatar = ({ code, fallback, size = 1, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} fallback={fallback} size={size} mood={mood} lazy={lazy} draw={portrait} w={64} h={88} />;
 /** Yüz portresi, 40×40 iri piksel. */
-export const Bust = ({ code, size = 1.5, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} size={size} mood={mood} lazy={lazy} draw={bust} w={BUST} h={BUST} />;
+export const Bust = ({ code, fallback, size = 1.5, mood = 'idle', lazy }: DrawProps) => <Drawing code={code} fallback={fallback} size={size} mood={mood} lazy={lazy} draw={bust} w={BUST} h={BUST} />;
 
 const SETS: HairSet[] = ['Erkek', 'Kadın'];
 const inSet = (set: HairSet) => OPTIONS[rowOf('hair')]!.values.filter((v) => v.sets?.includes(set)).length;

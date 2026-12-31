@@ -24,6 +24,7 @@ const MOTIFS: Record<BgGame, [IconName, IconName]> = {
   wavelength: ['heart', 'star'],
   charades: ['tv', 'star'],
   twotruths: ['bubble', 'cross'],
+  estate: ['star', 'flame'],
   final: ['trophy', 'star'],
 };
 

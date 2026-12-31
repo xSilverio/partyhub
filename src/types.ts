@@ -5,9 +5,9 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 export const THEMES = ['neon', 'christmas', 'halloween', 'obsidian'] as const;
 export type ThemeId = (typeof THEMES)[number];
 
-export type GameId = 'ice_breaker' | 'nhie' | 'truth_or_dare' | 'most_likely' | 'vampire' | 'know' | 'lookalike' | 'whowrote' | 'taboo' | 'wavelength' | 'charades' | 'twotruths';
+export type GameId = 'ice_breaker' | 'nhie' | 'truth_or_dare' | 'most_likely' | 'vampire' | 'know' | 'lookalike' | 'whowrote' | 'taboo' | 'wavelength' | 'charades' | 'twotruths' | 'estate';
 export type ScoreKey = GameId | 'duel';
-export type QuestionGame = Exclude<GameId, 'vampire' | 'know' | 'lookalike' | 'whowrote' | 'taboo' | 'wavelength' | 'charades' | 'twotruths'>;
+export type QuestionGame = Exclude<GameId, 'vampire' | 'know' | 'lookalike' | 'whowrote' | 'taboo' | 'wavelength' | 'charades' | 'twotruths' | 'estate'>;
 export type TodKind = 'truth' | 'dare';
 
 export interface Question {
