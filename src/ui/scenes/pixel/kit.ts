@@ -25,7 +25,7 @@ export const rect = (x: number, y: number, w: number, h: number, c: string) => {
 
 export function poly(p: Pt[], c: string) {
   const ys = p.map((v) => v[1]);
-  const top = Math.max(-H, Math.floor(Math.min(...ys))), bottom = Math.min(2 * H, Math.max(...ys));
+  const top = Math.max(-H, Math.floor(Math.min(...ys))), bottom = Math.min(Math.max(2 * H, g.canvas.height), Math.max(...ys));
   for (let y = top; y <= bottom; y++) {
     const xs: number[] = [];
     p.forEach((a, i) => {
