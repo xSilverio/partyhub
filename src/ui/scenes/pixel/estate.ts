@@ -1,4 +1,4 @@
-// Mahalle Kimin?: katlı oyun tahtası düşüp açılır, evler tahtadan fırlar, karakterler kareden kareye zıplar, zarlar
+// Monopoly: katlı oyun tahtası düşüp açılır, evler tahtadan fırlar, karakterler kareden kareye zıplar, zarlar
 // yuvarlanıp 6-6 gelir. Sonda ekran karelere bölünür, kareler sırayla dönüp altındaki tahtayı açar.
 import { STREETS } from '../../../estate';
 import type { ThemeId } from '../../../types';

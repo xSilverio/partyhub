@@ -61,7 +61,7 @@ export interface PublicGame {
   answered?: string[];
   /** Bu oyunda kazanılan puanlar. */
   gained?: Record<string, number>;
-  /** Mahalle Kimin? tahtası; hepsi herkese açıktır. */
+  /** Monopoly tahtası; hepsi herkese açıktır. */
   estate?: EstateView;
 }
 

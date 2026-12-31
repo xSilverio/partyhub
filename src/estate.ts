@@ -1,4 +1,4 @@
-// "Mahalle Kimin?" tahtası: kareler, fiyatlar ve şans kartları. Motor, TV ve telefon buradan okur.
+// "Monopoly" tahtası: kareler, fiyatlar ve şans kartları. Motor, TV ve telefon buradan okur.
 export type TileKind = 'start' | 'lot' | 'penalty' | 'luck' | 'tax' | 'jail' | 'park' | 'police';
 
 export interface Tile {

@@ -1,4 +1,4 @@
-// Mahalle Kimin? tahtasının çizimi. Bir çizim pikseli TV ölçüsünde 2 pikseldir; her kare tek ızgarada durur.
+// Monopoly tahtasının çizimi. Bir çizim pikseli TV ölçüsünde 2 pikseldir; her kare tek ızgarada durur.
 import { MAX_LEVEL, STREETS, TILES, type EstateView } from '../../estate';
 import type { ThemeId } from '../../types';
 import { COLORS } from '../scenes/pixel/icons';

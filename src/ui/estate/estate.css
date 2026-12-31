@@ -1,4 +1,4 @@
-/* Mahalle Kimin?: TV'de üçte ikilik düzen yerine tam ekran tahta. */
+/* Monopoly: TV'de üçte ikilik düzen yerine tam ekran tahta. */
 .tv.full { display: block; padding: 0; }
 .estate { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr) auto; background: #0a0a1e; }
 .es-field { position: relative; min-height: 0; overflow: hidden; }

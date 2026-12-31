@@ -1,4 +1,4 @@
-// Mahalle Kimin? telefon kartı: ne oluyor, cebimde ne var, hangi yerler benim.
+// Monopoly telefon kartı: ne oluyor, cebimde ne var, hangi yerler benim.
 import type { PrivateView, PublicGame, PublicView } from '../../engine/views';
 import { ownsStreet, rentOf, STREETS, TILES } from '../../estate';
 import { EmojiIcon } from '../scenes/PixelIcon';

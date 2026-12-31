@@ -29,7 +29,7 @@ export const GAMES: Record<ScoreKey, GameInfo> = {
   wavelength: { name: 'Aynı Dalga', short: 'Aynı Dalga', icon: '〰️', rule: 'Takım arkadaşınla aynı cevabı yaz.' },
   charades: { name: 'Sessiz Sinema', short: 'Sessiz Sinema', icon: '🎬', rule: 'İlk bilen kazanır.', splash: 1 },
   twotruths: { name: 'İki Doğru Bir Yalan', short: 'İki Doğru Bir Yalan', icon: '🤥', rule: 'Yalanı bulan puan alır.', splash: 2 },
-  estate: { name: 'Mahalle Kimin?', short: 'Mahalle Kimin', icon: '🎲', rule: 'Oyun sonunda en zengin üç kişi puan alır; ceza kartını yapan da.', splash: 1 },
+  estate: { name: 'Monopoly', short: 'Monopoly', icon: '🎲', rule: 'Oyun sonunda en zengin üç kişi puan alır; ceza kartını yapan da.' },
 };
 
 /** Bir oyunun farklı oynanışı. Puanlar ve kayıtlar asıl oyunun kimliğiyle tutulur; yalnızca görünen metin değişir. */

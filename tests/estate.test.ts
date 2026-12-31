@@ -27,7 +27,7 @@ async function play(names = NAMES) {
 }
 const tileOf = (name: string) => TILES.findIndex((t) => t.name === name);
 
-describe('Mahalle Kimin?', () => {
+describe('Monopoly', () => {
   it('tahta: 28 kare, köşeler yerinde, sokaklar üçer yer', () => {
     expect(TILES).toHaveLength(28);
     expect([0, 9, 14, 23].map((i) => TILES[i]!.kind)).toEqual(['start', 'jail', 'park', 'police']);

@@ -1,4 +1,4 @@
-// Mahalle Kimin?: zar at, yürü, yer al, kira topla. Ceza karesi Doğruluk mu Cesaret mi havuzundan soru çeker.
+// Monopoly: zar at, yürü, yer al, kira topla. Ceza karesi Doğruluk mu Cesaret mi havuzundan soru çeker.
 // Kimse elenmez ve para eksiye düşmez: borcunu ödeyemeyen ceza kartı çeker, pas geçerse en ucuz yerini bırakır.
 import {
   buildCost, COLORS, DICE_MS, JAIL, lapsFor, LUCK_CARDS, MAX_LEVEL, MONEY, ownsStreet, rentOf, STEP_MS, TILES, wrap, type EstateView, type Lots,
@@ -102,7 +102,7 @@ function finish(ctx: Ctx, data: Data) {
     const place = order.findIndex((o) => o.worth === worth);
     if (place < places) give(ctx, id, 'estate', PRIZES[place]! * x);
   }
-  if (order[0]) log(ctx, 'estate', `${GAMES.estate.short} ${nameOf(ctx.state, order[0].id)} aldı: ${altin(order[0].worth)} değerinde mal varlığı.`, true);
+  if (order[0]) log(ctx, 'estate', `${GAMES.estate.short} kazananı ${nameOf(ctx.state, order[0].id)}: ${altin(order[0].worth)} değerinde mal varlığı.`, true);
 }
 
 function beginRoll(ctx: Ctx, data: Data, extra = 0) {

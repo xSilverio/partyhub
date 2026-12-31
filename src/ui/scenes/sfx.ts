@@ -29,7 +29,7 @@ export const SOUNDS: Record<ScoreKey, string> = {
   lookalike, whowrote, taboo, wavelength, charades, twotruths, estate,
 };
 
-/** Mahalle Kimin? tahtasının oyun içi sesleri. */
+/** Monopoly tahtasının oyun içi sesleri. */
 export const EFFECTS = { dice, step, gain, pay, card, luck, jail, build, win };
 export type Effect = keyof typeof EFFECTS;
 

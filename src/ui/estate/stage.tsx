@@ -1,4 +1,4 @@
-// Mahalle Kimin? TV ekranı: tahta ekranın tamamını kaplar; üstte ince bilgi şeridi, altta yalnızca Jukebox kalır.
+// Monopoly TV ekranı: tahta ekranın tamamını kaplar; üstte ince bilgi şeridi, altta yalnızca Jukebox kalır.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { lookOf } from '../../avatar';
 import type { PublicView } from '../../engine/views';
