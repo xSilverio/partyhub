@@ -9,7 +9,11 @@ export const PER_PLAYER = 3;
 
 interface Turn extends KnowQuestion {
   subject: string;
+  /** Soruyu ve şıkları oyuncular sesli söylüyor. */
+  own?: boolean;
 }
+
+const OWN = { q: '🗣️ Bu sefer soruyu oyuncular soruyor! Soruyu ve A, B, C, D şıklarını sesli söyleyin.', options: ['A', 'B', 'C', 'D'], own: true };
 
 interface Data {
   turns: Turn[];
@@ -126,6 +130,14 @@ export const know: GameModule<Data> = {
     else goTo(ctx, data, data.at + 1);
     return true;
   },
+  askState: (_s, data) =>
+    data.phase === 'ask' ? (data.turns[data.at]!.own ? 'asking' : 'open') : data.phase === 'reveal' && data.at + 1 < data.turns.length ? 'open' : undefined,
+  askPlayers(ctx, data) {
+    if (data.phase === 'reveal') goTo(ctx, data, data.at + 1);
+    if (data.phase !== 'ask') return;
+    data.answers = {};
+    Object.assign(data.turns[data.at]!, OWN);
+  },
   auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
     delete data.answers[id];
@@ -149,7 +161,7 @@ export const know: GameModule<Data> = {
       subjectId: turn.subject,
       title: `🎯 Soru ${nameOf(state, turn.subject)} hakkında`,
       prompt: turn.q,
-      choices: data.phase === 'ask' ? turn.options : undefined,
+      choices: data.phase === 'ask' && !turn.own ? turn.options : undefined,
       progress: { done: players.filter((p) => data.answers[p.id] !== undefined).length, total: players.length },
       answered: data.phase === 'ask' ? players.filter((p) => data.answers[p.id] !== undefined).map((p) => p.id) : undefined,
       reveal:

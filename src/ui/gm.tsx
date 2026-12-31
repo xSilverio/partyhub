@@ -7,7 +7,7 @@ import { PENALTY_MODES } from '../penalties';
 import { TIMERS, type TimerId } from '../engine/times';
 import { THEME_NAMES } from '../theme';
 import { THEMES, type GameId } from '../types';
-import { stepKey } from '../engine/views';
+import { stepKey, type PublicGame } from '../engine/views';
 import type { ControlProps } from './controls';
 import { challenge, Chips, DUEL_DEFAULT, DuelSetup, Levels, People, Tabs } from './pick';
 import { EmojiIcon } from './scenes/PixelIcon';
@@ -41,6 +41,18 @@ function TvSection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
     </>
   );
 }
+
+const ASK_LABEL = { open: 'Soruyu oyuncular sorsun', queued: 'Sıradaki soru oyunculardan', asking: 'Soruyu oyuncular soruyor' };
+/** Soru havuzdan gelmesin, oyuncular sorsun. Sıraya alınmışsa ikinci basış vazgeçirir. */
+const AskButton = ({ g, onAsk }: { g: PublicGame; onAsk: () => void }) => (
+  <button
+    class={g.ask === 'open' ? '' : 'on'}
+    disabled={g.ask === 'asking'}
+    onClick={() => (g.ask !== 'open' || !g.answered?.length || confirm('Verilen cevaplar silinip soruyu oyuncular sorsun mu?')) && onAsk()}
+  >
+    🗣️ {ASK_LABEL[g.ask!]}
+  </button>
+);
 
 /** Cezaların türü ve oyunlardan ayrı zorluğu; bütün oyunlara işler. */
 function PenaltySection({ pub, send }: Pick<ControlProps, 'pub' | 'send'>) {
@@ -183,6 +195,7 @@ export function SideMenu({ pub, me, send }: ControlProps) {
                     <button onClick={() => confirm('Oyun bitirilsin mi?') && send('end_game')}>Oyunu bitir</button>
                     <button class="primary" onClick={() => send('next', stepKey(pub.game!))}>Sonraki ▶</button>
                   </div>
+                  {pub.game.ask && <AskButton g={pub.game} onAsk={() => (send('players_ask', stepKey(pub.game!)), setOpen(false))} />}
                 </>
               ) : pub.final ? (
                 <div class="grid">

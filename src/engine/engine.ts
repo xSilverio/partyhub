@@ -11,7 +11,7 @@ import { isPenaltyMode } from '../penalties';
 import { settleInterval } from './penalty';
 import { setTime } from './times';
 import { describeLast, undoLast } from './undo';
-import { basePublic, stepKey, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
+import { basePublic, stepKey, type AskState, type PrivateGame, type PrivateView, type PublicGame, type PublicView } from './views';
 
 export interface GameModule<D = any> {
   start(ctx: Ctx): Promise<D>;
@@ -28,6 +28,10 @@ export interface GameModule<D = any> {
   gone?(ctx: Ctx, data: D, playerId: string): void;
   /** GM oyunu erken bitirdi: son puanlar burada verilir. */
   end?(ctx: Ctx, data: D): void;
+  /** Soru soran oyunlar: GM soruyu oyunculara bırakabilir mi; şu an yeri yoksa boş. */
+  askState?(state: HostState, data: D): AskState | undefined;
+  /** Açık sorunun yerine (sonuçtaysa sıradakine) oyuncuların sorusu geçer; tur yarıdaysa sıraya alınır ya da sıradan çıkar. */
+  askPlayers?(ctx: Ctx, data: D): void;
   pub(state: HostState, data: D): Omit<PublicGame, 'id' | 'round'>;
   priv(state: HostState, data: D, playerId: string): PrivateGame;
 }
@@ -244,6 +248,18 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
         if (value && value !== stepKey({ ...state.game, phase: modules[state.game.id]!.pub(ctx.state, state.game.data).phase })) return;
         await advance(ctx, id);
         return;
+      case 'players_ask': {
+        const { game } = state;
+        const mod = game ? modules[game.id] : undefined;
+        if (!game || !mod?.askPlayers || !isGm(state, id)) return;
+        const now = mod.askState?.(state, game.data);
+        if (now !== 'open' && now !== 'queued') return;
+        if (value !== stepKey({ ...game, phase: mod.pub(state, game.data).phase })) return;
+        const { round } = game;
+        mod.askPlayers(ctx, game.data);
+        if (game.round !== round) state.penalties = [];
+        return;
+      }
       case 'toggle_pause':
         if (isGm(state, id) && state.game) state.pausedAt = state.pausedAt ? null : ctx.now;
         return;
@@ -278,6 +294,8 @@ export function createEngine(modules: Partial<Record<GameId, GameModule>>, exten
     const mod = game ? modules[game.id] : undefined;
     if (game && mod) {
       pub.game = { id: game.id, ...(game.mode && { mode: game.mode }), round: game.round, ...mod.pub(state, game.data) };
+      const ask = mod.askState?.(state, game.data);
+      if (ask) pub.game.ask = ask;
       // Vampir Köylü'de puan oyun ortasında rolü ele vermesin.
       if (game.id !== 'vampire' || pub.game.phase === 'end') pub.game.gained = { ...game.gained };
       if (game.autoAt) Object.assign(pub.game, { deadline: game.autoAt, auto: true });

@@ -19,11 +19,16 @@ export interface Reveal {
 /** GM'in ekranında duran adım; bu arada adım değiştiyse geç kalan "sonraki" basışı bir şey atlatmaz. */
 export const stepKey = (g: Pick<PublicGame, 'id' | 'round' | 'phase'>) => `${g.id}:${g.round}:${g.phase}`;
 
+/** GM'in "soruyu oyuncular sorsun" tuşu: basılabilir, sıraya alındı, şu an oyuncular soruyor. */
+export type AskState = 'open' | 'queued' | 'asking';
+
 export interface PublicGame {
   id: GameId;
   mode?: GameMode;
   round: number;
   phase: string;
+  /** Soru soran oyunlarda dolu. */
+  ask?: AskState;
   title?: string;
   prompt?: string;
   /** Kartın ana odağı, soru metninden farklıysa (gösterilen cevap, ortak kategori). */

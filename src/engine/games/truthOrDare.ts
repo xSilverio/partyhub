@@ -1,5 +1,5 @@
 import type { Question, TodKind } from '../../types';
-import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
+import { drawOrAsk, parseScore, playersQuestion, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
@@ -16,12 +16,14 @@ interface Data {
   kind: TodKind | null;
   q: Question | null;
   done: boolean;
+  /** Bu turun sorusunu oyuncular soracak. */
+  ask?: boolean;
 }
 
 function turnAfter(ctx: Ctx, joinedAt: number): Data {
   const players = activePlayers(ctx.state);
   const p = players.find((x) => x.joinedAt > joinedAt) ?? players[0]!;
-  return { phase: 'choose', activeId: p?.id ?? '', activeJoined: p?.joinedAt ?? 0, kind: null, q: null, done: false, partnerId: null, declined: [] };
+  return { phase: 'choose', activeId: p?.id ?? '', activeJoined: p?.joinedAt ?? 0, kind: null, q: null, done: false, partnerId: null, declined: [], ask: false };
 }
 
 /** Göreve eklenebilecek oyuncular. */
@@ -74,7 +76,7 @@ export const truthOrDare: GameModule<Data> = {
     if (id !== data.activeId) return;
     if (data.phase === 'choose' && (value === 'truth' || value === 'dare')) {
       data.kind = value;
-      data.q = await drawOrAsk(ctx, 'truth_or_dare', value);
+      data.q = data.ask ? playersQuestion(value) : await drawOrAsk(ctx, 'truth_or_dare', value);
       if (data.q.custom) data.phase = 'score';
       else askPartner(ctx, data);
     } else if (data.phase === 'perform' && (value === 'done' || value === 'pass')) {
@@ -93,6 +95,15 @@ export const truthOrDare: GameModule<Data> = {
     Object.assign(data, turnAfter(ctx, data.activeJoined));
     ctx.state.game!.round++;
     return true;
+  },
+  askState: (_s, data) => (data.phase === 'choose' ? (data.ask ? 'queued' : 'open') : data.q?.custom && data.phase !== 'result' ? 'asking' : 'open'),
+  askPlayers(ctx, data) {
+    // Tür seçilmeden soru belli olmaz: seçilince oyuncular sorar.
+    if (data.phase === 'choose') data.ask = !data.ask;
+    else if (data.phase === 'result') {
+      Object.assign(data, turnAfter(ctx, data.activeJoined), { ask: true });
+      ctx.state.game!.round++;
+    } else Object.assign(data, { q: playersQuestion(data.kind), phase: 'score', partnerId: null, declined: [] });
   },
   auto: (data) => data.phase === 'result',
   gone(ctx, data, id) {

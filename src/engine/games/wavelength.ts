@@ -1,5 +1,6 @@
 // Aynı Dalga: takım arkadaşlarıyla aynı cevabı yazanlar puan alır.
 import { MULTIPLIERS } from '../../score';
+import { askPlayers, parseScore, scoreAction } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
@@ -13,13 +14,19 @@ interface Data {
   score: [number, number];
   q: Pick;
   used: string[];
+  /** Kategoriyi oyuncular belirledi; GM'in girdiği çarpan, girene kadar 0. */
+  own?: number;
+  /** Sıradaki kategoriyi oyuncular belirleyecek. */
+  ask?: boolean;
   /** 'check': eşleşmeler görünür, GM düzeltebilir. */
-  phase: 'write' | 'check' | 'reveal';
+  phase: 'score' | 'write' | 'check' | 'reveal';
   answers: Record<string, string>;
   groups: [string[][], string[][]];
   /** GM'in birleştirmek için seçtiği grup: "takım:sıra". */
   picked: string | null;
 }
+
+const xOf = (data: Data) => data.own || MULTIPLIERS[data.q.level];
 
 function check(ctx: Ctx, data: Data) {
   data.picked = null;
@@ -35,7 +42,7 @@ function reveal(ctx: Ctx, data: Data) {
     for (const group of data.groups[t]) {
       if (group.length < 2) continue;
       data.score[t] += group.length;
-      for (const id of group) give(ctx, id, 'wavelength', MULTIPLIERS[data.q.level]);
+      for (const id of group) give(ctx, id, 'wavelength', xOf(data));
     }
   }
   const matched = data.groups.flat().filter((g) => g.length > 1);
@@ -63,7 +70,13 @@ function teamsFor(ctx: Ctx, teams: Teams): Teams {
 
 function round(ctx: Ctx, data: Data) {
   data.teams = teamsFor(ctx, data.teams);
-  Object.assign(data, { q: pickLine(ctx, 'wave', data.used), phase: 'write', answers: {}, groups: [[], []], picked: null });
+  Object.assign(data, { q: pickLine(ctx, 'wave', data.used), phase: 'write', answers: {}, groups: [[], []], picked: null, own: undefined, ask: false });
+}
+
+/** Kategoriyi oyuncular belirliyor, GM çarpanı girecek. */
+function askNow(ctx: Ctx, data: Data) {
+  data.teams = teamsFor(ctx, data.teams);
+  Object.assign(data, { q: { text: askPlayers('kategoriyi').text, level: 'soft' }, phase: 'score', answers: {}, groups: [[], []], picked: null, own: 0, ask: false });
 }
 
 export const wavelength: GameModule<Data> = {
@@ -72,6 +85,11 @@ export const wavelength: GameModule<Data> = {
     return { teams: teamsFor(ctx, makeTeams(ctx)), score: [0, 0], q: pickLine(ctx, 'wave', used), used, phase: 'write', answers: {}, groups: [[], []], picked: null };
   },
   act(ctx, data, id, value) {
+    if (data.phase === 'score') {
+      const x = parseScore(value);
+      if (isGm(ctx.state, id) && x !== null) Object.assign(data, { own: x, q: { ...data.q, text: '🗣️ Oyuncuların belirlediği kategori' }, phase: 'write' });
+      return;
+    }
     if (data.phase === 'write') {
       const answer = value.slice(0, MAX_ANSWER);
       if (!answer || teamOf(data.teams, id) < 0) return;
@@ -100,10 +118,19 @@ export const wavelength: GameModule<Data> = {
     if (data.phase === 'write') check(ctx, data);
     else if (data.phase === 'check') reveal(ctx, data);
     else {
-      round(ctx, data);
-      ctx.state.game!.round++;
+      // Oyuncu kategorisi atlanırsa yerine havuzdan gelir.
+      if (data.phase === 'reveal') ctx.state.game!.round++;
+      if (data.ask) askNow(ctx, data);
+      else round(ctx, data);
     }
     return true;
+  },
+  askState: (_s, data) =>
+    data.phase === 'score' || (data.phase === 'write' && data.own) ? 'asking' : data.ask ? 'queued' : 'open',
+  askPlayers(ctx, data) {
+    if (data.phase === 'check') return void (data.ask = !data.ask); // eşleşmeler puanlansın
+    if (data.phase === 'reveal') ctx.state.game!.round++;
+    askNow(ctx, data);
   },
   auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
@@ -127,16 +154,17 @@ export const wavelength: GameModule<Data> = {
       focus: data.q.text,
       teams: teamScores(data.score),
       prompt: score,
-      x: MULTIPLIERS[data.q.level],
+      x: data.phase === 'score' ? undefined : xOf(data),
       progress: data.phase === 'write' ? { done: players.filter((p) => data.answers[p.id]).length, total: players.length } : undefined,
       answered: data.phase === 'write' ? players.filter((p) => data.answers[p.id]).map((p) => p.id) : undefined,
       reveal:
-        data.phase === 'write'
+        data.phase === 'write' || data.phase === 'score'
           ? { title: 'Takımlar', lines: [0, 1].map((t) => ({ label: `${TEAM_NAMES[t]} takım`, names: data.teams[t]!.map((id) => nameOf(state, id)) })) }
           : { title: data.phase === 'check' ? 'Eşleşmeler (GM kontrol ediyor)' : 'Aynı dalgada olanlar', lines: lines(state, data) },
     };
   },
   priv(state, data, id) {
+    if (data.phase === 'score') return isGm(state, id) ? { action: scoreAction() } : {};
     const team = teamOf(data.teams, id);
     if (data.phase === 'write') {
       if (team < 0) return {};

@@ -2,7 +2,8 @@
 import { BASE_LIBRARY } from '../../questions/library';
 import { shuffle } from '../../questions/rng';
 import { MULTIPLIERS } from '../../score';
-import type { Difficulty } from '../../types';
+import type { Difficulty, Question } from '../../types';
+import { askPlayers, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, levelsOf, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
@@ -14,7 +15,11 @@ interface Data {
   /** Sorunun zorluğu; puan çarpanını belirler. */
   level: Difficulty;
   used: string[];
-  phase: 'write' | 'guess' | 'reveal';
+  /** Oyuncuların sorusu; çarpanı buradan gelir. */
+  own?: Question | null;
+  /** Sıradaki soruyu oyuncular soracak. */
+  ask?: boolean;
+  phase: 'score' | 'write' | 'guess' | 'reveal';
   answers: Record<string, string>;
   /** Gösterilecek cevapların sahipleri, karışık sırayla. */
   order: string[];
@@ -30,6 +35,15 @@ function pick(ctx: Ctx, used: string[]): { prompt: string; level: Difficulty } |
     .filter((o) => o.fresh.length);
   const chosen = open[Math.floor(ctx.rng() * open.length)];
   return chosen ? { level: chosen.level, prompt: chosen.fresh[Math.floor(ctx.rng() * chosen.fresh.length)]! } : null;
+}
+
+const xOf = (data: Data) => data.own?.x || MULTIPLIERS[data.level];
+
+const EMPTY = { answers: {}, order: [], at: 0, guesses: {}, ask: false };
+/** Soruyu oyuncular belirliyor, GM çarpanı girecek. */
+function askNow(data: Data) {
+  const own = askPlayers('soruyu');
+  Object.assign(data, structuredClone(EMPTY), { own, prompt: own.text, phase: 'score' });
 }
 
 const author = (data: Data) => data.order[data.at]!;
@@ -49,12 +63,12 @@ function reveal(ctx: Ctx, data: Data) {
   for (const [id, guess] of Object.entries(data.guesses)) {
     if (guess === owner) {
       hits++;
-      give(ctx, id, 'whowrote', MULTIPLIERS[data.level]);
+      give(ctx, id, 'whowrote', xOf(data));
       bump(ctx, id, 'guessed');
     } else bump(ctx, owner, 'mystery');
   }
   // Kimse bilemediyse saklanmayı başaran yazar kazanır.
-  if (!hits && Object.keys(data.guesses).length) give(ctx, owner, 'whowrote', MULTIPLIERS[data.level]);
+  if (!hits && Object.keys(data.guesses).length) give(ctx, owner, 'whowrote', xOf(data));
   log(ctx, 'whowrote', `“${data.prompt}” → ${nameOf(ctx.state, owner)}: “${data.answers[owner]}” (${hits} kişi bildi)`, !hits);
 }
 
@@ -70,7 +84,12 @@ export const whoWrote: GameModule<Data> = {
     return { ...first, used: [first.prompt], phase: 'write', answers: {}, order: [], at: 0, guesses: {} };
   },
   act(ctx, data, id, value) {
-    if (data.phase === 'write') {
+    if (data.phase === 'score') {
+      const x = parseScore(value);
+      if (!isGm(ctx.state, id) || x === null) return;
+      data.own = scored(data.own!, x);
+      Object.assign(data, { prompt: data.own.text, phase: 'write' });
+    } else if (data.phase === 'write') {
       const answer = value.slice(0, MAX_ANSWER);
       if (!answer) return;
       data.answers[id] = answer;
@@ -88,17 +107,32 @@ export const whoWrote: GameModule<Data> = {
       if (Object.keys(data.answers).length < 2) return true;
       startGuessing(ctx, data);
     } else if (data.phase === 'guess') reveal(ctx, data);
-    else if (data.at + 1 < data.order.length) {
+    else if (data.phase === 'reveal' && data.at + 1 < data.order.length) {
       data.at++;
       data.guesses = {};
       data.phase = 'guess';
+    } else if (data.phase === 'reveal' && data.ask) {
+      askNow(data);
+      ctx.state.game!.round++;
     } else {
+      const skipped = data.phase === 'score';
       const fresh = pick(ctx, data.used);
       if (!fresh) return false;
-      Object.assign(data, { ...fresh, used: [...data.used, fresh.prompt], phase: 'write', answers: {}, order: [], at: 0, guesses: {} });
-      ctx.state.game!.round++;
+      Object.assign(data, structuredClone(EMPTY), { ...fresh, own: null, used: [...data.used, fresh.prompt], phase: 'write' });
+      // Oyuncu sorusu atlanırsa yerine havuzdan soru gelir.
+      if (!skipped) ctx.state.game!.round++;
     }
     return true;
+  },
+  askState: (_s, data) =>
+    data.phase === 'score' || (data.phase === 'write' && data.own) ? 'asking' : data.ask ? 'queued' : 'open',
+  askPlayers(ctx, data) {
+    const last = data.phase === 'reveal' && data.at === data.order.length - 1;
+    if (data.phase !== 'write' && !last) data.ask = !data.ask; // kalan cevaplar tahmin edilsin
+    else {
+      askNow(data);
+      if (last) ctx.state.game!.round++;
+    }
   },
   auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
@@ -122,11 +156,12 @@ export const whoWrote: GameModule<Data> = {
   checkpoint: (_s, data) => data.phase === 'reveal' && data.at === data.order.length - 1,
   pub(state, data) {
     const players = activePlayers(state);
+    if (data.phase === 'score') return { phase: data.phase, prompt: data.prompt };
     if (data.phase === 'write') {
       return {
         phase: data.phase,
         prompt: data.prompt,
-        x: MULTIPLIERS[data.level],
+        x: xOf(data),
         progress: { done: players.filter((p) => data.answers[p.id]).length, total: players.length },
         answered: players.filter((p) => data.answers[p.id]).map((p) => p.id),
       };
@@ -153,6 +188,7 @@ export const whoWrote: GameModule<Data> = {
     };
   },
   priv(state, data, id) {
+    if (data.phase === 'score') return isGm(state, id) ? { action: scoreAction() } : {};
     if (data.phase === 'write') {
       return {
         info: data.answers[id] ? [`Cevabın: “${data.answers[id]}” (değiştirebilirsin)`] : undefined,

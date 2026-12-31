@@ -1,5 +1,5 @@
 import type { Question } from '../../types';
-import { drawOrAsk, parseScore, scoreAction, scored } from '../custom';
+import { drawOrAsk, parseScore, playersQuestion, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx } from '../state';
@@ -46,6 +46,11 @@ export const nhie: GameModule<Data> = {
       ctx.state.game!.round++;
     }
     return true;
+  },
+  askState: (_s, data) => (data.q.custom && data.phase !== 'reveal' ? 'asking' : 'open'),
+  askPlayers(ctx, data) {
+    if (data.phase === 'reveal') ctx.state.game!.round++;
+    Object.assign(data, round(playersQuestion()));
   },
   auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {

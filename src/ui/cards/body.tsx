@@ -81,7 +81,7 @@ function Film({ word }: { word: string }) {
   );
 }
 
-const stepOf = (phase: string) => (phase === 'write' ? 0 : phase === 'reveal' ? 2 : 1);
+const stepOf = (phase: string) => (phase === 'write' || phase === 'score' ? 0 : phase === 'reveal' ? 2 : 1);
 /** "3/8" gibi sıra bilgisi başlıkta zaten var. */
 const countOf = (title = '') => /\d+\/\d+/.exec(title)?.[0];
 
@@ -115,6 +115,7 @@ function Body({ g, players, me }: Props) {
         return (
           <>
             {tv ? cast() : person(g.activeId, g.activeId === me?.id ? 'Sıra sende' : 'Sırada')}
+            {g.ask === 'queued' && <Kicker>🗣️ Bu tur soru oyunculardan</Kicker>}
             {g.activeId !== me?.id && <Picks items={[['truth', '🗣️', 'Doğruluk'], ['dare', '🔥', 'Cesaret']]} />}
           </>
         );

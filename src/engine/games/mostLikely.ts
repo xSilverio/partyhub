@@ -1,11 +1,13 @@
 import type { Question } from '../../types';
+import { askPlayers, parseScore, scoreAction, scored } from '../custom';
 import type { GameModule } from '../engine';
 import { activePlayers, bump, give, isGm, log, nameOf } from '../helpers';
 import type { Ctx, HostState } from '../state';
 
 interface Data {
   q: Question;
-  phase: 'vote' | 'reveal';
+  /** 'score': soruyu oyuncular belirliyor, GM çarpanı girecek. */
+  phase: 'score' | 'vote' | 'reveal';
   votes: Record<string, string>;
 }
 
@@ -36,6 +38,11 @@ export const mostLikely: GameModule<Data> = {
     return { q: await ctx.draw('most_likely'), phase: 'vote', votes: {} };
   },
   act(ctx, data, id, value) {
+    if (data.phase === 'score') {
+      const x = parseScore(value);
+      if (isGm(ctx.state, id) && x !== null) Object.assign(data, { q: scored(data.q, x), phase: 'vote' });
+      return;
+    }
     if (data.phase !== 'vote' || ctx.state.players[value]?.status !== 'active') return;
     data.votes[id] = value;
     if (allVoted(ctx, data)) reveal(ctx, data);
@@ -44,10 +51,16 @@ export const mostLikely: GameModule<Data> = {
     if (!isGm(ctx.state, id)) return true;
     if (data.phase === 'vote') reveal(ctx, data);
     else {
+      // Oyuncu sorusu atlanırsa yerine havuzdan soru gelir.
+      if (data.phase === 'reveal') ctx.state.game!.round++;
       Object.assign(data, { q: await ctx.draw('most_likely'), phase: 'vote', votes: {} });
-      ctx.state.game!.round++;
     }
     return true;
+  },
+  askState: (_s, data) => (data.q.custom && data.phase !== 'reveal' ? 'asking' : 'open'),
+  askPlayers(ctx, data) {
+    if (data.phase === 'reveal') ctx.state.game!.round++;
+    Object.assign(data, { q: askPlayers('“En çok kim…?” sorusunu'), phase: 'score', votes: {} });
   },
   auto: (data) => data.phase === 'reveal',
   gone(ctx, data, id) {
@@ -64,8 +77,8 @@ export const mostLikely: GameModule<Data> = {
       phase: data.phase,
       prompt: data.q.text,
       source: data.q.source,
-      x: data.q.x,
-      progress: { done: players.filter((p) => data.votes[p.id]).length, total: players.length },
+      x: data.q.x || undefined,
+      progress: data.phase === 'score' ? undefined : { done: players.filter((p) => data.votes[p.id]).length, total: players.length },
       answered: data.phase === 'vote' ? players.filter((p) => data.votes[p.id]).map((p) => p.id) : undefined,
       reveal:
         data.phase === 'reveal'
@@ -81,6 +94,7 @@ export const mostLikely: GameModule<Data> = {
     };
   },
   priv(state, data, id) {
+    if (data.phase === 'score') return isGm(state, id) ? { action: scoreAction() } : {};
     if (data.phase !== 'vote') return {};
     return {
       action: {
